@@ -66,8 +66,8 @@ configurations {
 
 java {
     toolchain {
-        // Uses Java 17 for Jabel compilation, but classfiles still at Java 8.
-        languageVersion.set(JavaLanguageVersion.of(17))
+        // Uses Java 21 for Jabel compilation, but classfiles still at Java 8.
+        languageVersion.set(JavaLanguageVersion.of(21))
         // Azul covers the most platforms for Java toolchains, crucially including MacOS arm64.
         vendor.set(JvmVendorSpec.AZUL)
     }
@@ -76,8 +76,8 @@ java {
 }
 
 kotlin {
-    // Make compiler runs on Java 17 with Jabel compilation, but targets Java 8.
-    jvmToolchain(17)
+    // Kotlin compiler runs on Java 21 with Jabel compilation, but targets Java 8.
+    jvmToolchain(21)
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_1_8)
         freeCompilerArgs.add("-Xjdk-release=8")

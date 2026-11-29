@@ -28,6 +28,6 @@ plugins {
 
 rootProject.name = rootProject.projectDir.name
 
-require(JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_17)) {
-    "This repository must be built with JDK 17 (current Gradle JVM: ${JavaVersion.current()})."
+require(JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_21)) {
+    "This repository must be built with JDK 21 (current Gradle JVM: ${JavaVersion.current()})."
 }
