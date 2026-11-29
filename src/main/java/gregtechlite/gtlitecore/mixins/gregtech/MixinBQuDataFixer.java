@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import gregtech.integration.bq.BQuDataFixer;
 import gregtechlite.gtlitecore.mixins.hooks.Implemented;
 import org.jetbrains.annotations.ApiStatus.ScheduledForRemoval;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -21,7 +22,7 @@ public abstract class MixinBQuDataFixer
                      target = "Lcom/google/gson/JsonObject;get(Ljava/lang/String;)Lcom/google/gson/JsonElement;",
                      ordinal = 3,
                      remap = false))
-    private static JsonElement gtlitecore$nullSafeGetDamage(JsonElement original)
+    private static JsonElement gtlitecore$nullSafeGetDamage(@Nullable JsonElement original)
     {
         return original != null ? original : new JsonPrimitive((short) 0);
     }

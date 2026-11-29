@@ -10,6 +10,7 @@ import gregtechlite.gtlitecore.api.metatileentity.sync.MetaTileEntitySyncer;
 import gregtechlite.gtlitecore.api.metatileentity.sync.SyncedMetaTileEntity;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.network.PacketBuffer;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -24,32 +25,36 @@ public abstract class MixinMetaTileEntityHolder implements ICraftingProvider, IC
     MetaTileEntity metaTileEntity;
 
     @Shadow
-    private String customName;
+    private @Nullable String customName;
 
-    @Inject(method = "writeInitialSyncData", at = @At("RETURN"))
+    @Inject(method = "writeInitialSyncData",
+            at = @At("RETURN"))
     private void gtlitecore$syncWriteInitialSyncData(PacketBuffer buf, CallbackInfo ci)
     {
-        if (metaTileEntity instanceof SyncedMetaTileEntity)
+        if (metaTileEntity instanceof SyncedMetaTileEntity syncedMTE)
         {
-            ((SyncedMetaTileEntity) metaTileEntity).getSyncer().writeInitialSync(buf);
+            syncedMTE.getSyncer().writeInitialSync(buf);
         }
     }
 
-    @Inject(method = "receiveInitialSyncData", at = @At("RETURN"))
+    @Inject(method = "receiveInitialSyncData",
+            at = @At("RETURN"))
     private void gtlitecore$syncReceiveInitialSyncData(PacketBuffer buf, CallbackInfo ci)
     {
-        if (metaTileEntity instanceof SyncedMetaTileEntity)
+        if (metaTileEntity instanceof SyncedMetaTileEntity syncedMTE)
         {
-            ((SyncedMetaTileEntity) metaTileEntity).getSyncer().receiveInitialSync(buf);
+            syncedMTE.getSyncer().receiveInitialSync(buf);
         }
     }
 
-    @Inject(method = "receiveCustomData", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "receiveCustomData",
+            at = @At("HEAD"),
+            cancellable = true)
     private void gtlitecore$syncReceiveCustomData(int discriminator, PacketBuffer buffer, CallbackInfo ci)
     {
-        if (metaTileEntity instanceof SyncedMetaTileEntity && discriminator == MetaTileEntitySyncer.SYNC_CODE)
+        if (metaTileEntity instanceof SyncedMetaTileEntity syncedMTE && discriminator == MetaTileEntitySyncer.SYNC_CODE)
         {
-            ((SyncedMetaTileEntity) metaTileEntity).getSyncer().receiveCustomData(buffer);
+            syncedMTE.getSyncer().receiveCustomData(buffer);
             ci.cancel();
         }
     }
@@ -58,9 +63,9 @@ public abstract class MixinMetaTileEntityHolder implements ICraftingProvider, IC
     @Override
     public void provideCrafting(ICraftingProviderHelper craftingTracker)
     {
-        if (metaTileEntity instanceof ICraftingProvider)
+        if (metaTileEntity instanceof ICraftingProvider craftingProvider)
         {
-            ((ICraftingProvider) metaTileEntity).provideCrafting(craftingTracker);
+            craftingProvider.provideCrafting(craftingTracker);
         }
     }
 
@@ -68,15 +73,15 @@ public abstract class MixinMetaTileEntityHolder implements ICraftingProvider, IC
     @Override
     public boolean pushPattern(ICraftingPatternDetails patternDetails, InventoryCrafting table)
     {
-        return metaTileEntity instanceof ICraftingProvider
-                && ((ICraftingProvider) metaTileEntity).pushPattern(patternDetails, table);
+        return metaTileEntity instanceof ICraftingProvider craftingProvider
+                && craftingProvider.pushPattern(patternDetails, table);
     }
 
     @Unique
     @Override
     public boolean isBusy()
     {
-        return metaTileEntity instanceof ICraftingProvider && ((ICraftingProvider) metaTileEntity).isBusy();
+        return metaTileEntity instanceof ICraftingProvider craftingProvider && craftingProvider.isBusy();
     }
 
     @Unique

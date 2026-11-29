@@ -18,7 +18,6 @@ import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController;
 import gregtech.api.recipes.Recipe;
 import gregtech.api.recipes.RecipeMap;
 import gregtech.common.ConfigHolder;
-import gregtechlite.gtlitecore.api.GTLiteValues;
 import gregtechlite.gtlitecore.api.capability.MultipleNotifiableHandler;
 import gregtechlite.gtlitecore.api.capability.PatternedSingletonDualInputInventory;
 import gregtechlite.gtlitecore.api.capability.PatternedSingletonDualInputProxy;
@@ -97,10 +96,8 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
         }
 
         MultiblockWithDisplayBase controller = (MultiblockWithDisplayBase) metaTileEntity;
-        if (controller instanceof RecipeMapMultiblockController)
+        if (controller instanceof RecipeMapMultiblockController distinctController)
         {
-            RecipeMapMultiblockController distinctController = (RecipeMapMultiblockController) controller;
-
             if (distinctController.canBeDistinct() && distinctController.isDistinct()
                     && getInputInventory().getSlots() > 0)
             {
@@ -123,9 +120,8 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
                         Iterator<IItemHandlerModifiable> invalidatedIter = invalidatedInputList.iterator();
                         while (invalidatedIter.hasNext()) {
                             IItemHandler invalidatedHandler = invalidatedIter.next();
-                            if (invalidatedHandler instanceof MultipleNotifiableHandler)
+                            if (invalidatedHandler instanceof MultipleNotifiableHandler multipleNotifiableHandler)
                             {
-                                MultipleNotifiableHandler multipleNotifiableHandler = (MultipleNotifiableHandler) invalidatedHandler;
                                 for (INotifiableHandler notifiableHandler : multipleNotifiableHandler.getBackingNotifiers())
                                 {
                                     if (notifiableHandler == bus)
@@ -145,12 +141,12 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
                         notifiedIter.remove();
                     }
                 }
-                ArrayList<IItemHandler> flattenedHandlers = new ArrayList<>();
+                List<IItemHandler> flattenedHandlers = new ArrayList<>();
                 for (IItemHandler itemHandler : getInputBuses())
                 {
-                    if (itemHandler instanceof ItemHandlerList)
+                    if (itemHandler instanceof ItemHandlerList itemHandlerList)
                     {
-                        flattenedHandlers.addAll(((ItemHandlerList) itemHandler).getBackingHandlers());
+                        flattenedHandlers.addAll(itemHandlerList.getBackingHandlers());
                     }
                     flattenedHandlers.add(itemHandler);
                 }
@@ -215,15 +211,13 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
     @Unique
     public boolean gtlitecore$consumeDualInputUpdates()
     {
-        if (metaTileEntity instanceof MultiblockControllerBase)
+        if (metaTileEntity instanceof MultiblockControllerBase controller)
         {
-            MultiblockControllerBase controller = ((MultiblockControllerBase) metaTileEntity);
             boolean isUpdated = false;
 
             for (IMultiblockPart multiblockPart : controller.getMultiblockParts())
             {
-                if (multiblockPart instanceof SingletonDualInputProxy
-                        && ((SingletonDualInputProxy) multiblockPart).shouldUpdate())
+                if (multiblockPart instanceof SingletonDualInputProxy inputProxy && inputProxy.shouldUpdate())
                 {
                     isUpdated = true;
                 }
@@ -239,18 +233,16 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
     @Unique
     private boolean gtlitecore$trySearchNewRecipeDualInput()
     {
-        if (!(metaTileEntity instanceof MultiblockControllerBase))
+        if (!(metaTileEntity instanceof MultiblockControllerBase controller))
             return false;
 
-        MultiblockControllerBase controller = (MultiblockControllerBase) metaTileEntity;
         long maxVoltage = getMaxVoltage();
 
         for (IMultiblockPart part : controller.getMultiblockParts())
         {
-            if (!(part instanceof PatternedSingletonDualInputProxy)) continue;
+            if (!(part instanceof PatternedSingletonDualInputProxy inputProxy)) continue;
 
-            Iterator<? extends PatternedSingletonDualInputInventory> inventories =
-                    ((PatternedSingletonDualInputProxy) part).inventories();
+            Iterator<? extends PatternedSingletonDualInputInventory> inventories = inputProxy.inventories();
             while (inventories.hasNext())
             {
                 PatternedSingletonDualInputInventory inventory = inventories.next();
@@ -368,10 +360,8 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
             cancellable = true)
     private void gtlitecore$trySearchNewRecipeChannels(CallbackInfo callbackInfo)
     {
-        if (!(metaTileEntity instanceof RecipeMapMultiblockController))
+        if (!(metaTileEntity instanceof RecipeMapMultiblockController controller))
             return;
-
-        RecipeMapMultiblockController controller = (RecipeMapMultiblockController) metaTileEntity;
 
         if (ConfigHolder.machines.enableMaintenance && controller.hasMaintenanceMechanics()
                 && controller.getNumMaintenanceProblems() > 5)
@@ -393,10 +383,9 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
 
         for (IMultiblockPart part : controller.getMultiblockParts())
         {
-            if (!(part instanceof MetaTileEntity) || !(part instanceof IMultiblockAbilityPart))
+            if (!(part instanceof MetaTileEntity) || !(part instanceof IMultiblockAbilityPart<?> abilityPart))
                 continue;
 
-            IMultiblockAbilityPart<?> abilityPart = (IMultiblockAbilityPart<?>) part;
             int channel = ColorChannel.ofPaintingColor(((MetaTileEntity) part).getPaintingColor());
             int cacheIdx = channel == ColorChannel.NONE ? 0 : channel + 1;
 
@@ -426,8 +415,6 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
         if (presentMask != gtlitecore$lastLoggedChannelMask)
         {
             gtlitecore$lastLoggedChannelMask = presentMask;
-            GTLiteValues.LOGGER.info("[ColorChannel] controller at {} channel set changed, channels in use: {}",
-                    controller.getPos(), gtlitecore$channelList(presentMask));
         }
 
         if (presentMask == 0)
@@ -584,15 +571,14 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
     @Unique
     private void gtlitecore$addHandlerFluidTanks(ObjectList<IFluidTank> tanks, IItemHandler handler)
     {
-        if (handler instanceof IFluidTank)
+        if (handler instanceof IFluidTank tank)
         {
-            IFluidTank tank = (IFluidTank) handler;
             if (!tanks.contains(tank))
                 tanks.add(tank);
         }
-        else if (handler instanceof IMultipleTankHandler)
+        else if (handler instanceof IMultipleTankHandler multipleTank)
         {
-            for (IFluidTank tank : ((IMultipleTankHandler) handler).getFluidTanks())
+            for (IFluidTank tank : multipleTank.getFluidTanks())
                 if (!tanks.contains(tank))
                     tanks.add(tank);
         }
@@ -628,21 +614,6 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
             if (buses.get(i) == bus)
                 return i;
         return 0;
-    }
-
-    @Unique
-    private String gtlitecore$channelList(int mask)
-    {
-        StringBuilder builder = new StringBuilder();
-        for (int channel = 0; channel < ColorChannel.COUNT; channel++)
-        {
-            if ((mask & (1 << channel)) == 0)
-                continue;
-            if (builder.length() > 0)
-                builder.append(',');
-            builder.append(channel);
-        }
-        return builder.length() == 0 ? "none" : builder.toString();
     }
 
     // endregion

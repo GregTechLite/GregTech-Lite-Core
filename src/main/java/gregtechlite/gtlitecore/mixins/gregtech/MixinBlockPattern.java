@@ -12,7 +12,6 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
-import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -102,7 +101,7 @@ public abstract class MixinBlockPattern implements BlockPatternExtension
     @SuppressWarnings("AddedMixinMembersNamePattern")
     @Unique
     @Override
-    public @NotNull BlockInfo @NotNull [] @NotNull [] @NotNull [] getPreview(int @NotNull [] repetition, int candidateIndex)
+    public BlockInfo[][][] getPreview(int[] repetition, int candidateIndex)
     {
         Map<TraceabilityPredicate.SimplePredicate, BlockInfo[]> cacheInfos = new HashMap<>();
         Map<TraceabilityPredicate.SimplePredicate, Integer> cacheGlobal = new HashMap<>();
@@ -426,9 +425,9 @@ public abstract class MixinBlockPattern implements BlockPatternExtension
     @Unique
     private boolean gtlitecore$shouldPreviewCandidates(TraceabilityPredicate.SimplePredicate predicate)
     {
-        if (predicate instanceof GTLitePredicate)
+        if (predicate instanceof GTLitePredicate newPredicate)
         {
-            return ((GTLitePredicate) predicate).getPreviewCandidates();
+            return newPredicate.getPreviewCandidates();
         }
         return false;
     }

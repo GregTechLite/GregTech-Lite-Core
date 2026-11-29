@@ -14,23 +14,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MixinMetaTileEntity
 {
     // region Synced MetaTileEntity
-    @Inject(method = "writeToNBT", at = @At("RETURN"))
+    @Inject(method = "writeToNBT",
+            at = @At("RETURN"))
     private void gtlitecore$syncWriteToNBT(NBTTagCompound data, CallbackInfoReturnable<NBTTagCompound> cir)
     {
         final MetaTileEntity self = (MetaTileEntity) (Object) this;
-        if (self instanceof SyncedMetaTileEntity)
+        if (self instanceof SyncedMetaTileEntity syncedMTE)
         {
-            ((SyncedMetaTileEntity) self).getSyncer().saveToNBT(data);
+            syncedMTE.getSyncer().saveToNBT(data);
         }
     }
 
-    @Inject(method = "readFromNBT", at = @At("RETURN"))
+    @Inject(method = "readFromNBT",
+            at = @At("RETURN"))
     private void gtlitecore$syncReadFromNBT(NBTTagCompound data, CallbackInfo ci)
     {
         final MetaTileEntity self = (MetaTileEntity) (Object) this;
-        if (self instanceof SyncedMetaTileEntity)
+        if (self instanceof SyncedMetaTileEntity syncedMTE)
         {
-            ((SyncedMetaTileEntity) self).getSyncer().loadFromNBT(data);
+            syncedMTE.getSyncer().loadFromNBT(data);
         }
     }
 

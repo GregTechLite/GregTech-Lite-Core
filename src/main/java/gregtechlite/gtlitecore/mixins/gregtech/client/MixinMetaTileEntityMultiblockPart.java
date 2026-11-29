@@ -31,9 +31,9 @@ public abstract class MixinMetaTileEntityMultiblockPart
     @Unique
     private boolean gtlitecore$isColorChannelPart()
     {
-        if (!(this instanceof IMultiblockAbilityPart<?>))
+        if (!(this instanceof IMultiblockAbilityPart<?> abilityPart))
             return false;
-        List<MultiblockAbility<?>> abilities = ((IMultiblockAbilityPart<?>) this).getAbilities();
+        List<MultiblockAbility<?>> abilities = abilityPart.getAbilities();
         return abilities.contains(MultiblockAbility.IMPORT_ITEMS)
                 || abilities.contains(MultiblockAbility.IMPORT_FLUIDS);
     }

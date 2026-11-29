@@ -14,6 +14,7 @@ import gregtechlite.gtlitecore.mixins.hooks.Implemented;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.IFluidTank;
 import org.jetbrains.annotations.ApiStatus.ScheduledForRemoval;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
@@ -75,11 +76,8 @@ public abstract class MixinMetaTileEntityMultiblockNotifiablePart extends MetaTi
     private List<INotifiableHandler> gtlitecore$getPartHandlers()
     {
         List<INotifiableHandler> notifiableHandlers = new ArrayList<>();
-
-        if (this instanceof IMultiblockAbilityPart<?>)
+        if (this instanceof IMultiblockAbilityPart<?> abilityPart)
         {
-            IMultiblockAbilityPart<?> abilityPart = (IMultiblockAbilityPart<?>) this;
-
             List<MultiblockAbility<?>> abilities = abilityPart.getAbilities();
             for (MultiblockAbility<?> ability : abilities)
             {
@@ -87,14 +85,12 @@ public abstract class MixinMetaTileEntityMultiblockNotifiablePart extends MetaTi
                 abilityPart.registerAbilities(instances);
                 for (Object handler : instances)
                 {
-                    if (handler instanceof MultipleNotifiableHandler)
+                    if (handler instanceof MultipleNotifiableHandler multipleNotifiableHandler)
                     {
-                        MultipleNotifiableHandler multipleNotifiableHandler = (MultipleNotifiableHandler) handler;
                         notifiableHandlers.addAll(multipleNotifiableHandler.getBackingNotifiers());
                     }
-                    else if (handler instanceof IMultipleTankHandler)
+                    else if (handler instanceof IMultipleTankHandler multipleTankHandler)
                     {
-                        IMultipleTankHandler multipleTankHandler = (IMultipleTankHandler) handler;
                         for (IFluidTank tank : multipleTankHandler.getFluidTanks())
                         {
                             INotifiableHandler notifiableTank = gtlitecore$unwrapTank(tank);
@@ -151,13 +147,13 @@ public abstract class MixinMetaTileEntityMultiblockNotifiablePart extends MetaTi
      * {@code MetaTileEntityMultiFluidHatch}) back to their delegate tank.
      */
     @Unique
-    private static INotifiableHandler gtlitecore$unwrapTank(Object handler)
+    private static @Nullable INotifiableHandler gtlitecore$unwrapTank(Object handler)
     {
-        if (handler instanceof IMultipleTankHandler.ITankEntry)
+        if (handler instanceof IMultipleTankHandler.ITankEntry tankEntry)
         {
-            handler = ((IMultipleTankHandler.ITankEntry) handler).getDelegate();
+            handler = tankEntry.getDelegate();
         }
-        return handler instanceof INotifiableHandler ? (INotifiableHandler) handler : null;
+        return handler instanceof INotifiableHandler notifiableHandler ? notifiableHandler : null;
     }
 
     @Shadow
