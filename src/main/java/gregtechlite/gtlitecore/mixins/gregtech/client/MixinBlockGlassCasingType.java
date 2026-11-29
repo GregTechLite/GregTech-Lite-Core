@@ -18,10 +18,10 @@ public abstract class MixinBlockGlassCasingType implements IStringSerializable, 
     {
         return switch (getName())
         {
-            case ("fusion_glass")    -> GTValues.ZPM;
-            case ("laminated_glass") -> GTValues.IV;
-            case ("cleanroom_glass") -> GTValues.MV;
-            default                  -> GTValues.HV;
+            case "fusion_glass"    -> GTValues.ZPM;
+            case "laminated_glass" -> GTValues.IV;
+            case "cleanroom_glass" -> GTValues.MV;
+            default                -> GTValues.HV;
         };
     }
 

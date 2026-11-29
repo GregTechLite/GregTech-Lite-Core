@@ -48,7 +48,7 @@ public abstract class MixinMetaTileEntityMultiblockNotifiablePart extends MetaTi
     public void addToMultiBlock(MultiblockControllerBase controllerBase)
     {
         super.addToMultiBlock(controllerBase);
-        List<INotifiableHandler> handlerList = gtlitecore$getPartHandlers();
+        var handlerList = gtlitecore$getPartHandlers();
         for (INotifiableHandler handler : handlerList)
         {
             handler.addNotifiableMetaTileEntity(controllerBase);
@@ -65,7 +65,7 @@ public abstract class MixinMetaTileEntityMultiblockNotifiablePart extends MetaTi
     public void removeFromMultiBlock(MultiblockControllerBase controllerBase)
     {
         super.removeFromMultiBlock(controllerBase);
-        List<INotifiableHandler> handlerList = gtlitecore$getPartHandlers();
+        var handlerList = gtlitecore$getPartHandlers();
         for (INotifiableHandler handler : handlerList)
         {
             handler.removeNotifiableMetaTileEntity(controllerBase);
@@ -75,13 +75,13 @@ public abstract class MixinMetaTileEntityMultiblockNotifiablePart extends MetaTi
     @Unique
     private List<INotifiableHandler> gtlitecore$getPartHandlers()
     {
-        List<INotifiableHandler> notifiableHandlers = new ArrayList<>();
+        var notifiableHandlers = new ArrayList<INotifiableHandler>();
         if (this instanceof IMultiblockAbilityPart<?> abilityPart)
         {
-            List<MultiblockAbility<?>> abilities = abilityPart.getAbilities();
+            var abilities = abilityPart.getAbilities();
             for (MultiblockAbility<?> ability : abilities)
             {
-                AbilityInstances instances = new AbilityInstances(ability);
+                var instances = new AbilityInstances(ability);
                 abilityPart.registerAbilities(instances);
                 for (Object handler : instances)
                 {
@@ -93,7 +93,7 @@ public abstract class MixinMetaTileEntityMultiblockNotifiablePart extends MetaTi
                     {
                         for (IFluidTank tank : multipleTankHandler.getFluidTanks())
                         {
-                            INotifiableHandler notifiableTank = gtlitecore$unwrapTank(tank);
+                            var notifiableTank = gtlitecore$unwrapTank(tank);
                             if (notifiableTank != null)
                             {
                                 notifiableHandlers.add(notifiableTank);
@@ -102,7 +102,7 @@ public abstract class MixinMetaTileEntityMultiblockNotifiablePart extends MetaTi
                     }
                     else
                     {
-                        INotifiableHandler notifiableHandler = gtlitecore$unwrapTank(handler);
+                        var notifiableHandler = gtlitecore$unwrapTank(handler);
                         if (notifiableHandler != null)
                         {
                             notifiableHandlers.add(notifiableHandler);
@@ -123,12 +123,12 @@ public abstract class MixinMetaTileEntityMultiblockNotifiablePart extends MetaTi
 
             if (this.fluidInventory.getTankProperties().length > 0)
             {
-                FluidTankList fluidTankList = getFluidHandlers();
+                var fluidTankList = getFluidHandlers();
                 if (fluidTankList != null)
                 {
                     for (IFluidTank fluidTank : fluidTankList)
                     {
-                        INotifiableHandler notifiableTank = gtlitecore$unwrapTank(fluidTank);
+                        var notifiableTank = gtlitecore$unwrapTank(fluidTank);
                         if (notifiableTank != null)
                         {
                             notifiableHandlers.add(notifiableTank);

@@ -7,7 +7,6 @@ import gregtech.integration.jei.JustEnoughItemsModule;
 import gregtechlite.gtlitecore.api.GTLiteValues;
 import gregtechlite.gtlitecore.mixins.hooks.JEIRecipeGroup;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import it.unimi.dsi.fastutil.objects.ObjectList;
 import mezz.jei.api.IModRegistry;
 import net.minecraftforge.fml.common.Loader;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,7 +25,7 @@ public abstract class MixinJustEnoughItemsModule
                                     target = "Lgregtech/api/metatileentity/registry/MTEManager;getRegistries()Ljava/util/Collection;"))
     private Collection<MTERegistry> gtlitecore$sortMTERegistries(Collection<MTERegistry> original)
     {
-        ObjectList<MTERegistry> registries = new ObjectArrayList<>(original);
+        var registries = new ObjectArrayList<MTERegistry>(original);
         registries.sort(Comparator.comparingInt((MTERegistry registry)
                 -> registry.getModid().equals(GTValues.MODID) ? 0 : 1).thenComparing(MTERegistry::getModid));
         return registries;

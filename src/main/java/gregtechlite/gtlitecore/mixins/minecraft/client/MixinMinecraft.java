@@ -19,7 +19,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import javax.swing.*;
 import java.io.InputStream;
-import java.net.URL;
 
 /**
  * Open a confirmation GUI when player want to exit game to ensure they want to do it.
@@ -57,14 +56,14 @@ public abstract class MixinMinecraft
         gtlitecore$waitingDialogQuit = true;
         new Thread(() ->
         {
-            final JFrame frame = new JFrame();
+            final var frame = new JFrame();
             frame.setAlwaysOnTop(true);
 
-            final URL resourceURL = IconLoader.class.getClassLoader()
+            final var resourceURL = IconLoader.class.getClassLoader()
                     .getResource("assets/gtlitecore/textures/icons/logo.png");
-            final ImageIcon imageIcon = resourceURL == null ? null : new ImageIcon(resourceURL);
+            final var imageIcon = resourceURL == null ? null : new ImageIcon(resourceURL);
 
-            final int result = JOptionPane.showConfirmDialog(frame,
+            final var result = JOptionPane.showConfirmDialog(frame,
                     I18nHooks.format(
                             "gtlitecore.tooltip.quit_message",
                             "Are you sure you want to exit the game?"),

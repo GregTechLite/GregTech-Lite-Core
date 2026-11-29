@@ -74,14 +74,15 @@ public abstract class MixinDualHandler implements INotifiableHandler, MultipleNo
     {
         if (metaTileEntity == null) return;
 
-        if (getItemDelegate() instanceof INotifiableHandler handler)
+        var itemDelegate = getItemDelegate();
+        if (itemDelegate instanceof INotifiableHandler handler)
         {
             if (shouldAddToHandlers)
                 handler.addNotifiableMetaTileEntity(metaTileEntity);
             else
                 handler.removeNotifiableMetaTileEntity(metaTileEntity);
         }
-        else if (getItemDelegate() instanceof ItemHandlerList list)
+        else if (itemDelegate instanceof ItemHandlerList list)
         {
             for (IItemHandler handler : list.getBackingHandlers())
             {
