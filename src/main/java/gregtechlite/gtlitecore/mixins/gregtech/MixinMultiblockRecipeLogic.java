@@ -36,7 +36,6 @@ import net.minecraftforge.fluids.IFluidTank;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import org.jetbrains.annotations.ApiStatus.ScheduledForRemoval;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
@@ -59,7 +58,7 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
     protected int lastRecipeIndex;
 
     @Unique
-    private final Reference2ObjectMap<PatternedSingletonDualInputInventory, ObjectList<Recipe>>
+    private final Reference2ObjectMap<PatternedSingletonDualInputInventory, @Nullable ObjectList<Recipe>>
             gtlitecore$dualInputRecipeCache = new Reference2ObjectOpenHashMap<>();
 
     @Unique
@@ -377,8 +376,8 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
     @Unique
     private boolean gtlitecore$trySearchNewRecipeByChannel(RecipeMapMultiblockController controller)
     {
-        ObjectList<IItemHandlerModifiable>[] itemCache = new ObjectList[ColorChannel.COUNT + 1];
-        ObjectList<IFluidTank>[] fluidCache = new ObjectList[ColorChannel.COUNT + 1];
+        var itemCache = new ObjectList[ColorChannel.COUNT + 1];
+        var fluidCache = new ObjectList[ColorChannel.COUNT + 1];
 
         for (IMultiblockPart part : controller.getMultiblockParts())
         {
@@ -569,18 +568,22 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
     }
 
     @Unique
-    private void gtlitecore$addHandlerFluidTanks(ObjectList<IFluidTank> tanks, IItemHandler handler)
+    private void gtlitecore$addHandlerFluidTanks(ObjectList<IFluidTank> tanks, @Nullable IItemHandler handler)
     {
-        if (handler instanceof IFluidTank tank)
+        switch (handler)
         {
-            if (!tanks.contains(tank))
-                tanks.add(tank);
-        }
-        else if (handler instanceof IMultipleTankHandler multipleTank)
-        {
-            for (IFluidTank tank : multipleTank.getFluidTanks())
+            case IFluidTank                   tank ->
+            {
                 if (!tanks.contains(tank))
                     tanks.add(tank);
+            }
+            case IMultipleTankHandler multipleTank ->
+            {
+                for (IFluidTank tank : multipleTank.getFluidTanks())
+                    if (!tanks.contains(tank))
+                        tanks.add(tank);
+            }
+            case null, default                     -> {}
         }
     }
 
@@ -622,7 +625,7 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
     public abstract long getMaxVoltage();
 
     @Shadow
-    public abstract boolean checkRecipe(@NotNull Recipe recipe);
+    public abstract boolean checkRecipe(Recipe recipe);
 
     @Shadow
     protected abstract List<IItemHandlerModifiable> getInputBuses();

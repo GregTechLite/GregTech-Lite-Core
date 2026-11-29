@@ -31,8 +31,7 @@ import java.util.List;
 public abstract class MixinMetaTileEntityMultiblockNotifiablePart extends MetaTileEntityMultiblockPart
 {
     @Shadow
-    @Final
-    protected boolean isExportHatch;
+    protected @Final boolean isExportHatch;
 
     public MixinMetaTileEntityMultiblockNotifiablePart(ResourceLocation metaTileEntityId, int tier)
     {
@@ -85,27 +84,25 @@ public abstract class MixinMetaTileEntityMultiblockNotifiablePart extends MetaTi
                 abilityPart.registerAbilities(instances);
                 for (Object handler : instances)
                 {
-                    if (handler instanceof MultipleNotifiableHandler multipleNotifiableHandler)
+                    switch (handler)
                     {
-                        notifiableHandlers.addAll(multipleNotifiableHandler.getBackingNotifiers());
-                    }
-                    else if (handler instanceof IMultipleTankHandler multipleTankHandler)
-                    {
-                        for (IFluidTank tank : multipleTankHandler.getFluidTanks())
+                        case MultipleNotifiableHandler notifiableHandler ->
+                                notifiableHandlers.addAll(notifiableHandler.getBackingNotifiers());
+                        case IMultipleTankHandler      tankHandler       ->
                         {
-                            var notifiableTank = gtlitecore$unwrapTank(tank);
-                            if (notifiableTank != null)
+                            for (IFluidTank tank : tankHandler.getFluidTanks())
                             {
-                                notifiableHandlers.add(notifiableTank);
+                                var notifiableTank = gtlitecore$unwrapTank(tank);
+                                if (notifiableTank != null)
+                                    notifiableHandlers.add(notifiableTank);
                             }
                         }
-                    }
-                    else
-                    {
-                        var notifiableHandler = gtlitecore$unwrapTank(handler);
-                        if (notifiableHandler != null)
+                        case null                                        -> {}
+                        default                                          ->
                         {
-                            notifiableHandlers.add(notifiableHandler);
+                            var notifiableHandler = gtlitecore$unwrapTank(handler);
+                            if (notifiableHandler != null)
+                                notifiableHandlers.add(notifiableHandler);
                         }
                     }
                 }
@@ -160,5 +157,5 @@ public abstract class MixinMetaTileEntityMultiblockNotifiablePart extends MetaTi
     protected abstract List<INotifiableHandler> getItemHandlers();
 
     @Shadow
-    protected abstract FluidTankList getFluidHandlers();
+    protected abstract @Nullable FluidTankList getFluidHandlers();
 }

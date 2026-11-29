@@ -29,7 +29,7 @@ import java.util.List;
 public abstract class MixinDualHandler implements INotifiableHandler, MultipleNotifiableHandler
 {
     @Shadow
-    protected IItemHandlerModifiable itemDelegate;
+    protected @Nullable IItemHandlerModifiable itemDelegate;
 
     @Shadow
     protected IMultipleTankHandler fluidDelegate;
@@ -73,29 +73,31 @@ public abstract class MixinDualHandler implements INotifiableHandler, MultipleNo
     private void gtlitecore$forEachBackingHandler(@Nullable MetaTileEntity metaTileEntity, boolean shouldAddToHandlers)
     {
         if (metaTileEntity == null) return;
-
         var itemDelegate = getItemDelegate();
-        if (itemDelegate instanceof INotifiableHandler handler)
+        switch (itemDelegate)
         {
-            if (shouldAddToHandlers)
-                handler.addNotifiableMetaTileEntity(metaTileEntity);
-            else
-                handler.removeNotifiableMetaTileEntity(metaTileEntity);
-        }
-        else if (itemDelegate instanceof ItemHandlerList list)
-        {
-            for (IItemHandler handler : list.getBackingHandlers())
+            case INotifiableHandler handler     ->
             {
-                if (handler instanceof INotifiableHandler notifiableHandler)
+                if (shouldAddToHandlers)
+                    handler.addNotifiableMetaTileEntity(metaTileEntity);
+                else
+                    handler.removeNotifiableMetaTileEntity(metaTileEntity);
+            }
+            case ItemHandlerList    handlerList ->
+            {
+                for (IItemHandler handler : handlerList.getBackingHandlers())
                 {
-                    if (shouldAddToHandlers)
-                        notifiableHandler.addNotifiableMetaTileEntity(metaTileEntity);
-                    else
-                        notifiableHandler.removeNotifiableMetaTileEntity(metaTileEntity);
+                    if (handler instanceof INotifiableHandler notifiableHandler)
+                    {
+                        if (shouldAddToHandlers)
+                            notifiableHandler.addNotifiableMetaTileEntity(metaTileEntity);
+                        else
+                            notifiableHandler.removeNotifiableMetaTileEntity(metaTileEntity);
+                    }
                 }
             }
+            case null, default                  -> {}
         }
-
         for (IMultipleTankHandler.ITankEntry entry : getFluidDelegate())
         {
             if (entry.getDelegate() instanceof INotifiableHandler handler)
@@ -114,18 +116,13 @@ public abstract class MixinDualHandler implements INotifiableHandler, MultipleNo
     public Collection<INotifiableHandler> getBackingNotifiers()
     {
         ImmutableList.Builder<INotifiableHandler> handlerList = ImmutableList.builder();
-
         handlerList.add(this);
-
-        if (itemDelegate instanceof MultipleNotifiableHandler multipleNotifiableHandler)
+        switch (itemDelegate)
         {
-            handlerList.addAll(multipleNotifiableHandler.getBackingNotifiers());
+            case MultipleNotifiableHandler handler -> handlerList.addAll(handler.getBackingNotifiers());
+            case INotifiableHandler        handler -> handlerList.add(handler);
+            case null, default                     -> {}
         }
-        else if (itemDelegate instanceof INotifiableHandler notifiableHandler)
-        {
-            handlerList.add(notifiableHandler);
-        }
-
         for (IMultipleTankHandler.ITankEntry tank : fluidDelegate)
         {
             if (tank instanceof INotifiableHandler notifiableHandler)
@@ -133,12 +130,11 @@ public abstract class MixinDualHandler implements INotifiableHandler, MultipleNo
                 handlerList.add(notifiableHandler);
             }
         }
-
         return handlerList.build();
     }
 
     @Shadow
-    public abstract IItemHandlerModifiable getItemDelegate();
+    public abstract @Nullable IItemHandlerModifiable getItemDelegate();
 
     @Shadow
     public abstract IMultipleTankHandler getFluidDelegate();
