@@ -3,12 +3,19 @@ pluginManagement {
         gradlePluginPortal()
         mavenCentral()
         maven {
-            // RetroFuturaGradle
             name = "GTNH Maven"
             url = uri("https://nexus.gtnewhorizons.com/repository/public/")
             mavenContent {
                 includeGroup("com.gtnewhorizons")
                 includeGroup("com.gtnewhorizons.retrofuturagradle")
+            }
+        }
+        maven {
+            name = "MorphismMC Maven"
+            url = uri("https://repo.morphismmc.net/releases")
+            mavenContent {
+                includeGroup("net.morphismmc")
+                includeGroup("net.morphismmc.jabel")
             }
         }
     }
