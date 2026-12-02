@@ -7,6 +7,8 @@ import com.morphismmc.morphismlib.client.Games
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtechlite.gtlitecore.GTLiteMod
 import gregtechlite.gtlitecore.api.LOGGER
+import gregtechlite.gtlitecore.api.MOD_ID
+import gregtechlite.gtlitecore.api.s
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteTextures
 import gregtechlite.gtlitecore.common.metatileentity.multiblock.MultiblockSpaceElevator
 import net.minecraft.client.renderer.BufferBuilder
@@ -18,9 +20,14 @@ import net.minecraft.client.renderer.texture.TextureMap
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats
 import net.minecraft.util.ResourceLocation
 import net.minecraftforge.client.event.RenderWorldLastEvent
+import net.minecraftforge.event.world.WorldEvent
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent
+import net.minecraftforge.fml.common.gameevent.TickEvent
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
 import org.lwjgl.opengl.GL11
+import java.util.ConcurrentModificationException
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.sqrt
@@ -28,6 +35,8 @@ import kotlin.math.sqrt
 /**
  * @author Adam, Jimbno (original authors)
  */
+@Suppress("unused")
+@EventBusSubscriber(modid = MOD_ID, value = [Side.CLIENT])
 @SideOnly(Side.CLIENT)
 object SpaceElevatorRenderer
 {
@@ -64,15 +73,57 @@ object SpaceElevatorRenderer
     private var climberModel: ClimberModel? = null
     private var climberModelLoaded = false
 
+    private val elevators = arrayListOf<MultiblockSpaceElevator>()
+    private var tickCounter = 0
+
+    @SubscribeEvent
+    fun onClientTick(event: TickEvent.ClientTickEvent)
+    {
+        if (event.phase != TickEvent.Phase.END)
+            return
+        if (++tickCounter < 1.s)
+            return
+        tickCounter = 0
+        refreshElevators()
+    }
+
+    private fun refreshElevators()
+    {
+        val world = Games.world()
+        if (world == null)
+        {
+            elevators.clear()
+            return
+        }
+
+        val found = try
+        {
+            world.loadedTileEntityList
+                .mapNotNull { (it as? IGregTechTileEntity)?.metaTileEntity as? MultiblockSpaceElevator }
+                .filter { it.isValid && it.isStructureFormed }
+        }
+        catch (exception: ConcurrentModificationException)
+        {
+            // TE list is modified by someone else right now, so keep the
+            // previous snapshot and try again on the next tick.
+            return
+        }
+
+        elevators.clear()
+        elevators.addAll(found)
+    }
+
+    @SubscribeEvent
+    fun onWorldUnload(event: WorldEvent.Unload)
+    {
+        if (!event.world.isRemote) return
+        elevators.clear()
+    }
+
     @JvmStatic
     fun render(event: RenderWorldLastEvent)
     {
-        val world = Games.world() ?: return
         val player = Games.player() ?: return
-
-        val elevators = world.loadedTileEntityList
-            .mapNotNull { (it as? IGregTechTileEntity)?.metaTileEntity as? MultiblockSpaceElevator }
-            .filter { it.isValid && it.isStructureFormed }
         if (elevators.isEmpty()) return
 
         val renderManager = Games.mc().renderManager
@@ -92,6 +143,7 @@ object SpaceElevatorRenderer
         GlStateManager.color(1f, 1f, 1f, 1f)
 
         elevators.forEach {
+            if (!it.isValid || !it.isStructureFormed) return@forEach
             renderCable(it, waveTime)
             renderClimber(it, event.partialTicks)
         }
