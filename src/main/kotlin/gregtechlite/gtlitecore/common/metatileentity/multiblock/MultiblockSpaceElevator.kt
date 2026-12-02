@@ -69,37 +69,27 @@ class MultiblockSpaceElevator(id: ResourceLocation) : MultiblockWithDisplayBase(
         get() = pos.offset(getFrontFacing().opposite, CABLE_ANCHOR_FORWARD)
             .offset(EnumFacing.UP, CABLE_ANCHOR_HEIGHT - CABLE_ANCHOR_DEPTH)
 
-    @SideOnly(Side.CLIENT)
     var climberHeight: Float = CLIMBER_MAX_HEIGHT
         private set
 
-    @SideOnly(Side.CLIENT)
     var previousClimberHeight: Float = CLIMBER_MAX_HEIGHT
         private set
 
-    @SideOnly(Side.CLIENT)
     var climberRotation: Float = 0f
         private set
 
-    @SideOnly(Side.CLIENT)
     private var climberAnimation = ClimberAnimation.NONE
 
-    @SideOnly(Side.CLIENT)
     private var climberMoving = false
 
-    @SideOnly(Side.CLIENT)
     private var climberRotating = false
 
-    @SideOnly(Side.CLIENT)
     private var climberMovingUp = true
 
-    @SideOnly(Side.CLIENT)
     private var climberWaitTicks = 0
 
-    @SideOnly(Side.CLIENT)
     private var climberIdleTicks = 0
 
-    @SideOnly(Side.CLIENT)
     private var climberFormed = false
 
     companion object
