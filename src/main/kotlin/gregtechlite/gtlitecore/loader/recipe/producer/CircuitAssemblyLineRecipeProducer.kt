@@ -298,7 +298,8 @@ import net.minecraft.item.ItemStack
  *   (1 wrapped item = 16 original items).
  * - Wires: upgraded by 16 material amounts (`wireFine` -> `wireGtQuadruple`, `wireGtSingle` ->
  *   `wireGtHex`, ...) and keep their count; if no gauge fits, the heaviest gauge with a whole count
- *   is used.
+ *   is used. Only gauges the material actually generates are considered, so materials without
+ *   `wireGt*` forms (e.g. Palladium) keep their fine wire, split into stacks of 64.
  * - All other solid inputs: multiplied by 16 and capped at one stack (64).
  * - Fluid inputs: inherited unchanged, the soldering variant of the base recipe wins over the
  *   automatically generated tin variant.
@@ -402,7 +403,7 @@ internal object CircuitAssemblyLineRecipeProducer
     {
         val ingredients = base.inputs.asSequence()
             .filterNot { it.isNonConsumable }
-            .mapNotNull { transformInput(it) }
+            .flatMap { transformInput(it).asSequence() }
             .toList()
 
         val fluids = base.fluidInputs.mapNotNull { (it as? GTRecipeFluidInput)?.inputFluidStack }
@@ -428,20 +429,20 @@ internal object CircuitAssemblyLineRecipeProducer
         return true
     }
 
-    private fun transformInput(input: GTRecipeInput): GTRecipeInput? = when (input)
+    private fun transformInput(input: GTRecipeInput): List<GTRecipeInput> = when (input)
     {
         is GTRecipeOreInput  -> transformOreInput(input)
-        is GTRecipeItemInput -> transformItemInput(input)
-        else                 -> input
+        is GTRecipeItemInput -> listOf(transformItemInput(input))
+        else                 -> listOf(input)
     }
 
-    private fun transformOreInput(input: GTRecipeOreInput): GTRecipeInput
+    private fun transformOreInput(input: GTRecipeOreInput): List<GTRecipeInput>
     {
         val stacks = input.inputStacks
 
         // Prefer a candidate with a wrapped form, e.g. the SMD variant of a component tag.
         stacks.firstNotNullOfOrNull { wrappedItems[it.toMetadataKey()] }?.let {
-            return GTRecipeItemInput(it.copy(input.amount))
+            return listOf(GTRecipeItemInput(it.copy(input.amount)))
         }
 
         // Tags with several materials cannot be resolved to one of them, so they keep their tag.
@@ -453,10 +454,10 @@ internal object CircuitAssemblyLineRecipeProducer
             if (prefix != null && material != null)
             {
                 return if (prefix in WIRE_PREFIXES) transformWireInput(prefix, material, input.amount)
-                else GTRecipeOreInput(prefix, material, scaleCount(input.amount))
+                else listOf(GTRecipeOreInput(prefix, material, scaleCount(input.amount)))
             }
         }
-        return input.copyWithAmount(scaleCount(input.amount))
+        return listOf(input.copyWithAmount(scaleCount(input.amount)))
     }
 
     private fun transformItemInput(input: GTRecipeItemInput): GTRecipeInput
@@ -471,27 +472,37 @@ internal object CircuitAssemblyLineRecipeProducer
         return input.copyWithAmount(scaleCount(input.amount))
     }
 
-    private fun transformWireInput(prefix: OrePrefix, material: Material, count: Int): GTRecipeInput
+    private fun transformWireInput(prefix: OrePrefix, material: Material, count: Int): List<GTRecipeInput>
     {
         val amount = prefix.getMaterialAmount(material)
-        if (amount <= 0) return GTRecipeOreInput(prefix, material, scaleCount(count))
-
-        // Keep the count and upgrade the gauge by exactly 16 material amounts.
-        WIRE_PREFIXES.firstOrNull { it.getMaterialAmount(material) == amount * WRAP_FACTOR }?.let {
-            return GTRecipeOreInput(it, material, count)
-        }
+        if (amount <= 0) return listOf(GTRecipeOreInput(prefix, material, scaleCount(count)))
 
         val total = amount * count * WRAP_FACTOR
+
+        // Keep the count and upgrade the gauge by exactly 16 material amounts (wireFine -> wireGtQuadruple).
+        WIRE_PREFIXES.firstOrNull {
+            it.getMaterialAmount(material) == amount * WRAP_FACTOR && it.isGeneratedFor(material)
+        }?.let {
+            return listOf(GTRecipeOreInput(it, material, count))
+        }
+
         WIRE_PREFIXES.firstOrNull { candidate ->
             val candidateAmount = candidate.getMaterialAmount(material)
             candidateAmount > 0 && total % candidateAmount == 0L
-                && total / candidateAmount <= MAX_STACK_SIZE
+                && total / candidateAmount <= MAX_STACK_SIZE && candidate.isGeneratedFor(material)
         }?.let {
-            return GTRecipeOreInput(it, material, (total / it.getMaterialAmount(material)).toInt())
+            return listOf(GTRecipeOreInput(it, material, (total / it.getMaterialAmount(material)).toInt()))
         }
 
-        return GTRecipeOreInput(prefix, material, scaleCount(count))
+        // No heavier gauge exists for this material (e.g. Palladium): keep the wire and split the amount.
+        val scaled = count * WRAP_FACTOR
+        return (0 until scaled step MAX_STACK_SIZE).map { offset ->
+            GTRecipeOreInput(prefix, material, minOf(MAX_STACK_SIZE, scaled - offset))
+        }
     }
+
+    private fun OrePrefix.isGeneratedFor(material: Material): Boolean
+        = !OreDictUnifier.get(this, material).isEmpty
 
     private fun splitOutputs(outputs: List<ItemStack>): List<ItemStack>
     {
