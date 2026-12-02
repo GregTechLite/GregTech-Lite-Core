@@ -69,37 +69,30 @@ class MultiblockSpaceElevator(id: ResourceLocation) : MultiblockWithDisplayBase(
         get() = pos.offset(getFrontFacing().opposite, CABLE_ANCHOR_FORWARD)
             .offset(EnumFacing.UP, CABLE_ANCHOR_HEIGHT - CABLE_ANCHOR_DEPTH)
 
-    @SideOnly(Side.CLIENT)
+    // Client-only animation state, initialized in the constructor and updated only when
+    // `world.isRemote`. These must not be @SideOnly: FML strips such fields on the dedicated
+    // server and the constructor would then fail with NoSuchFieldError.
     var climberHeight: Float = CLIMBER_MAX_HEIGHT
         private set
 
-    @SideOnly(Side.CLIENT)
     var previousClimberHeight: Float = CLIMBER_MAX_HEIGHT
         private set
 
-    @SideOnly(Side.CLIENT)
     var climberRotation: Float = 0f
         private set
 
-    @SideOnly(Side.CLIENT)
     private var climberAnimation = ClimberAnimation.NONE
 
-    @SideOnly(Side.CLIENT)
     private var climberMoving = false
 
-    @SideOnly(Side.CLIENT)
     private var climberRotating = false
 
-    @SideOnly(Side.CLIENT)
     private var climberMovingUp = true
 
-    @SideOnly(Side.CLIENT)
     private var climberWaitTicks = 0
 
-    @SideOnly(Side.CLIENT)
     private var climberIdleTicks = 0
 
-    @SideOnly(Side.CLIENT)
     private var climberFormed = false
 
     companion object
