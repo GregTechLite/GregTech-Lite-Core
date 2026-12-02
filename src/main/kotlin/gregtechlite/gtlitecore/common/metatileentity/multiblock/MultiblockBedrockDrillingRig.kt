@@ -18,6 +18,7 @@ import gregtech.client.renderer.ICubeRenderer
 import gregtech.client.renderer.texture.Textures
 import gregtechlite.gtlitecore.api.GTLiteAPI.MOTOR_CASING_TIER
 import gregtechlite.gtlitecore.api.GTLiteAPI.PISTON_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.GTLiteDataCodes
 import gregtechlite.gtlitecore.api.extension.toItem
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
@@ -43,7 +44,6 @@ import kotlin.math.max
 
 class MultiblockBedrockDrillingRig(id: ResourceLocation) : RecipeMapMultiblockController(id, DRILLING_RECIPES)
 {
-
     private var pistonCasingTier = 0
     private var motorCasingTier = 0
     private var tier = 0
@@ -75,10 +75,20 @@ class MultiblockBedrockDrillingRig(id: ResourceLocation) : RecipeMapMultiblockCo
         motorCasingTier = context.getAttributeOrDefault(MOTOR_CASING_TIER, 0)
         tier = minOf(pistonCasingTier, motorCasingTier)
 
-        // Transformed targetBlock from blockPos in inputInventory.
-        targetBlock?.let {
-            inputInventory.setStackInSlot(0, world.getBlockState(it).toItem())
-        }
+        targetBlock = context.get(GTLiteDataCodes.DRILL_TARGET)
+        updateDrilledBlock()
+    }
+
+    override fun updateFormedValid()
+    {
+        updateDrilledBlock()
+        super.updateFormedValid()
+    }
+
+    private fun updateDrilledBlock()
+    {
+        val pos = targetBlock ?: return
+        inputInventory.setStackInSlot(0, world.getBlockState(pos).toItem())
     }
 
     override fun invalidateStructure()
@@ -87,7 +97,6 @@ class MultiblockBedrockDrillingRig(id: ResourceLocation) : RecipeMapMultiblockCo
         pistonCasingTier = 0
         motorCasingTier = 0
         targetBlock = null
-        // inputInventory.setStackInSlot(0, ItemStack.EMPTY)
     }
 
     override fun initializeAbilities()
@@ -125,11 +134,7 @@ class MultiblockBedrockDrillingRig(id: ResourceLocation) : RecipeMapMultiblockCo
     // @formatter:on
 
     private fun blockPredicate() = TraceabilityPredicate { blockWorldState: BlockWorldState ->
-        targetBlock = blockWorldState.pos
-        if (isStructureFormed)
-        {
-            inputInventory.setStackInSlot(0, world.getBlockState(targetBlock!!).toItem())
-        }
+        blockWorldState.matchContext.set(GTLiteDataCodes.DRILL_TARGET, blockWorldState.pos)
         return@TraceabilityPredicate true
     }
 
@@ -189,7 +194,5 @@ class MultiblockBedrockDrillingRig(id: ResourceLocation) : RecipeMapMultiblockCo
         }
 
         override fun getParallelLimit(): Int = 16 * pistonCasingTier
-
     }
-
 }
