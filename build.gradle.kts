@@ -4,6 +4,7 @@ import org.jetbrains.gradle.ext.Gradle
 import org.jetbrains.gradle.ext.compiler
 import org.jetbrains.gradle.ext.runConfigurations
 import org.jetbrains.gradle.ext.settings
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import kotlin.reflect.KProperty
 
 plugins {
@@ -12,6 +13,7 @@ plugins {
     kotlin("jvm") version libs.versions.kotlin.get()
     id("maven-publish")
     id("eclipse")
+    alias(libs.plugins.jabel)
     alias(libs.plugins.ideaExt)
     alias(libs.plugins.retrofuturaGradle)
     alias(libs.plugins.curseGradle)
@@ -64,14 +66,22 @@ configurations {
 
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(8))
-        // Azul covers the most platforms for Java 8 toolchains, crucially including MacOS arm64.
+        // Uses Java 21 for Jabel compilation, but classfiles still at Java 8.
+        languageVersion.set(JavaLanguageVersion.of(21))
+        // Azul covers the most platforms for Java toolchains, crucially including MacOS arm64.
         vendor.set(JvmVendorSpec.AZUL)
     }
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
 }
 
 kotlin {
-    jvmToolchain(8)
+    // Kotlin compiler runs on Java 21 with Jabel compilation, but targets Java 8.
+    jvmToolchain(21)
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_1_8)
+        freeCompilerArgs.add("-Xjdk-release=8")
+    }
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -155,6 +165,13 @@ repositories {
     maven {
         name = "GTCEu Maven"
         url = uri("https://maven.gtceu.com")
+    }
+    maven {
+        name = "MorphismMC Maven"
+        url = uri("https://repo.morphismmc.net/releases")
+        content {
+            includeGroup("net.morphismmc")
+        }
     }
 }
 

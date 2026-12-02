@@ -16,7 +16,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayList;
-import java.util.List;
 
 @Mixin(value = MetaTileEntityPowerSubstation.class, remap = false)
 public abstract class MixinMetaTileEntityPowerSubstation
@@ -65,14 +64,14 @@ public abstract class MixinMetaTileEntityPowerSubstation
     private void collectWirelessContainers(PatternMatchContext context, CallbackInfo callbackInfo)
     {
         MultiblockControllerBase self = (MultiblockControllerBase) (Object) this;
-        List<IEnergyContainer> inputs = new ArrayList<>();
+        var inputs = new ArrayList<IEnergyContainer>();
         inputs.addAll(self.getAbilities(MultiblockAbility.INPUT_ENERGY));
         inputs.addAll(self.getAbilities(MultiblockAbility.SUBSTATION_INPUT_ENERGY));
         inputs.addAll(self.getAbilities(MultiblockAbility.INPUT_LASER));
         inputs.addAll(self.getAbilities(TraceabilityPredicates.WIRELESS_ENERGY_STORAGE));
         this.inputHatches = new EnergyContainerList(inputs);
 
-        List<IEnergyContainer> outputs = new ArrayList<>();
+        var outputs = new ArrayList<IEnergyContainer>();
         outputs.addAll(self.getAbilities(MultiblockAbility.OUTPUT_ENERGY));
         outputs.addAll(self.getAbilities(MultiblockAbility.SUBSTATION_OUTPUT_ENERGY));
         outputs.addAll(self.getAbilities(MultiblockAbility.OUTPUT_LASER));

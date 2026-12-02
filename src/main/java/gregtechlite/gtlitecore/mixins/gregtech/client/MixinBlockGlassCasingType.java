@@ -11,17 +11,18 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(BlockGlassCasing.CasingType.class)
 public abstract class MixinBlockGlassCasingType implements IStringSerializable, StateTier
 {
+    @SuppressWarnings("AddedMixinMembersNamePattern")
     @Unique
     @Override
     public int getTier()
     {
-        switch (getName())
+        return switch (getName())
         {
-            case ("fusion_glass"): return GTValues.ZPM;
-            case ("laminated_glass"): return GTValues.IV;
-            case ("cleanroom_glass"): return GTValues.MV;
-            default: return GTValues.HV;
-        }
+            case "fusion_glass"    -> GTValues.ZPM;
+            case "laminated_glass" -> GTValues.IV;
+            case "cleanroom_glass" -> GTValues.MV;
+            default                -> GTValues.HV;
+        };
     }
 
     @Shadow

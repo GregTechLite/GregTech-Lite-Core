@@ -3,12 +3,19 @@ pluginManagement {
         gradlePluginPortal()
         mavenCentral()
         maven {
-            // RetroFuturaGradle
             name = "GTNH Maven"
             url = uri("https://nexus.gtnewhorizons.com/repository/public/")
             mavenContent {
                 includeGroup("com.gtnewhorizons")
                 includeGroup("com.gtnewhorizons.retrofuturagradle")
+            }
+        }
+        maven {
+            name = "MorphismMC Maven"
+            url = uri("https://repo.morphismmc.net/releases")
+            mavenContent {
+                includeGroup("net.morphismmc")
+                includeGroup("net.morphismmc.jabel")
             }
         }
     }
@@ -20,3 +27,7 @@ plugins {
 }
 
 rootProject.name = rootProject.projectDir.name
+
+require(JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_21)) {
+    "This repository must be built with JDK 21 (current Gradle JVM: ${JavaVersion.current()})."
+}

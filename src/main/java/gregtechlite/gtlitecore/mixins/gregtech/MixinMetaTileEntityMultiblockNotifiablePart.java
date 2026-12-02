@@ -14,6 +14,7 @@ import gregtechlite.gtlitecore.mixins.hooks.Implemented;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.IFluidTank;
 import org.jetbrains.annotations.ApiStatus.ScheduledForRemoval;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
@@ -30,8 +31,7 @@ import java.util.List;
 public abstract class MixinMetaTileEntityMultiblockNotifiablePart extends MetaTileEntityMultiblockPart
 {
     @Shadow
-    @Final
-    protected boolean isExportHatch;
+    protected @Final boolean isExportHatch;
 
     public MixinMetaTileEntityMultiblockNotifiablePart(ResourceLocation metaTileEntityId, int tier)
     {
@@ -47,7 +47,7 @@ public abstract class MixinMetaTileEntityMultiblockNotifiablePart extends MetaTi
     public void addToMultiBlock(MultiblockControllerBase controllerBase)
     {
         super.addToMultiBlock(controllerBase);
-        List<INotifiableHandler> handlerList = gtlitecore$getPartHandlers();
+        var handlerList = gtlitecore$getPartHandlers();
         for (INotifiableHandler handler : handlerList)
         {
             handler.addNotifiableMetaTileEntity(controllerBase);
@@ -64,7 +64,7 @@ public abstract class MixinMetaTileEntityMultiblockNotifiablePart extends MetaTi
     public void removeFromMultiBlock(MultiblockControllerBase controllerBase)
     {
         super.removeFromMultiBlock(controllerBase);
-        List<INotifiableHandler> handlerList = gtlitecore$getPartHandlers();
+        var handlerList = gtlitecore$getPartHandlers();
         for (INotifiableHandler handler : handlerList)
         {
             handler.removeNotifiableMetaTileEntity(controllerBase);
@@ -74,42 +74,35 @@ public abstract class MixinMetaTileEntityMultiblockNotifiablePart extends MetaTi
     @Unique
     private List<INotifiableHandler> gtlitecore$getPartHandlers()
     {
-        List<INotifiableHandler> notifiableHandlers = new ArrayList<>();
-
-        if (this instanceof IMultiblockAbilityPart<?>)
+        var notifiableHandlers = new ArrayList<INotifiableHandler>();
+        if (this instanceof IMultiblockAbilityPart<?> abilityPart)
         {
-            IMultiblockAbilityPart<?> abilityPart = (IMultiblockAbilityPart<?>) this;
-
-            List<MultiblockAbility<?>> abilities = abilityPart.getAbilities();
+            var abilities = abilityPart.getAbilities();
             for (MultiblockAbility<?> ability : abilities)
             {
-                AbilityInstances instances = new AbilityInstances(ability);
+                var instances = new AbilityInstances(ability);
                 abilityPart.registerAbilities(instances);
                 for (Object handler : instances)
                 {
-                    if (handler instanceof MultipleNotifiableHandler)
+                    switch (handler)
                     {
-                        MultipleNotifiableHandler multipleNotifiableHandler = (MultipleNotifiableHandler) handler;
-                        notifiableHandlers.addAll(multipleNotifiableHandler.getBackingNotifiers());
-                    }
-                    else if (handler instanceof IMultipleTankHandler)
-                    {
-                        IMultipleTankHandler multipleTankHandler = (IMultipleTankHandler) handler;
-                        for (IFluidTank tank : multipleTankHandler.getFluidTanks())
+                        case MultipleNotifiableHandler notifiableHandler ->
+                                notifiableHandlers.addAll(notifiableHandler.getBackingNotifiers());
+                        case IMultipleTankHandler      tankHandler       ->
                         {
-                            INotifiableHandler notifiableTank = gtlitecore$unwrapTank(tank);
-                            if (notifiableTank != null)
+                            for (IFluidTank tank : tankHandler.getFluidTanks())
                             {
-                                notifiableHandlers.add(notifiableTank);
+                                var notifiableTank = gtlitecore$unwrapTank(tank);
+                                if (notifiableTank != null)
+                                    notifiableHandlers.add(notifiableTank);
                             }
                         }
-                    }
-                    else
-                    {
-                        INotifiableHandler notifiableHandler = gtlitecore$unwrapTank(handler);
-                        if (notifiableHandler != null)
+                        case null                                        -> {}
+                        default                                          ->
                         {
-                            notifiableHandlers.add(notifiableHandler);
+                            var notifiableHandler = gtlitecore$unwrapTank(handler);
+                            if (notifiableHandler != null)
+                                notifiableHandlers.add(notifiableHandler);
                         }
                     }
                 }
@@ -127,12 +120,12 @@ public abstract class MixinMetaTileEntityMultiblockNotifiablePart extends MetaTi
 
             if (this.fluidInventory.getTankProperties().length > 0)
             {
-                FluidTankList fluidTankList = getFluidHandlers();
+                var fluidTankList = getFluidHandlers();
                 if (fluidTankList != null)
                 {
                     for (IFluidTank fluidTank : fluidTankList)
                     {
-                        INotifiableHandler notifiableTank = gtlitecore$unwrapTank(fluidTank);
+                        var notifiableTank = gtlitecore$unwrapTank(fluidTank);
                         if (notifiableTank != null)
                         {
                             notifiableHandlers.add(notifiableTank);
@@ -151,18 +144,18 @@ public abstract class MixinMetaTileEntityMultiblockNotifiablePart extends MetaTi
      * {@code MetaTileEntityMultiFluidHatch}) back to their delegate tank.
      */
     @Unique
-    private static INotifiableHandler gtlitecore$unwrapTank(Object handler)
+    private static @Nullable INotifiableHandler gtlitecore$unwrapTank(Object handler)
     {
-        if (handler instanceof IMultipleTankHandler.ITankEntry)
+        if (handler instanceof IMultipleTankHandler.ITankEntry tankEntry)
         {
-            handler = ((IMultipleTankHandler.ITankEntry) handler).getDelegate();
+            handler = tankEntry.getDelegate();
         }
-        return handler instanceof INotifiableHandler ? (INotifiableHandler) handler : null;
+        return handler instanceof INotifiableHandler notifiableHandler ? notifiableHandler : null;
     }
 
     @Shadow
     protected abstract List<INotifiableHandler> getItemHandlers();
 
     @Shadow
-    protected abstract FluidTankList getFluidHandlers();
+    protected abstract @Nullable FluidTankList getFluidHandlers();
 }

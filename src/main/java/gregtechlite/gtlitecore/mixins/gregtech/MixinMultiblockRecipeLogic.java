@@ -18,7 +18,6 @@ import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController;
 import gregtech.api.recipes.Recipe;
 import gregtech.api.recipes.RecipeMap;
 import gregtech.common.ConfigHolder;
-import gregtechlite.gtlitecore.api.GTLiteValues;
 import gregtechlite.gtlitecore.api.capability.MultipleNotifiableHandler;
 import gregtechlite.gtlitecore.api.capability.PatternedSingletonDualInputInventory;
 import gregtechlite.gtlitecore.api.capability.PatternedSingletonDualInputProxy;
@@ -37,7 +36,6 @@ import net.minecraftforge.fluids.IFluidTank;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import org.jetbrains.annotations.ApiStatus.ScheduledForRemoval;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
@@ -48,7 +46,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 @Mixin(value = MultiblockRecipeLogic.class, remap = false)
@@ -61,7 +58,7 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
     protected int lastRecipeIndex;
 
     @Unique
-    private final Reference2ObjectMap<PatternedSingletonDualInputInventory, ObjectList<Recipe>>
+    private final Reference2ObjectMap<PatternedSingletonDualInputInventory, @Nullable ObjectList<Recipe>>
             gtlitecore$dualInputRecipeCache = new Reference2ObjectOpenHashMap<>();
 
     @Unique
@@ -97,10 +94,8 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
         }
 
         MultiblockWithDisplayBase controller = (MultiblockWithDisplayBase) metaTileEntity;
-        if (controller instanceof RecipeMapMultiblockController)
+        if (controller instanceof RecipeMapMultiblockController distinctController)
         {
-            RecipeMapMultiblockController distinctController = (RecipeMapMultiblockController) controller;
-
             if (distinctController.canBeDistinct() && distinctController.isDistinct()
                     && getInputInventory().getSlots() > 0)
             {
@@ -116,16 +111,15 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
                 }
                 else
                 {
-                    Iterator<IItemHandlerModifiable> notifiedIter = metaTileEntity.getNotifiedItemInputList().iterator();
+                    var notifiedIter = metaTileEntity.getNotifiedItemInputList().iterator();
                     while (notifiedIter.hasNext())
                     {
                         IItemHandlerModifiable bus = notifiedIter.next();
-                        Iterator<IItemHandlerModifiable> invalidatedIter = invalidatedInputList.iterator();
+                        var invalidatedIter = invalidatedInputList.iterator();
                         while (invalidatedIter.hasNext()) {
                             IItemHandler invalidatedHandler = invalidatedIter.next();
-                            if (invalidatedHandler instanceof MultipleNotifiableHandler)
+                            if (invalidatedHandler instanceof MultipleNotifiableHandler multipleNotifiableHandler)
                             {
-                                MultipleNotifiableHandler multipleNotifiableHandler = (MultipleNotifiableHandler) invalidatedHandler;
                                 for (INotifiableHandler notifiableHandler : multipleNotifiableHandler.getBackingNotifiers())
                                 {
                                     if (notifiableHandler == bus)
@@ -145,12 +139,12 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
                         notifiedIter.remove();
                     }
                 }
-                ArrayList<IItemHandler> flattenedHandlers = new ArrayList<>();
+                var flattenedHandlers = new ArrayList<IItemHandler>();
                 for (IItemHandler itemHandler : getInputBuses())
                 {
-                    if (itemHandler instanceof ItemHandlerList)
+                    if (itemHandler instanceof ItemHandlerList itemHandlerList)
                     {
-                        flattenedHandlers.addAll(((ItemHandlerList) itemHandler).getBackingHandlers());
+                        flattenedHandlers.addAll(itemHandlerList.getBackingHandlers());
                     }
                     flattenedHandlers.add(itemHandler);
                 }
@@ -215,15 +209,13 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
     @Unique
     public boolean gtlitecore$consumeDualInputUpdates()
     {
-        if (metaTileEntity instanceof MultiblockControllerBase)
+        if (metaTileEntity instanceof MultiblockControllerBase controller)
         {
-            MultiblockControllerBase controller = ((MultiblockControllerBase) metaTileEntity);
             boolean isUpdated = false;
 
             for (IMultiblockPart multiblockPart : controller.getMultiblockParts())
             {
-                if (multiblockPart instanceof SingletonDualInputProxy
-                        && ((SingletonDualInputProxy) multiblockPart).shouldUpdate())
+                if (multiblockPart instanceof SingletonDualInputProxy inputProxy && inputProxy.shouldUpdate())
                 {
                     isUpdated = true;
                 }
@@ -239,18 +231,16 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
     @Unique
     private boolean gtlitecore$trySearchNewRecipeDualInput()
     {
-        if (!(metaTileEntity instanceof MultiblockControllerBase))
+        if (!(metaTileEntity instanceof MultiblockControllerBase controller))
             return false;
 
-        MultiblockControllerBase controller = (MultiblockControllerBase) metaTileEntity;
         long maxVoltage = getMaxVoltage();
 
         for (IMultiblockPart part : controller.getMultiblockParts())
         {
-            if (!(part instanceof PatternedSingletonDualInputProxy)) continue;
+            if (!(part instanceof PatternedSingletonDualInputProxy inputProxy)) continue;
 
-            Iterator<? extends PatternedSingletonDualInputInventory> inventories =
-                    ((PatternedSingletonDualInputProxy) part).inventories();
+            var inventories = inputProxy.inventories();
             while (inventories.hasNext())
             {
                 PatternedSingletonDualInputInventory inventory = inventories.next();
@@ -291,11 +281,11 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
     {
         // Refresh the map before consulting the per-order cache, including on cache hits.
         RecipeMap<?> recipeMap = getRecipeMap();
-        ObjectList<Recipe> cached = gtlitecore$dualInputRecipeCache.get(inventory);
+        var cached = gtlitecore$dualInputRecipeCache.get(inventory);
         if (cached != null) return cached;
 
         boolean cacheable = inventory.shouldBeCached();
-        ObjectList<Recipe> computed = new ObjectArrayList<>();
+        var computed = new ObjectArrayList<Recipe>();
 
         if (recipeMap != null)
         {
@@ -303,13 +293,13 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
             if (cacheable)
             {
                 SingletonDualInputHandler pattern = inventory.getPatternInputs();
-                ObjectList<ItemStack> items = new ObjectArrayList<>();
+                var items = new ObjectArrayList<ItemStack>();
                 for (ItemStack stack : pattern.inputItems)
                 {
                     if (!stack.isEmpty())
                         items.add(stack);
                 }
-                ObjectList<FluidStack> fluids = new ObjectArrayList<>();
+                var fluids = new ObjectArrayList<FluidStack>();
                 for (FluidStack stack : pattern.inputFluid)
                 {
                     if (stack.amount > 0)
@@ -368,10 +358,8 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
             cancellable = true)
     private void gtlitecore$trySearchNewRecipeChannels(CallbackInfo callbackInfo)
     {
-        if (!(metaTileEntity instanceof RecipeMapMultiblockController))
+        if (!(metaTileEntity instanceof RecipeMapMultiblockController controller))
             return;
-
-        RecipeMapMultiblockController controller = (RecipeMapMultiblockController) metaTileEntity;
 
         if (ConfigHolder.machines.enableMaintenance && controller.hasMaintenanceMechanics()
                 && controller.getNumMaintenanceProblems() > 5)
@@ -388,16 +376,16 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
     @Unique
     private boolean gtlitecore$trySearchNewRecipeByChannel(RecipeMapMultiblockController controller)
     {
-        ObjectList<IItemHandlerModifiable>[] itemCache = new ObjectList[ColorChannel.COUNT + 1];
-        ObjectList<IFluidTank>[] fluidCache = new ObjectList[ColorChannel.COUNT + 1];
+        var itemCache = new ObjectList[ColorChannel.COUNT + 1];
+        var fluidCache = new ObjectList[ColorChannel.COUNT + 1];
 
         for (IMultiblockPart part : controller.getMultiblockParts())
         {
-            if (!(part instanceof MetaTileEntity) || !(part instanceof IMultiblockAbilityPart))
+            if (!(part instanceof MetaTileEntity metaPart)
+                    || !(part instanceof IMultiblockAbilityPart<?> abilityPart))
                 continue;
 
-            IMultiblockAbilityPart<?> abilityPart = (IMultiblockAbilityPart<?>) part;
-            int channel = ColorChannel.ofPaintingColor(((MetaTileEntity) part).getPaintingColor());
+            int channel = ColorChannel.ofPaintingColor(metaPart.getPaintingColor());
             int cacheIdx = channel == ColorChannel.NONE ? 0 : channel + 1;
 
             if (abilityPart.getAbilities().contains(MultiblockAbility.IMPORT_ITEMS))
@@ -426,8 +414,6 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
         if (presentMask != gtlitecore$lastLoggedChannelMask)
         {
             gtlitecore$lastLoggedChannelMask = presentMask;
-            GTLiteValues.LOGGER.info("[ColorChannel] controller at {} channel set changed, channels in use: {}",
-                    controller.getPos(), gtlitecore$channelList(presentMask));
         }
 
         if (presentMask == 0)
@@ -465,10 +451,10 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
             int cache = groupCache[(startGroup + groupIndex) % groupCount];
             int channel = cache == 0 ? ColorChannel.NONE : cache - 1;
 
-            ObjectList<IItemHandlerModifiable> itemGroup = new ObjectArrayList<>();
+            var itemGroup = new ObjectArrayList<IItemHandlerModifiable>();
             gtlitecore$addUniqueCache(itemGroup, itemCache[cache]);
 
-            ObjectList<IFluidTank> fluidGroup = new ObjectArrayList<>();
+            var fluidGroup = new ObjectArrayList<IFluidTank>();
             gtlitecore$addUniqueCache(fluidGroup, fluidCache[cache]);
 
             if (distinct)
@@ -491,7 +477,7 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
                     if (invalidatedInputList.contains(bus))
                         continue;
 
-                    ObjectList<IFluidTank> tanks = new ObjectArrayList<>(fluidGroup);
+                    var tanks = new ObjectArrayList<>(fluidGroup);
                     gtlitecore$addHandlerFluidTanks(tanks, bus);
                     IMultipleTankHandler fluids = new FluidTankList(allowSameFluidFill, tanks);
 
@@ -520,8 +506,8 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
             }
             else
             {
-                ItemHandlerList items = new ItemHandlerList(itemGroup);
-                ObjectList<IFluidTank> tanks = new ObjectArrayList<>(fluidGroup);
+                var items = new ItemHandlerList(itemGroup);
+                var tanks = new ObjectArrayList<>(fluidGroup);
                 for (IItemHandlerModifiable handler : itemGroup)
                     gtlitecore$addHandlerFluidTanks(tanks, handler);
                 IMultipleTankHandler fluids = new FluidTankList(allowSameFluidFill, tanks);
@@ -550,7 +536,7 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
     @Unique
     private ObjectList<IItemHandlerModifiable> gtlitecore$buildItemCache(ObjectList<IItemHandlerModifiable>[] caches, int index)
     {
-        ObjectList<IItemHandlerModifiable> cache = caches[index];
+        var cache = caches[index];
         if (cache == null)
         {
             cache = new ObjectArrayList<>();
@@ -562,7 +548,7 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
     @Unique
     private ObjectList<IFluidTank> gtlitecore$buildFluidCache(ObjectList<IFluidTank>[] caches, int index)
     {
-        ObjectList<IFluidTank> cache = caches[index];
+        var cache = caches[index];
         if (cache == null)
         {
             cache = new ObjectArrayList<>();
@@ -582,19 +568,22 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
     }
 
     @Unique
-    private void gtlitecore$addHandlerFluidTanks(ObjectList<IFluidTank> tanks, IItemHandler handler)
+    private void gtlitecore$addHandlerFluidTanks(ObjectList<IFluidTank> tanks, @Nullable IItemHandler handler)
     {
-        if (handler instanceof IFluidTank)
+        switch (handler)
         {
-            IFluidTank tank = (IFluidTank) handler;
-            if (!tanks.contains(tank))
-                tanks.add(tank);
-        }
-        else if (handler instanceof IMultipleTankHandler)
-        {
-            for (IFluidTank tank : ((IMultipleTankHandler) handler).getFluidTanks())
+            case IFluidTank                   tank ->
+            {
                 if (!tanks.contains(tank))
                     tanks.add(tank);
+            }
+            case IMultipleTankHandler multipleTank ->
+            {
+                for (IFluidTank tank : multipleTank.getFluidTanks())
+                    if (!tanks.contains(tank))
+                        tanks.add(tank);
+            }
+            case null, default                     -> {}
         }
     }
 
@@ -623,26 +612,11 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
     @Unique
     private int gtlitecore$busIndex(IItemHandlerModifiable bus)
     {
-        List<IItemHandlerModifiable> buses = getInputBuses();
+        var buses = getInputBuses();
         for (int i = 0; i < buses.size(); i++)
             if (buses.get(i) == bus)
                 return i;
         return 0;
-    }
-
-    @Unique
-    private String gtlitecore$channelList(int mask)
-    {
-        StringBuilder builder = new StringBuilder();
-        for (int channel = 0; channel < ColorChannel.COUNT; channel++)
-        {
-            if ((mask & (1 << channel)) == 0)
-                continue;
-            if (builder.length() > 0)
-                builder.append(',');
-            builder.append(channel);
-        }
-        return builder.length() == 0 ? "none" : builder.toString();
     }
 
     // endregion
@@ -651,7 +625,7 @@ public abstract class MixinMultiblockRecipeLogic extends AbstractRecipeLogic imp
     public abstract long getMaxVoltage();
 
     @Shadow
-    public abstract boolean checkRecipe(@NotNull Recipe recipe);
+    public abstract boolean checkRecipe(Recipe recipe);
 
     @Shadow
     protected abstract List<IItemHandlerModifiable> getInputBuses();

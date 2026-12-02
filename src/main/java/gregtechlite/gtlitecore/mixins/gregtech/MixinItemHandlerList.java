@@ -7,7 +7,6 @@ import gregtechlite.gtlitecore.api.capability.MultipleNotifiableHandler;
 import gregtechlite.gtlitecore.mixins.hooks.Implemented;
 import net.minecraftforge.items.IItemHandler;
 import org.jetbrains.annotations.ApiStatus.ScheduledForRemoval;
-import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -21,19 +20,18 @@ import java.util.Collection;
 public abstract class MixinItemHandlerList implements MultipleNotifiableHandler
 {
     @Shadow
-    public abstract @NotNull Collection<IItemHandler> getBackingHandlers();
+    public abstract Collection<IItemHandler> getBackingHandlers();
 
     @SuppressWarnings("AddedMixinMembersNamePattern")
     @Unique
     @Override
-    public @NotNull Collection<INotifiableHandler> getBackingNotifiers() {
+    public Collection<INotifiableHandler> getBackingNotifiers() {
         ImmutableList.Builder<INotifiableHandler> notifiableHandlers = ImmutableList.builder();
 
         for (IItemHandler handler : getBackingHandlers())
         {
-            if (handler instanceof INotifiableHandler)
+            if (handler instanceof INotifiableHandler notifiableHandler)
             {
-                INotifiableHandler notifiableHandler = (INotifiableHandler) handler;
                 notifiableHandlers.add(notifiableHandler);
             }
         }

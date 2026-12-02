@@ -24,9 +24,8 @@ public abstract class MixinMetaPrefixItem extends StandardMetaItem
                                                    @Local ResourceLocation resourceLocation,
                                                    @Local(ordinal = 0) short metaItem)
     {
-        if (materialIconSet instanceof ItemRendererManager)
+        if (materialIconSet instanceof ItemRendererManager rendererManager)
         {
-            ItemRendererManager rendererManager = (ItemRendererManager) materialIconSet;
             rendererManager.onRendererRegistry(resourceLocation);
             metaItems.get(metaItem).addComponents(((CustomItemRenderer) materialIconSet).getRendererManager());
         }

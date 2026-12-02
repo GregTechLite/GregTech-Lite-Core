@@ -76,19 +76,19 @@ public abstract class MixinContainerInterfaceTerminal
 
         try
         {
-            Class<?> invTrackerClass = gtlitecore$getInvTrackerClass();
+            var invTrackerClass = gtlitecore$getInvTrackerClass();
 
-            final Constructor<?> constructor = invTrackerClass.getDeclaredConstructor(
+            final var constructor = invTrackerClass.getDeclaredConstructor(
                     DualityInterface.class, IItemHandler.class, String.class);
             constructor.setAccessible(true);
 
-            final Field which = invTrackerClass.getDeclaredField("which");
+            final var which = invTrackerClass.getDeclaredField("which");
             which.setAccessible(true);
 
-            final Field server = invTrackerClass.getDeclaredField("server");
+            final var server = invTrackerClass.getDeclaredField("server");
             server.setAccessible(true);
 
-            final Method addItems = ContainerInterfaceTerminal.class.getDeclaredMethod("addItems",
+            final var addItems = ContainerInterfaceTerminal.class.getDeclaredMethod("addItems",
                     NBTTagCompound.class, invTrackerClass, int.class, int.class);
             addItems.setAccessible(true);
 
@@ -140,7 +140,7 @@ public abstract class MixinContainerInterfaceTerminal
             at = @At("TAIL"))
     private void appendExtraHosts(NBTTagCompound data, CallbackInfo ci)
     {
-        final List<IInterfaceHost> hosts = gtlitecore$collectHosts();
+        final var hosts = gtlitecore$collectHosts();
         gtlitecore$lastHosts = hosts;
         gtlitecore$extraCount = 0;
 
@@ -154,15 +154,15 @@ public abstract class MixinContainerInterfaceTerminal
         {
             try
             {
-                final DualityInterface dual = host.getInterfaceDuality();
+                final var dual = host.getInterfaceDuality();
                 if (dual.getConfigManager().getSetting(Settings.INTERFACE_TERMINAL) != YesNo.YES)
                 {
                     continue;
                 }
 
-                final Object tracker = gtlitecore$invTrackerConstructor.newInstance(dual, dual.getPatterns(), dual.getTermName());
-                final long which = gtlitecore$invTrackerWhich.getLong(tracker);
-                final IItemHandler server = (IItemHandler) gtlitecore$invTrackerServer.get(tracker);
+                final var tracker = gtlitecore$invTrackerConstructor.newInstance(dual, dual.getPatterns(), dual.getTermName());
+                final var which = gtlitecore$invTrackerWhich.getLong(tracker);
+                final var server = (IItemHandler) gtlitecore$invTrackerServer.get(tracker);
 
                 diList.put(host, tracker);
                 byId.put(which, tracker);
@@ -190,7 +190,7 @@ public abstract class MixinContainerInterfaceTerminal
     {
         if (grid == null || !Platform.isServer()) return;
 
-        final List<IInterfaceHost> hosts = gtlitecore$collectHosts();
+        final var hosts = gtlitecore$collectHosts();
         if (!MachineHostHooks.areHostsEqual(hosts, gtlitecore$lastHosts))
         {
             gtlitecore$lastHosts = hosts;

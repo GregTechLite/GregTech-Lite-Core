@@ -32,9 +32,9 @@ public abstract class MixinMetaValueItem implements CustomItemRenderer
     private void gtlitecore$captureRendererManager(IItemComponent[] stats, CallbackInfo callbackInfo,
                                                    @Local IItemComponent itemComponent)
     {
-        if (itemComponent instanceof ItemRendererManager)
+        if (itemComponent instanceof ItemRendererManager rendererManager)
         {
-            gtlitecore$rendererManager = (ItemRendererManager) itemComponent;
+            gtlitecore$rendererManager = rendererManager;
         }
     }
 }

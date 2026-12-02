@@ -37,9 +37,8 @@ public abstract class MixinMetaTileEntityRotorHolder extends MetaTileEntityMulti
         if (getOffsetTimer() % 20 != 0) return;
 
         final MetaTileEntity controller = getController();
-        if (!(controller instanceof RecipeMapMultiblockController)) return;
+        if (!(controller instanceof RecipeMapMultiblockController mteController)) return;
 
-        final RecipeMapMultiblockController mteController = (RecipeMapMultiblockController) controller;
         if (!mteController.isStructureFormed()) return;
 
         final IItemHandlerModifiable importItems = mteController.getInputInventory();

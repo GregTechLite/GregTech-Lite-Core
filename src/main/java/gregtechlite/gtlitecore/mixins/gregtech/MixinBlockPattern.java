@@ -12,7 +12,6 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
-import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -21,7 +20,6 @@ import org.spongepowered.asm.mixin.Unique;
 import java.lang.reflect.Array;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.stream.Stream;
 
 @Mixin(value = BlockPattern.class, remap = false)
@@ -102,11 +100,11 @@ public abstract class MixinBlockPattern implements BlockPatternExtension
     @SuppressWarnings("AddedMixinMembersNamePattern")
     @Unique
     @Override
-    public @NotNull BlockInfo @NotNull [] @NotNull [] @NotNull [] getPreview(int @NotNull [] repetition, int candidateIndex)
+    public BlockInfo[][][] getPreview(int[] repetition, int candidateIndex)
     {
-        Map<TraceabilityPredicate.SimplePredicate, BlockInfo[]> cacheInfos = new HashMap<>();
-        Map<TraceabilityPredicate.SimplePredicate, Integer> cacheGlobal = new HashMap<>();
-        Map<BlockPos, BlockInfo> blocks = new HashMap<>();
+        var cacheInfos = new HashMap<TraceabilityPredicate.SimplePredicate, BlockInfo[]>();
+        var cacheGlobal = new HashMap<TraceabilityPredicate.SimplePredicate, Integer>();
+        var blocks = new HashMap<BlockPos, BlockInfo>();
         int minX = Integer.MAX_VALUE;
         int minY = Integer.MAX_VALUE;
         int minZ = Integer.MAX_VALUE;
@@ -118,7 +116,7 @@ public abstract class MixinBlockPattern implements BlockPatternExtension
             for (int r = 0; r < repetition[l]; r++)
             {
                 // Checking single slice
-                Map<TraceabilityPredicate.SimplePredicate, Integer> cacheLayer = new HashMap<>();
+                var cacheLayer = new HashMap<TraceabilityPredicate.SimplePredicate, Integer>();
                 for (int y = 0; y < this.thumbLength; y++)
                 {
                     for (int z = 0; z < this.palmLength; z++)
@@ -345,10 +343,10 @@ public abstract class MixinBlockPattern implements BlockPatternExtension
                         BlockPos pos = RelativeDirection.setActualRelativeOffset(z, y, x, EnumFacing.NORTH,
                                 EnumFacing.UP, false, structureDir);
                         // TODO
-                        if (info.getTileEntity() instanceof MetaTileEntityHolder)
+                        if (info.getTileEntity() instanceof MetaTileEntityHolder sourceHolder)
                         {
                             MetaTileEntityHolder holder = new MetaTileEntityHolder();
-                            holder.setMetaTileEntity(((MetaTileEntityHolder) info.getTileEntity()).getMetaTileEntity());
+                            holder.setMetaTileEntity(sourceHolder.getMetaTileEntity());
                             holder.getMetaTileEntity().onPlacement();
                             IBlockState state = holder.getMetaTileEntity().getBlock().getDefaultState();
                             // region patch
@@ -380,9 +378,9 @@ public abstract class MixinBlockPattern implements BlockPatternExtension
         int finalMinY = minY;
         int finalMinZ = minZ;
         blocks.forEach((pos, info) -> {
-            if (info.getTileEntity() instanceof MetaTileEntityHolder)
+            if (info.getTileEntity() instanceof MetaTileEntityHolder sourceHolder)
             {
-                MetaTileEntity metaTileEntity = ((MetaTileEntityHolder) info.getTileEntity()).getMetaTileEntity();
+                MetaTileEntity metaTileEntity = sourceHolder.getMetaTileEntity();
                 // region patch
                 if (!CENTER_INFO.equals(info.getInfo()))
                 {
@@ -426,9 +424,9 @@ public abstract class MixinBlockPattern implements BlockPatternExtension
     @Unique
     private boolean gtlitecore$shouldPreviewCandidates(TraceabilityPredicate.SimplePredicate predicate)
     {
-        if (predicate instanceof GTLitePredicate)
+        if (predicate instanceof GTLitePredicate newPredicate)
         {
-            return ((GTLitePredicate) predicate).getPreviewCandidates();
+            return newPredicate.getPreviewCandidates();
         }
         return false;
     }
