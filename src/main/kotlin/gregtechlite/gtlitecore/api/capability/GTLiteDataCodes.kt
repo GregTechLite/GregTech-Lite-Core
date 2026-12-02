@@ -10,5 +10,7 @@ object GTLiteDataCodes
     val UPDATE_WIRELESS_AMPERAGE = assignId()
     val UPDATE_WIRELESS_BUFFER_DURATION = assignId()
 
+    const val DRILL_TARGET = "BedrockDrillingTarget"
+
     private fun assignId(): Int = nextId++
 }
