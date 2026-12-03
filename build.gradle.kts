@@ -13,7 +13,6 @@ plugins {
     kotlin("jvm") version libs.versions.kotlin.get()
     id("maven-publish")
     id("eclipse")
-    alias(libs.plugins.jabel)
     alias(libs.plugins.ideaExt)
     alias(libs.plugins.retrofuturaGradle)
     alias(libs.plugins.curseGradle)
@@ -66,17 +65,18 @@ configurations {
 
 java {
     toolchain {
-        // Uses Java 21 for Jabel compilation, but classfiles still at Java 8.
+        // Jabel downgrades modern Java syntax to Java 8 bytecode, so javac must run on JDK 17+.
         languageVersion.set(JavaLanguageVersion.of(21))
         // Azul covers the most platforms for Java toolchains, crucially including MacOS arm64.
         vendor.set(JvmVendorSpec.AZUL)
     }
-    sourceCompatibility = JavaVersion.VERSION_1_8
+    // IDE source language level, the emitted classfiles are pinned to Java 8 by options.release below.
+    sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_1_8
 }
 
 kotlin {
-    // Kotlin compiler runs on Java 21 with Jabel compilation, but targets Java 8.
+    // Kotlin compiler runs on Java 21, but targets Java 8.
     jvmToolchain(21)
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_1_8)
@@ -86,6 +86,10 @@ kotlin {
 
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
+    // Jabel only activates with `--release 8`, RFG's Java 8 javac tasks cannot accept it.
+    if (javaCompiler.get().metadata.languageVersion >= JavaLanguageVersion.of(9)) {
+        options.release.set(8)
+    }
 }
 
 sourceSets {
@@ -176,6 +180,8 @@ repositories {
 }
 
 dependencies {
+    annotationProcessor(libs.jabel)
+
     if (usesMixins.toBoolean()) {
         annotationProcessor(libs.asm)
         annotationProcessor(libs.guava)
