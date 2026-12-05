@@ -43,7 +43,8 @@
     "MixinRecipeBuilder",
     "MixinWireCombiningHandler",
     "MixinWireRecipeHandler",
-    "MixinJustEnoughItemsModule"
+    "MixinJustEnoughItemsModule",
+    "MixinGTTextFieldWidget"
   ],
   "server": [],
   "client": [
