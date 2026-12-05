@@ -21,6 +21,7 @@ jei             = "4.32.0"
 theOneProbe     = "2667280"         # 1.4.28
 catalogue       = "7652301"         # 1.0.1
 baubles         = "2518667"         # 1.5.2
+enderutilities  = "2977010"         # 0.7.15
 
 # Plugins
 ideaExt           = "1.1.7"
@@ -51,6 +52,7 @@ jei                      = { group = "mezz",                          name = "je
 theOneProbe              = { group = "curse.maven",                   name = "top-245211",                        version.ref = "theOneProbe"              }
 catalogue                = { group = "curse.maven",                   name = "catalogue-vintage-1465746",         version.ref = "catalogue"                }
 baubles                  = { group = "curse.maven",                   name = "baubles-227083",                    version.ref = "baubles"                  }
+enderutilities           = { group = "curse.maven",                   name = "ender-utilities-224320",            version.ref = "enderutilities"           }
 
 [plugins]
 ideaExt           = { id = "org.jetbrains.gradle.plugin.idea-ext", version.ref = "ideaExt"           }
