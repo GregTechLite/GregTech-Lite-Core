@@ -32,7 +32,7 @@ import net.minecraftforge.fml.common.event.FMLServerStoppingEvent
      dependencies = "required:forge@[14.23.5.2847,);" +
                     "required:forgelin_continuous@[2.1.0.0,);" +
                     "required-after:morphismlib@[1.0.0,);" +
-                    "required-after:modularui@[2.5.0-rc4,);" +
+                    "required-after:modularui@[3.1.6,);" +
                     "required-after:gregtech@[2.8.7-beta,);" +
                     "after:jei@[4.30.0,);",
      modLanguageAdapter = "io.github.chaosunity.forgelin.KotlinAdapter",

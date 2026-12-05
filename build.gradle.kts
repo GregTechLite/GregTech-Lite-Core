@@ -227,6 +227,7 @@ dependencies {
     }
 
     compileOnly(libs.baubles)
+    compileOnly(deobf(libs.enderutilities))
 
     runtimeOnly(deobf(libs.catalogue))
 

@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @ScheduledForRemoval(inVersion = "Change gregtech to our forked version and update modular ui to latest version")
 @Deprecated
 @Implemented(at = "https://github.com/GregTechCEu/GregTech/pull/2900")
-@Compat(modId = { "gregtech", "modularui:3.0.6" })
+@Compat(modId = { "gregtech", "modularui:3.1.6" })
 @Mixin(value = MultiblockUIFactory.class, remap = false)
 public abstract class MixinMultiblockUIFactory
 {

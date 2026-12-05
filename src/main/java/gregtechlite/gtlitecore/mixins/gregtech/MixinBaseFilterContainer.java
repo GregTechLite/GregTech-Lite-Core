@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @ScheduledForRemoval(inVersion = "Change gregtech to our forked version and update modular ui to latest version")
 @Deprecated
-@Compat(modId = { "gregtech", "modularui:3.0.6" })
+@Compat(modId = { "gregtech", "modularui:3.1.6" })
 @Mixin(value = BaseFilterContainer.class, remap = false)
 public abstract class MixinBaseFilterContainer
 {

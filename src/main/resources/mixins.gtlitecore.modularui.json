@@ -6,7 +6,9 @@
   "minVersion": "0.8.3",
   "compatibilityLevel": "JAVA_8",
   "mixins": [
-    "MixinPanelSyncManager"
+    "MixinPanelSyncManager",
+    "MixinGrid",
+    "MixinToggleButton"
   ],
   "server": [],
   "client": []
