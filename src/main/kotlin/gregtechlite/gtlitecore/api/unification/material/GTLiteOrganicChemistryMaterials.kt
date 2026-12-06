@@ -287,7 +287,6 @@ import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.SuccinimidylAceta
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.Terephthalaldehyde
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.TerephthalicAcid
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.TerephthaloylChloride
-import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.Tertbutanol
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.TertbutylAlcohol
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.TertbutylAzidoformate
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.Tetraacetyldinitrosohexaazaisowurtzitane
@@ -2241,13 +2240,7 @@ object GTLiteOrganicChemistryMaterials
             components(Carbon, 6, Hydrogen, 16, Nitrogen, 2)
         }
 
-        // 8218 Tertbutanol
-        Tertbutanol = addMaterial(8218, "tertbutanol")
-        {
-            liquid()
-            color(0xCCCC2C)
-            components(Carbon, 4, Hydrogen, 10, Oxygen, 1)
-        }
+        // 8218 Empty (TODO)
 
         // 8219 Ditertbutyl Dicarbonate
         DitertbutylDicarbonate = addMaterial(8219, "ditertbutyl_dicarbonate")

@@ -721,7 +721,6 @@ object GTLiteMaterials
     lateinit var AdipicAcid: Material
     lateinit var Hexanediol: Material
     lateinit var Hexamethylenediamine: Material
-    lateinit var Tertbutanol: Material
     lateinit var DitertbutylDicarbonate: Material
     lateinit var Trisaminoethylamine: Material
     lateinit var TertbutylAzidoformate: Material
