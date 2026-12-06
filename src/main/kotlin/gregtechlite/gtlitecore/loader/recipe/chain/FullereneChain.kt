@@ -17,6 +17,7 @@ import gregtech.api.recipes.RecipeMaps.CRACKING_RECIPES
 import gregtech.api.recipes.RecipeMaps.DISTILLATION_RECIPES
 import gregtech.api.recipes.RecipeMaps.MIXER_RECIPES
 import gregtech.api.unification.material.Materials.AceticAcid
+import gregtech.api.unification.material.Materials.Acetone
 import gregtech.api.unification.material.Materials.Bromine
 import gregtech.api.unification.material.Materials.Butane
 import gregtech.api.unification.material.Materials.Caesium
@@ -28,6 +29,7 @@ import gregtech.api.unification.material.Materials.Ethylbenzene
 import gregtech.api.unification.material.Materials.HydrochloricAcid
 import gregtech.api.unification.material.Materials.Hydrogen
 import gregtech.api.unification.material.Materials.Iodine
+import gregtech.api.unification.material.Materials.MagnesiumChloride
 import gregtech.api.unification.material.Materials.Methane
 import gregtech.api.unification.material.Materials.Methanol
 import gregtech.api.unification.material.Materials.Naphthalene
@@ -49,6 +51,7 @@ import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.BURNER_REACTOR_RECIPE
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.CHEMICAL_DEHYDRATOR_RECIPES
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.CHEMICAL_PLANT_RECIPES
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.COMPLEX_PYROLYSIS_RECIPES
+import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.CRYOGENIC_REACTOR_RECIPES
 import gregtechlite.gtlitecore.api.s
 import gregtechlite.gtlitecore.api.t
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.AcetylChloride
@@ -218,6 +221,16 @@ internal object FullereneChain
             fluidOutputs(HydrochloricAcid.getFluid(1000))
             EUt(VA[EV])
             duration(2.s + 10.t)
+        }
+
+        // C3H6O + CH4 -> C4H10O
+        CRYOGENIC_REACTOR_RECIPES.addRecipe {
+            notConsumable(dust, MagnesiumChloride)
+            fluidInputs(Acetone.getFluid(1000))
+            fluidInputs(Methane.getFluid(1000))
+            fluidOutputs(TertbutylAlcohol.getFluid(1000))
+            EUt(VA[IV])
+            duration(5.t)
         }
 
         // KOH + C4H10O -> C4H9OK + H2O

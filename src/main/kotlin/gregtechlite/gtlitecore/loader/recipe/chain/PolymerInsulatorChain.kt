@@ -50,7 +50,7 @@ import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.Hexanediol
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.Polyetheretherketone
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.SacchariaAcid
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.SodiumAzide
-import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.Tertbutanol
+import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.TertbutylAlcohol
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.TertbutylAzidoformate
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.Trisaminoethylamine
 import gregtechlite.gtlitecore.common.item.GTLiteMetaItems.PEEK_POLYAMIDE_FOIL
@@ -86,19 +86,9 @@ internal object PolymerInsulatorChain
             duration(2.s + 10.t)
         }
 
-        // C3H6O + CH4 -> C4H10O
-        CRYOGENIC_REACTOR_RECIPES.addRecipe {
-            notConsumable(dust, MagnesiumChloride)
-            fluidInputs(Acetone.getFluid(1000))
-            fluidInputs(Methane.getFluid(1000))
-            fluidOutputs(Tertbutanol.getFluid(1000))
-            EUt(VA[MV])
-            duration(4.s + 5.t)
-        }
-
         // 2C4H10O + 2CO2 -> C10H18O5 + H2O
         CHEMICAL_RECIPES.addRecipe {
-            fluidInputs(Tertbutanol.getFluid(2000))
+            fluidInputs(TertbutylAlcohol.getFluid(2000))
             fluidInputs(CarbonDioxide.getFluid(2000))
             output(dust, DitertbutylDicarbonate, 33)
             fluidOutputs(Water.getFluid(1000))
@@ -113,7 +103,7 @@ internal object PolymerInsulatorChain
             fluidInputs(Ammonia.getFluid(4000))
             fluidInputs(Butene.getFluid(1000))
             fluidOutputs(Trisaminoethylamine.getFluid(1000))
-            fluidOutputs(Tertbutanol.getFluid(2000))
+            fluidOutputs(TertbutylAlcohol.getFluid(2000))
             fluidOutputs(CarbonMonoxide.getFluid(3000))
             EUt(VA[EV])
             duration(8.s + 15.t)
@@ -152,7 +142,7 @@ internal object PolymerInsulatorChain
             fluidInputs(CarbonMonoxide.getFluid(4000))
             fluidOutputs(AminatedFullerene.getFluid(1000))
             fluidOutputs(CarbonDioxide.getFluid(8000))
-            fluidOutputs(Tertbutanol.getFluid(4000))
+            fluidOutputs(TertbutylAlcohol.getFluid(4000))
             EUt(VA[LuV])
             duration(13.s + 10.t)
         }
