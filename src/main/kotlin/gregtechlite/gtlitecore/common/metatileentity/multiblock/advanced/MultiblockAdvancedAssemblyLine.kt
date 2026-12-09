@@ -18,12 +18,15 @@ import gregtech.api.metatileentity.multiblock.MultiblockAbility.INPUT_LASER
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.MAINTENANCE_HATCH
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.OPTICAL_DATA_RECEPTION
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.SUBSTATION_INPUT_ENERGY
+import gregtech.api.metatileentity.multiblock.ui.MultiblockUIBuilder
 import gregtech.api.metatileentity.multiblock.ui.MultiblockUIFactory
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
 import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.pattern.TraceabilityPredicate
 import gregtech.api.unification.material.Materials.NaquadahAlloy
+import gregtech.api.util.GTUtility.getTierByVoltage
+import gregtech.api.util.KeyUtil
 import gregtech.api.util.RelativeDirection
 import gregtech.client.renderer.ICubeRenderer
 import gregtech.common.ConfigHolder
@@ -34,6 +37,7 @@ import gregtechlite.gtlitecore.api.GTLiteAPI.CONVEYOR_CASING_TIER
 import gregtechlite.gtlitecore.api.GTLiteAPI.PROCESSOR_CASING_TIER
 import gregtechlite.gtlitecore.api.GTLiteAPI.ROBOT_ARM_CASING_TIER
 import gregtechlite.gtlitecore.api.capability.logic.AdvancedAssemblyLineRecipeLogic
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiencyProvider
 import gregtechlite.gtlitecore.api.gui.GTLiteMuiTextures
 import gregtechlite.gtlitecore.api.metatileentity.sync.MetaTileEntitySyncer
 import gregtechlite.gtlitecore.api.metatileentity.sync.SyncedMetaTileEntity
@@ -51,9 +55,13 @@ import gregtechlite.gtlitecore.common.metatileentity.GTLiteMetaTileEntities.QUAN
 import net.minecraft.client.resources.I18n
 import net.minecraft.item.ItemStack
 import net.minecraft.util.ResourceLocation
+import net.minecraft.util.text.TextFormatting
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
 
 class MultiblockAdvancedAssemblyLine(id: ResourceLocation) : MetaTileEntityAssemblyLine(id), SyncedMetaTileEntity
 {
@@ -180,6 +188,49 @@ class MultiblockAdvancedAssemblyLine(id: ResourceLocation) : MetaTileEntityAssem
 
     @SideOnly(Side.CLIENT)
     override fun getFrontOverlay(): ICubeRenderer = GTLiteOverlays.PCB_FACTORY_OVERLAY
+
+    override fun configureDisplayText(builder: MultiblockUIBuilder)
+    {
+        builder.setWorkingStatus(recipeMapWorkable.isWorkingEnabled, recipeMapWorkable.isActive)
+            .addRecipeMapLine(recipeMap)
+            .addEnergyUsageLine(energyContainer)
+            .addEnergyTierLine(getTierByVoltage(energyContainer.inputVoltage).toInt())
+            .addParallelsLine(recipeMapWorkable.parallelLimit)
+            .addCustom { keyManager, syncer ->
+                if (!isStructureFormed)
+                    return@addCustom
+
+                val duration = syncer.syncInt(::durationReductionPercent)
+                if (duration > 0)
+                {
+                    val durationKey = KeyUtil.number(TextFormatting.GREEN, duration.toLong(), "%")
+                    keyManager.add(KeyUtil.lang(TextFormatting.GRAY, "gtlitecore.tooltip.machine.efficiency.duration", durationKey))
+                }
+
+                val energy = syncer.syncInt(::energyReductionPercent)
+                if (energy > 0)
+                {
+                    val energyKey = KeyUtil.number(TextFormatting.GOLD, energy.toLong(), "%")
+                    keyManager.add(KeyUtil.lang(TextFormatting.GRAY, "gtlitecore.tooltip.machine.efficiency.energy", energyKey))
+                }
+            }
+            .addWorkingStatusLine()
+            .addProgressLine(recipeMapWorkable.progress, recipeMapWorkable.maxProgress)
+            .addRecipeOutputLine(recipeMapWorkable)
+    }
+
+    private fun durationReductionPercent(): Int
+    {
+        val speedLevel = max(0, min(conveyorCasingTier, robotArmCasingTier) - starterTier)
+        val divisor = 2.0 * (speedLevel + 1) - 1.0
+        return ((1.0 - 1.0 / divisor) * 100.0).roundToInt().coerceIn(0, 100)
+    }
+
+    private fun energyReductionPercent(): Int
+    {
+        val processorLevel = max(0, processorCasingTier - starterTier)
+        return ((processorLevel + 1) * 5).coerceIn(0, 100)
+    }
 
     override fun createUIFactory(): MultiblockUIFactory = super.createUIFactory()
         .createFlexButton { _, _ ->

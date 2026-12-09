@@ -22,8 +22,7 @@ import net.minecraftforge.items.IItemHandlerModifiable
 import kotlin.math.max
 import kotlin.math.min
 
-class AdvancedAssemblyLineRecipeLogic(private val controller: MultiblockAdvancedAssemblyLine)
-    : MultiblockRecipeLogic(controller)
+class AdvancedAssemblyLineRecipeLogic(private val controller: MultiblockAdvancedAssemblyLine) : MultiblockRecipeLogic(controller)
 {
     private val slices = Array(MAX_SLICES) { Slice(it) }
 

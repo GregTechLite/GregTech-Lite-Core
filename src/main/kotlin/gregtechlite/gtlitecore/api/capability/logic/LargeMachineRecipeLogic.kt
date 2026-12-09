@@ -12,6 +12,7 @@ import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultibl
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 /**
  * @param overclockMode The overclocking mode of the machine.
@@ -28,8 +29,34 @@ data class LargeMachineEfficiency(val overclockMode: OverclockMode = OverclockMo
                                   val durationBonus: Double = 0.0,
                                   val durationTiers: Set<UpgradeMode> = emptySet())
 
-open class LargeMachineRecipeLogic(protected val machine: LargeMachineMultiblockController,
-                                   protected val efficiency: LargeMachineEfficiency = LargeMachineEfficiency()) : MultiblockRecipeLogic(machine)
+interface LargeMachineEfficiencyProvider
+{
+    val machine: LargeMachineMultiblockController
+    val efficiency: LargeMachineEfficiency
+
+    fun durationReductionPercent(): Int
+    {
+        val level = efficiency.durationTiers.minOfOrNull { tier ->
+            if (tier == UpgradeMode.VOLTAGE_TIER) machine.voltageTierLevel
+            else machine.componentTierLevel(tier)
+        } ?: 0
+        if (level <= 0 || efficiency.durationBonus <= 0.0)
+            return 0
+        val divisor = 1.0 + efficiency.durationBonus * level
+        return ((1.0 - 1.0 / divisor) * 100.0).roundToInt().coerceIn(0, 100)
+    }
+
+    fun energyReductionPercent(): Int
+    {
+        if (efficiency.eutMultiplier >= 1.0)
+            return 0
+        return ((1.0 - efficiency.eutMultiplier) * 100.0).roundToInt().coerceIn(0, 100)
+    }
+}
+
+open class LargeMachineRecipeLogic(override val machine: LargeMachineMultiblockController,
+                                   override val efficiency: LargeMachineEfficiency = LargeMachineEfficiency())
+    : MultiblockRecipeLogic(machine), LargeMachineEfficiencyProvider
 {
     companion object
     {
@@ -76,10 +103,10 @@ open class LargeMachineRecipeLogic(protected val machine: LargeMachineMultiblock
     }
 }
 
-open class LargeMachineHeatingCoilRecipeLogic(protected val machine: LargeMachineMultiblockController,
-                                              protected val efficiency: LargeMachineEfficiency) : HeatingCoilRecipeLogic(machine)
+open class LargeMachineHeatingCoilRecipeLogic(override val machine: LargeMachineMultiblockController,
+                                              override val efficiency: LargeMachineEfficiency)
+    : HeatingCoilRecipeLogic(machine), LargeMachineEfficiencyProvider
 {
-
     override fun getOverclockingDurationFactor(): Double
         = LargeMachineRecipeLogic.overclockingDurationFactor(efficiency.overclockMode, maxVoltage)
 

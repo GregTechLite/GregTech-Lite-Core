@@ -4,15 +4,19 @@ import gregtech.api.GTValues.LV
 import gregtech.api.GTValues.MAX
 import gregtech.api.block.IHeatingCoilBlockStats
 import gregtech.api.metatileentity.multiblock.MultiMapMultiblockController
+import gregtech.api.metatileentity.multiblock.ui.MultiblockUIBuilder
 import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.recipes.RecipeMap
 import gregtech.api.util.GTUtility.getTierByVoltage
+import gregtech.api.util.KeyUtil
 import gregtechlite.gtlitecore.api.GTLiteAPI
 import gregtechlite.gtlitecore.api.block.attribute.BlockAttributeRegistry
 import gregtechlite.gtlitecore.api.block.attribute.StateTier
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiencyProvider
 import gregtechlite.gtlitecore.api.collection.obj2IntHashMapOf
 import kotlin.math.max
 import net.minecraft.util.ResourceLocation
+import net.minecraft.util.text.TextFormatting
 import org.jetbrains.annotations.Range
 
 /**
@@ -83,6 +87,37 @@ abstract class LargeMachineMultiblockController(
 
     fun componentTierLevel(component: UpgradeMode): Int
         = max(0, componentTier(component) - starterTier)
+
+    override fun configureDisplayText(builder: MultiblockUIBuilder)
+    {
+        val provider = recipeMapWorkable as? LargeMachineEfficiencyProvider ?: return
+        builder.setWorkingStatus(recipeMapWorkable.isWorkingEnabled, recipeMapWorkable.isActive)
+            .addRecipeMapLine(currentRecipeMap)
+            .addEnergyUsageLine(energyContainer)
+            .addEnergyTierLine(voltageTier)
+            .addParallelsLine(recipeMapWorkable.parallelLimit)
+            .addCustom { keyManager, syncer ->
+                if (!isStructureFormed)
+                    return@addCustom
+
+                val duration = syncer.syncInt(provider::durationReductionPercent)
+                if (duration > 0)
+                {
+                    val durationKey = KeyUtil.number(TextFormatting.GREEN, duration.toLong(), "%")
+                    keyManager.add(KeyUtil.lang(TextFormatting.GRAY, "gtlitecore.tooltip.machine.efficiency.duration", durationKey))
+                }
+
+                val energy = syncer.syncInt(provider::energyReductionPercent)
+                if (energy > 0)
+                {
+                    val energyKey = KeyUtil.number(TextFormatting.GOLD, energy.toLong(), "%")
+                    keyManager.add(KeyUtil.lang(TextFormatting.GRAY, "gtlitecore.tooltip.machine.efficiency.energy", energyKey))
+                }
+            }
+            .addWorkingStatusLine()
+            .addProgressLine(recipeMapWorkable.progress, recipeMapWorkable.maxProgress)
+            .addRecipeOutputLine(recipeMapWorkable)
+    }
 
     private fun componentTier(context: PatternMatchContext, component: UpgradeMode): Int
     {
