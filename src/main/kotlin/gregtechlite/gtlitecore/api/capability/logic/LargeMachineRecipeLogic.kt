@@ -16,7 +16,7 @@ import kotlin.math.max
 /**
  * @param overclockMode The overclocking mode of the machine.
  * @param eutMultiplier The eut multiplier applied after overclocking, e.g. `0.75` for a 25% discount.
- * @param parallelBase  The additional parallel count granted per tick level above `starterTier`.
+ * @param parallelBase  The parallel count granted per tier level above `starterTier`.
  * @param parallelTiers The tier which will grant [parallelBase], several component tiers will use minimum one.
  * @param durationBonus The additional duration reduction per tier level, e.g. `3.75` for +375% per tier.
  * @param durationTiers The tier which will grant [durationBonus], several component tiers will use minimum one.

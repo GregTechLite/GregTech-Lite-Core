@@ -47,22 +47,24 @@ abstract class LargeMachineMultiblockController(
     override fun formStructure(context: PatternMatchContext)
     {
         super.formStructure(context)
-        componentTiers.clear()
+        refreshComponentTiers(context)
 
+        if (componentTiers.values.any { it < starterTier })
+            invalidateStructure()
+    }
+
+    fun refreshComponentTiers(context: PatternMatchContext)
+    {
+        componentTiers.clear()
         var lowestTier = Int.MAX_VALUE
         for (component in tieredComponents)
         {
             val componentTier = componentTier(context, component)
             componentTiers[component] = componentTier
             if (componentTier < lowestTier)
-            {
                 lowestTier = componentTier
-            }
         }
         tier = if (lowestTier == Int.MAX_VALUE) 0 else lowestTier
-
-        if (componentTiers.values.any { it < starterTier })
-            invalidateStructure()
     }
 
     override fun invalidateStructure()
