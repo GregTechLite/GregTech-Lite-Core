@@ -1,6 +1,6 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock
 
-import gregtech.api.GTValues.EV
+import gregtech.api.GTValues.HV
 import gregtech.api.GTValues.MV
 import gregtech.api.GTValues.ULV
 import gregtech.api.capability.IHeatingCoil
@@ -46,7 +46,7 @@ import net.minecraftforge.fml.relauncher.SideOnly
 import kotlin.math.max
 
 class MultiblockCrystallizationCrucible(id: ResourceLocation) : LargeMachineMultiblockController(id,
-    arrayOf(CRYSTALLIZATION_RECIPES), EV, setOf(UpgradeMode.MOTOR_CASING, UpgradeMode.WIRE_COIL)), IHeatingCoil
+    arrayOf(CRYSTALLIZATION_RECIPES), HV, setOf(UpgradeMode.MOTOR_CASING, UpgradeMode.WIRE_COIL)), IHeatingCoil
 {
     private var temperature = 0
 

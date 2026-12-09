@@ -1,6 +1,7 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
 import gregtech.api.GTValues.IV
+import gregtech.api.GTValues.ULV
 import gregtech.api.capability.impl.EnergyContainerList
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
@@ -82,24 +83,24 @@ class MultiblockAdvancedFusionReactor(id: ResourceLocation) : LargeMachineMultib
         .aisle("               ", "       C       ", "   icvvvvvci   ", "   icvvvvvci   ", "       S       ", "               ")
         .aisle("               ", "               ", "     cECEc     ", "     cECEc     ", "               ", "               ")
         .where('S', selfPredicate())
-        .where('c', fusionCasings(starterTier))
-        .where('E', fusionCasings(starterTier)
+        .where('c', fusionCasings(ULV))
+        .where('E', fusionCasings(ULV)
             .or(abilities(INPUT_ENERGY)
                     .setMaxGlobalLimited(16)
                     .setPreviewCount(16)))
-        .where('I', fusionCasings(starterTier)
+        .where('I', fusionCasings(ULV)
             .or(abilities(IMPORT_FLUIDS)
                     .setMinGlobalLimited(1)
                     .setPreviewCount(8)))
-        .where('i', fusionCasings(starterTier)
+        .where('i', fusionCasings(ULV)
             .or(abilities(EXPORT_FLUIDS)
                     .setMinGlobalLimited(2)
                     .setPreviewCount(8)))
-        .where('b', fusionCasings(starterTier))
-        .where('X', fusionCoils(starterTier))
-        .where('C', cryostats(starterTier))
-        .where('d', divertors(starterTier))
-        .where('v', fusionVacuums(starterTier))
+        .where('b', fusionCasings(ULV))
+        .where('X', fusionCoils(ULV))
+        .where('C', cryostats(ULV))
+        .where('d', divertors(ULV))
+        .where('v', fusionVacuums(ULV))
         .where('#', air())
         .where(' ', any())
         .build()
