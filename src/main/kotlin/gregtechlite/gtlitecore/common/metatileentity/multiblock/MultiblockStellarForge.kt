@@ -55,8 +55,7 @@ class MultiblockStellarForge(id: ResourceLocation) : LargeMachineMultiblockContr
         private val coilState = MultiblockCasing.THERMAL_ENERGY_TRANSMISSION_CASING.state
     }
 
-    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity
-        = MultiblockStellarForge(metaTileEntityId)
+    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockStellarForge(metaTileEntityId)
 
     // @formatter:off
 

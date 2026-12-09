@@ -86,7 +86,7 @@ class MultiblockCircuitAssemblyLine(id: ResourceLocation) : MultiMapMultiblockCo
             .setExactLimit(1)
             .addTooltips("gregtech.multiblock.pattern.location_end"))
         .where('Y', states(secondCasingState)
-            .or(abilities(INPUT_ENERGY)
+            .or(abilities(INPUT_ENERGY, SUBSTATION_INPUT_ENERGY, INPUT_LASER)
                     .setExactLimit(1)))
         .where('I', abilities(IMPORT_ITEMS))
         .where('G', states(secondCasingState))
@@ -121,6 +121,7 @@ class MultiblockCircuitAssemblyLine(id: ResourceLocation) : MultiMapMultiblockCo
         tooltip.add(I18n.format("gtlitecore.machine.circuit_assembly_line.tooltip.11"))
         tooltip.add(I18n.format("gtlitecore.machine.circuit_assembly_line.tooltip.12"))
         tooltip.add(I18n.format("gtlitecore.machine.circuit_assembly_line.tooltip.13"))
+        tooltip.add(I18n.format("gtlitecore.tooltip.machine.laser_hatch"))
     }
 
     override fun canBeDistinct() = true

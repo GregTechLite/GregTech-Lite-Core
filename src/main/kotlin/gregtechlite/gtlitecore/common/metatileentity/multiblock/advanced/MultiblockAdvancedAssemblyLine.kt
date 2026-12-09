@@ -17,6 +17,7 @@ import gregtech.api.metatileentity.multiblock.MultiblockAbility.INPUT_ENERGY
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.INPUT_LASER
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.MAINTENANCE_HATCH
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.OPTICAL_DATA_RECEPTION
+import gregtech.api.metatileentity.multiblock.MultiblockAbility.SUBSTATION_INPUT_ENERGY
 import gregtech.api.metatileentity.multiblock.ui.MultiblockUIFactory
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
@@ -107,6 +108,7 @@ class MultiblockAdvancedAssemblyLine(id: ResourceLocation) : MetaTileEntityAssem
     {
         super.initializeAbilities()
         val inputEnergy = ArrayList(getAbilities(INPUT_ENERGY))
+        inputEnergy.addAll(getAbilities(SUBSTATION_INPUT_ENERGY))
         inputEnergy.addAll(getAbilities(INPUT_LASER))
         energyContainer = EnergyContainerList(inputEnergy)
     }
@@ -124,7 +126,7 @@ class MultiblockAdvancedAssemblyLine(id: ResourceLocation) : MetaTileEntityAssem
         .where('C', states(casingState)
             .or(abilities(MAINTENANCE_HATCH)
                     .setExactLimit(1))
-            .or(abilities(INPUT_ENERGY)
+            .or(abilities(INPUT_ENERGY, SUBSTATION_INPUT_ENERGY)
                     .setMaxGlobalLimited(3)
                     .setPreviewCount(1))
             .or(abilities(INPUT_LASER)
