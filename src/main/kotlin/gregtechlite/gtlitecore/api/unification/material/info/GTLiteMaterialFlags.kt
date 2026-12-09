@@ -327,6 +327,8 @@ object GTLiteMaterialFlags
         Technetium.addFlags(GENERATE_FOIL)
         Rubidium.addFlags(GENERATE_FOIL)
         Mendelevium.addFlags(GENERATE_FOIL)
+        RhodiumPlatedPalladium.addFlags(GENERATE_FOIL)
+        Darmstadtium.addFlags(GENERATE_FOIL)
 
         // frameGt
         Potin.addFlags(GENERATE_FRAME)
@@ -597,6 +599,11 @@ object GTLiteMaterialFlags
         Darmstadtium.addFlags(GENERATE_ROUND)
         Neutronium.addFlags(GENERATE_ROUND)
         Polyethylene.addFlags(GENERATE_ROUND)
+        Aluminium.addFlags(GENERATE_ROUND)
+        StainlessSteel.addFlags(GENERATE_ROUND)
+        Titanium.addFlags(GENERATE_ROUND)
+        TungstenSteel.addFlags(GENERATE_ROUND)
+
 
         // stick
         Polybenzimidazole.addFlags(GENERATE_ROD)
@@ -654,6 +661,11 @@ object GTLiteMaterialFlags
         Nickel.addFlags(GENERATE_SPRING)
         BlackBronze.addFlags(GENERATE_SPRING)
         HSSE.addFlags(GENERATE_SPRING)
+        StainlessSteel.addFlags(GENERATE_SPRING)
+        Titanium.addFlags(GENERATE_SPRING)
+        RhodiumPlatedPalladium.addFlags(GENERATE_SPRING)
+        Darmstadtium.addFlags(GENERATE_SPRING)
+        Neutronium.addFlags(GENERATE_SPRING)
 
         // springSmall
         WroughtIron.addFlags(GENERATE_SPRING_SMALL)
@@ -710,6 +722,9 @@ object GTLiteMaterialFlags
         Technetium.addFlags(GENERATE_FINE_WIRE)
         Rubidium.addFlags(GENERATE_FINE_WIRE)
         Mendelevium.addFlags(GENERATE_FINE_WIRE)
+        StainlessSteel.addFlags(GENERATE_FINE_WIRE)
+        RhodiumPlatedPalladium.addFlags(GENERATE_FINE_WIRE)
+        Darmstadtium.addFlags(GENERATE_FINE_WIRE)
 
         // Disabled pyrochlore and tantalite ore composition for Niobium-Tantalum chain.
         Pyrochlore.addFlags(DISABLE_DECOMPOSITION)

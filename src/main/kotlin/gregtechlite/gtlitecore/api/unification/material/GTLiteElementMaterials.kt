@@ -138,7 +138,8 @@ object GTLiteElementMaterials
             color(0xC880FF).iconSet(SHINY)
             element(Vb)
             flags(EXT2_METAL, GENERATE_FRAME, GENERATE_GEAR, GENERATE_SMALL_GEAR, GENERATE_DOUBLE_PLATE, GENERATE_DENSE,
-                  GENERATE_RING, GENERATE_ROTOR, GENERATE_FOIL, GENERATE_FINE_WIRE, GENERATE_ROUND, GENERATE_SPRING_SMALL)
+                  GENERATE_RING, GENERATE_ROTOR, GENERATE_FOIL, GENERATE_FINE_WIRE, GENERATE_ROUND, GENERATE_SPRING,
+                  GENERATE_SPRING_SMALL)
             blastProp(12001, GasTier.HIGHER, // Adamantium
                       VA[UHV], 1.min + 15.s,
                       VA[UV], 42.s + 15.t)
