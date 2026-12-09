@@ -1,30 +1,20 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock
 
-import gregtech.api.GTValues.UV
-import gregtech.api.GTValues.V
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.LuV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.MultiMapMultiblockController
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.logic.OverclockingLogic.PERFECT_DURATION_FACTOR
-import gregtech.api.recipes.logic.OverclockingLogic.STD_DURATION_FACTOR
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.client.renderer.ICubeRenderer
 import gregtech.client.utils.TooltipHelper
-import gregtechlite.gtlitecore.api.GTLiteAPI.EMITTER_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.PUMP_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.SENSOR_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.emitterCasings
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.pumpCasings
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.sensorCasings
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.CRYSTALLIZATION_RECIPES
@@ -41,22 +31,19 @@ import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
-import kotlin.math.min
 
-class MultiblockLaserInducedCVDUnit(id: ResourceLocation)
-    : MultiMapMultiblockController(id, arrayOf(LASER_CVD_RECIPES, CRYSTALLIZATION_RECIPES, MOLECULAR_BEAM_RECIPES,
-                                               SONICATION_RECIPES))
+class MultiblockLaserInducedCVDUnit(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(LASER_CVD_RECIPES, CRYSTALLIZATION_RECIPES, MOLECULAR_BEAM_RECIPES, SONICATION_RECIPES), LuV, setOf(UpgradeMode.EMITTER_CASING, UpgradeMode.PUMP_CASING, UpgradeMode.SENSOR_CASING))
 {
-
-    private var emitterCasingTier = 0
-    private var pumpCasingTier = 0
-    private var sensorCasingTier = 0
-    private var tier = 0
-
     init
     {
-        recipeMapWorkable = LaserInducedCVDRecipeLogic(this)
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT_AFTER,
+            eutMultiplier = 0.65,
+            parallelBase  = 8,
+            parallelTiers = setOf(UpgradeMode.PUMP_CASING),
+            durationBonus = 4.0,
+            durationTiers = setOf(UpgradeMode.EMITTER_CASING, UpgradeMode.SENSOR_CASING)))
     }
 
     companion object
@@ -66,25 +53,7 @@ class MultiblockLaserInducedCVDUnit(id: ResourceLocation)
         private val glassState = GlassCasing.ZBLAN.state
     }
 
-    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity
-        = MultiblockLaserInducedCVDUnit(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        emitterCasingTier = context.getAttributeOrDefault(EMITTER_CASING_TIER, 0)
-        pumpCasingTier = context.getAttributeOrDefault(PUMP_CASING_TIER, 0)
-        sensorCasingTier = context.getAttributeOrDefault(SENSOR_CASING_TIER, 0)
-        tier = minOf(emitterCasingTier, pumpCasingTier, sensorCasingTier)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        emitterCasingTier = 0
-        pumpCasingTier = 0
-        sensorCasingTier = 0
-    }
+    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockLaserInducedCVDUnit(metaTileEntityId)
 
     // @formatter:off
 
@@ -101,9 +70,9 @@ class MultiblockLaserInducedCVDUnit(id: ResourceLocation)
         .where('D', states(secondCasingState))
         .where('G', states(glassState))
         .where('F', frames(HastelloyX))
-        .where('R', emitterCasings())
-        .where('P', pumpCasings())
-        .where('T', sensorCasings())
+        .where('R', emitterCasings(starterTier))
+        .where('P', pumpCasings(starterTier))
+        .where('T', sensorCasings(starterTier))
         .where('#', air())
         .where(' ', any())
         .build()
@@ -135,27 +104,4 @@ class MultiblockLaserInducedCVDUnit(id: ResourceLocation)
     }
 
     override fun canBeDistinct() = true
-
-    private inner class LaserInducedCVDRecipeLogic(mte: RecipeMapMultiblockController?) : MultiblockRecipeLogic(mte)
-    {
-
-        override fun getOverclockingDurationFactor(): Double
-            = if (maxVoltage >= V[UV]) PERFECT_DURATION_FACTOR else STD_DURATION_FACTOR
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -35%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.65).toLong()))
-
-            // +400% / emitter and sensor casing tier | D' = D / (1 + 4.0 * (T - 1.0)) = D / (4.0 * T - 3.0), where k = 4.0
-            if (emitterCasingTier <= 0 || sensorCasingTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (4.0 * min(emitterCasingTier, sensorCasingTier) - 3.0)).toInt()))
-        }
-
-        override fun getParallelLimit() = 8 * pumpCasingTier
-
-    }
-
 }

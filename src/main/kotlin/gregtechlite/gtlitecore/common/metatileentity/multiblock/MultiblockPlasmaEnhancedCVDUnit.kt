@@ -1,31 +1,24 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock
 
+import gregtech.api.GTValues.UV
 import gregtech.api.capability.impl.EnergyContainerList
-import gregtech.api.capability.impl.MultiblockRecipeLogic
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.MultiMapMultiblockController
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.INPUT_ENERGY
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.INPUT_LASER
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.SUBSTATION_INPUT_ENERGY
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.client.renderer.ICubeRenderer
-import gregtechlite.gtlitecore.api.GTLiteAPI.EMITTER_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.FIELD_GEN_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.PUMP_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.SENSOR_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.emitterCasings
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.fieldGenCasings
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.pumpCasings
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.sensorCasings
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.CRYSTALLIZATION_RECIPES
@@ -42,22 +35,19 @@ import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
-import kotlin.math.min
 
-class MultiblockPlasmaEnhancedCVDUnit(id: ResourceLocation)
-    : MultiMapMultiblockController(id, arrayOf(PLASMA_CVD_RECIPES, CRYSTALLIZATION_RECIPES, MOLECULAR_BEAM_RECIPES,
-                                               SONICATION_RECIPES))
+class MultiblockPlasmaEnhancedCVDUnit(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(PLASMA_CVD_RECIPES, CRYSTALLIZATION_RECIPES, MOLECULAR_BEAM_RECIPES, SONICATION_RECIPES), UV, setOf(UpgradeMode.EMITTER_CASING, UpgradeMode.SENSOR_CASING, UpgradeMode.FIELD_GEN_CASING, UpgradeMode.PUMP_CASING))
 {
-    private var emitterCasingTier = 0
-    private var sensorCasingTier = 0
-    private var fieldGenCasingTier = 0
-    private var pumpCasingTier = 0
-    private var tier = 0
-
     init
     {
-        recipeMapWorkable = PlasmaEnhancedCVDRecipeLogic(this)
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT,
+            eutMultiplier = 0.5,
+            parallelBase  = 32,
+            parallelTiers = setOf(UpgradeMode.PUMP_CASING, UpgradeMode.FIELD_GEN_CASING),
+            durationBonus = 6.0,
+            durationTiers = setOf(UpgradeMode.EMITTER_CASING, UpgradeMode.SENSOR_CASING)))
     }
 
     companion object
@@ -68,27 +58,7 @@ class MultiblockPlasmaEnhancedCVDUnit(id: ResourceLocation)
         private val glassState = GlassCasing.PMMA.state
     }
 
-    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity
-        = MultiblockPlasmaEnhancedCVDUnit(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        emitterCasingTier = context.getAttributeOrDefault(EMITTER_CASING_TIER, 0)
-        sensorCasingTier = context.getAttributeOrDefault(SENSOR_CASING_TIER, 0)
-        fieldGenCasingTier = context.getAttributeOrDefault(FIELD_GEN_CASING_TIER, 0)
-        pumpCasingTier = context.getAttributeOrDefault(PUMP_CASING_TIER, 0)
-        tier = minOf(emitterCasingTier, sensorCasingTier, fieldGenCasingTier, pumpCasingTier)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        emitterCasingTier = 0
-        sensorCasingTier = 0
-        fieldGenCasingTier = 0
-        pumpCasingTier = 0
-    }
+    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockPlasmaEnhancedCVDUnit(metaTileEntityId)
 
     override fun initializeAbilities()
     {
@@ -111,17 +81,18 @@ class MultiblockPlasmaEnhancedCVDUnit(id: ResourceLocation)
         .where('C', states(casingState)
             .setMinGlobalLimited(25)
             .or(autoAbilities(false, true, true, true, true, true, false))
-            .or(abilities(INPUT_ENERGY)
-                .setMaxGlobalLimited(3))
+            .or(abilities(INPUT_ENERGY, SUBSTATION_INPUT_ENERGY)
+                    .setMaxGlobalLimited(3))
             .or(abilities(INPUT_LASER)
-                .setMaxGlobalLimited(1)))
+                    .setMaxGlobalLimited(1)
+                    .setPreviewCount(0)))
         .where('D', states(secondCasingState))
         .where('H', states(uniqueCasingState))
         .where('G', states(glassState))
-        .where('R', emitterCasings())
-        .where('T', sensorCasings())
-        .where('F', fieldGenCasings())
-        .where('P', pumpCasings())
+        .where('R', emitterCasings(starterTier))
+        .where('T', sensorCasings(starterTier))
+        .where('F', fieldGenCasings(starterTier))
+        .where('P', pumpCasings(starterTier))
         .where('#', air())
         .where(' ', any())
         .build()
@@ -151,22 +122,4 @@ class MultiblockPlasmaEnhancedCVDUnit(id: ResourceLocation)
     }
 
     override fun canBeDistinct() = true
-
-    private inner class PlasmaEnhancedCVDRecipeLogic(mte: RecipeMapMultiblockController) : MultiblockRecipeLogic(mte, true)
-    {
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -50%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.5).toLong()))
-
-            // +600% / emitter and sensor casing tier | D' = D / (1 + 6.0 * (T - 1.0)) = D / (6.0 * T - 5.0), where k = 6.0
-            if (emitterCasingTier <= 0 || sensorCasingTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (6.0 * min(emitterCasingTier, sensorCasingTier) - 5.0)).toInt()))
-        }
-
-        override fun getParallelLimit() = 32 * min(pumpCasingTier, fieldGenCasingTier)
-
-    }
 }

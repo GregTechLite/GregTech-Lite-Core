@@ -11,85 +11,99 @@
       "lv": {
         "model": "gtlitecore:emitter_casing",
         "textures": {
-          "all": "gtlitecore:blocks/casings/tiered/lv"
+          "0": "gregtech:blocks/casings/solid/machine_casing_solid_steel",
+          "1": "gtlitecore:blocks/casings/tiered/lv"
         }
       },
       "mv": {
         "model": "gtlitecore:emitter_casing",
         "textures": {
-          "all": "gtlitecore:blocks/casings/tiered/mv"
+          "0": "gregtech:blocks/casings/solid/machine_casing_frost_proof",
+          "1": "gtlitecore:blocks/casings/tiered/mv"
         }
       },
       "hv": {
         "model": "gtlitecore:emitter_casing",
         "textures": {
-          "all": "gtlitecore:blocks/casings/tiered/hv"
+          "0": "gregtech:blocks/casings/solid/machine_casing_clean_stainless_steel",
+          "1": "gtlitecore:blocks/casings/tiered/hv"
         }
       },
       "ev": {
         "model": "gtlitecore:emitter_casing",
         "textures": {
-          "all": "gtlitecore:blocks/casings/tiered/ev"
+          "0": "gregtech:blocks/casings/solid/machine_casing_stable_titanium",
+          "1": "gtlitecore:blocks/casings/tiered/ev"
         }
       },
       "iv": {
         "model": "gtlitecore:emitter_casing",
         "textures": {
-          "all": "gtlitecore:blocks/casings/tiered/iv"
+          "0": "gregtech:blocks/casings/solid/machine_casing_robust_tungstensteel",
+          "1": "gtlitecore:blocks/casings/tiered/iv"
         }
       },
       "luv": {
         "model": "gtlitecore:emitter_casing",
         "textures": {
-          "all": "gtlitecore:blocks/casings/tiered/luv"
+          "0": "gtlitecore:blocks/casings/metal/rhodium_plated_palladium",
+          "1": "gtlitecore:blocks/casings/tiered/luv"
         }
       },
       "zpm": {
         "model": "gtlitecore:emitter_casing",
         "textures": {
-          "all": "gtlitecore:blocks/casings/tiered/zpm"
+          "0": "gtlitecore:blocks/casings/metal/naquadah_alloy",
+          "1": "gtlitecore:blocks/casings/tiered/zpm"
         }
       },
       "uv": {
         "model": "gtlitecore:emitter_casing",
         "textures": {
-          "all": "gtlitecore:blocks/casings/tiered/uv"
+          "0": "gtlitecore:blocks/casings/metal/darmstadtium",
+          "1": "gtlitecore:blocks/casings/tiered/uv"
         }
       },
       "uhv": {
         "model": "gtlitecore:emitter_casing",
         "textures": {
-          "all": "gtlitecore:blocks/casings/tiered/uhv"
+          "0": "gtlitecore:blocks/casings/metal/neutronium",
+          "1": "gtlitecore:blocks/casings/tiered/uhv"
         }
       },
       "uev": {
         "model": "gtlitecore:emitter_casing",
         "textures": {
-          "all": "gtlitecore:blocks/casings/tiered/uev"
+          "0": "gtlitecore:blocks/casings/metal/vibranium",
+          "1": "gtlitecore:blocks/casings/tiered/uev"
         }
       },
       "uiv": {
         "model": "gtlitecore:emitter_casing",
         "textures": {
-          "all": "gtlitecore:blocks/casings/tiered/uiv"
+          "0": "gtlitecore:blocks/casings/metal/shirabon",
+          "1": "gtlitecore:blocks/casings/tiered/uiv"
         }
       },
       "uxv": {
         "model": "gtlitecore:emitter_casing",
         "textures": {
-          "all": "gtlitecore:blocks/casings/tiered/uxv"
+          "0": "gtlitecore:blocks/casings/metal/creon",
+          "1": "gtlitecore:blocks/casings/tiered/uxv"
         }
       },
       "opv": {
         "model": "gtlitecore:emitter_casing",
         "textures": {
-          "all": "gtlitecore:blocks/casings/tiered/opv"
+          "0": "gtlitecore:blocks/casings/metal/black_dwarf_matter",
+          "1": "gtlitecore:blocks/casings/tiered/opv"
         }
       },
       "max": {
         "model": "gtlitecore:emitter_casing",
         "textures": {
-          "all": "gtlitecore:blocks/casings/tiered/max"
+          "0": "gtlitecore:blocks/casings/metal/axino_fused_red_matter",
+          "1": "gtlitecore:blocks/casings/tiered/max"
         }
       }
     }

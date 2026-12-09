@@ -1,29 +1,26 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock
 
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.ZPM
 import gregtech.api.capability.impl.NotifiableItemStackHandler
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.BlockWorldState
 import gregtech.api.pattern.FactoryBlockPattern
 import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.pattern.TraceabilityPredicate
 import gregtech.api.recipes.Recipe
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.client.renderer.ICubeRenderer
 import gregtech.client.renderer.texture.Textures
-import gregtechlite.gtlitecore.api.GTLiteAPI.MOTOR_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.PISTON_CASING_TIER
 import gregtechlite.gtlitecore.api.capability.GTLiteDataCodes
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
 import gregtechlite.gtlitecore.api.extension.toItem
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.motorCasings
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.pistonCasings
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.DRILLING_RECIPES
@@ -40,14 +37,10 @@ import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
 import net.minecraftforge.items.IItemHandlerModifiable
-import kotlin.math.max
 
-class MultiblockBedrockDrillingRig(id: ResourceLocation) : RecipeMapMultiblockController(id, DRILLING_RECIPES)
+class MultiblockBedrockDrillingRig(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(DRILLING_RECIPES), ZPM, setOf(UpgradeMode.PISTON_CASING, UpgradeMode.MOTOR_CASING))
 {
-    private var pistonCasingTier = 0
-    private var motorCasingTier = 0
-    private var tier = 0
-
     // Target block at drill head block in multiblock structure bottom.
     private var targetBlock: BlockPos? = null
 
@@ -65,16 +58,11 @@ class MultiblockBedrockDrillingRig(id: ResourceLocation) : RecipeMapMultiblockCo
         private val fourthCasingState = GTMultiblockCasing.GRATE_CASING.state
     }
 
-    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity
-        = MultiblockBedrockDrillingRig(metaTileEntityId)
+    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockBedrockDrillingRig(metaTileEntityId)
 
     override fun formStructure(context: PatternMatchContext)
     {
         super.formStructure(context)
-        pistonCasingTier = context.getAttributeOrDefault(PISTON_CASING_TIER, 0)
-        motorCasingTier = context.getAttributeOrDefault(MOTOR_CASING_TIER, 0)
-        tier = minOf(pistonCasingTier, motorCasingTier)
-
         targetBlock = context.get(GTLiteDataCodes.DRILL_TARGET)
         updateDrilledBlock()
     }
@@ -94,8 +82,6 @@ class MultiblockBedrockDrillingRig(id: ResourceLocation) : RecipeMapMultiblockCo
     override fun invalidateStructure()
     {
         super.invalidateStructure()
-        pistonCasingTier = 0
-        motorCasingTier = 0
         targetBlock = null
     }
 
@@ -125,8 +111,8 @@ class MultiblockBedrockDrillingRig(id: ResourceLocation) : RecipeMapMultiblockCo
         .where('F', frames(HSLASteel))
         .where('G', states(gearboxCasingState))
         .where('V', states(fourthCasingState))
-        .where('O', pistonCasings())
-        .where('Q', motorCasings())
+        .where('O', pistonCasings(starterTier))
+        .where('Q', motorCasings(starterTier))
         .where('R', blockPredicate())
         .where(' ', any())
         .build()
@@ -164,8 +150,14 @@ class MultiblockBedrockDrillingRig(id: ResourceLocation) : RecipeMapMultiblockCo
 
     override fun hasMufflerMechanics() = true
 
-    private inner class BedrockDrillingRigWorkableHandler(mte: RecipeMapMultiblockController)
-        : MultiblockRecipeLogic(mte, true)
+    private inner class BedrockDrillingRigWorkableHandler(mte: LargeMachineMultiblockController)
+        : LargeMachineRecipeLogic(mte, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT,
+            eutMultiplier = 0.8,
+            parallelBase  = 16,
+            parallelTiers = setOf(UpgradeMode.PISTON_CASING),
+            durationBonus = 2.5,
+            durationTiers = setOf(UpgradeMode.MOTOR_CASING)))
     {
 
         override fun getMetaTileEntity() = super.getMetaTileEntity() as MultiblockBedrockDrillingRig
@@ -180,19 +172,5 @@ class MultiblockBedrockDrillingRig(id: ResourceLocation) : RecipeMapMultiblockCo
             }
             return super.setupAndConsumeRecipeInputs(recipe, importInventory)
         }
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -20%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.8).toLong()))
-
-            // +250% / motor casing tier | D' = D / (1 + 2.5 * (T - 1.0)) = D / (2.5 * T - 1.5), where k = 2.5
-            if (motorCasingTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (2.5 * motorCasingTier - 1.5)).toInt()))
-        }
-
-        override fun getParallelLimit(): Int = 16 * pistonCasingTier
     }
 }

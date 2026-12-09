@@ -1,25 +1,19 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
+import gregtech.api.GTValues.EV
 import gregtech.api.GTValues.MV
-import gregtech.api.GTValues.UV
-import gregtech.api.GTValues.V
+import gregtech.api.GTValues.ULV
 import gregtech.api.capability.IHeatingCoil
-import gregtech.api.capability.impl.HeatingCoilRecipeLogic
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.MUFFLER_HATCH
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.metatileentity.multiblock.ui.MultiblockUIBuilder
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
 import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.recipes.Recipe
 import gregtech.api.recipes.RecipeMaps.BLAST_RECIPES
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.logic.OverclockingLogic.PERFECT_DURATION_FACTOR
-import gregtech.api.recipes.logic.OverclockingLogic.STD_DURATION_FACTOR
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.api.recipes.properties.impl.TemperatureProperty
 import gregtech.api.util.GTUtility.getTierByVoltage
 import gregtech.api.util.KeyUtil
@@ -30,7 +24,9 @@ import gregtech.client.renderer.texture.Textures
 import gregtech.common.blocks.BlockWireCoil
 import gregtech.core.sound.GTSoundEvents
 import gregtechlite.gtlitecore.api.GTLiteAPI.COIL_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.MOTOR_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineHeatingCoilRecipeLogic
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
@@ -40,6 +36,7 @@ import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.motorCasings
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.BlazingPyrotheum
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
 import gregtechlite.gtlitecore.common.block.variant.MetalCasing
+import kotlin.math.max
 import net.minecraft.item.ItemStack
 import net.minecraft.util.ResourceLocation
 import net.minecraft.util.SoundEvent
@@ -48,15 +45,11 @@ import net.minecraft.util.text.TextFormatting
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockVolcanus(id: ResourceLocation) : RecipeMapMultiblockController(id, BLAST_RECIPES), IHeatingCoil
+class MultiblockVolcanus(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(BLAST_RECIPES), EV, setOf(UpgradeMode.MOTOR_CASING, UpgradeMode.WIRE_COIL)), IHeatingCoil
 {
-
-    private var motorCasingTier = 0
-    private var coilTier = 0
     private var temperature = 0
-    private var tier = 0
 
     init
     {
@@ -73,10 +66,6 @@ class MultiblockVolcanus(id: ResourceLocation) : RecipeMapMultiblockController(i
     override fun formStructure(context: PatternMatchContext)
     {
         super.formStructure(context)
-        motorCasingTier = context.getAttributeOrDefault(MOTOR_CASING_TIER, 0)
-        coilTier = context.getAttributeOrDefault(COIL_TIER, BlockWireCoil.CoilType.CUPRONICKEL).tier
-        tier = minOf(motorCasingTier, coilTier)
-
         temperature = context.getAttributeOrDefault(COIL_TIER, BlockWireCoil.CoilType.CUPRONICKEL).coilTemperature
         temperature += 100 * max(0, getTierByVoltage(getEnergyContainer().inputVoltage) - MV)
     }
@@ -84,8 +73,6 @@ class MultiblockVolcanus(id: ResourceLocation) : RecipeMapMultiblockController(i
     override fun invalidateStructure()
     {
         super.invalidateStructure()
-        motorCasingTier = 0
-        coilTier = 0
         temperature = 0
     }
 
@@ -100,8 +87,8 @@ class MultiblockVolcanus(id: ResourceLocation) : RecipeMapMultiblockController(i
             .setMinGlobalLimited(9)
             .or(autoAbilities(true, true, true, true, true, true, false)))
         .where('O', abilities(MUFFLER_HATCH))
-        .where('M', motorCasings())
-        .where('C', coils())
+        .where('M', motorCasings(starterTier))
+        .where('C', coils(ULV))
         .build()
 
     // @formatter:on
@@ -166,8 +153,7 @@ class MultiblockVolcanus(id: ResourceLocation) : RecipeMapMultiblockController(i
             val promoterAmount = syncer.syncLong(::getPryotheumAmount)
             if (promoterAmount == 0L)
             {
-                val warnKey = KeyUtil.lang(TextFormatting.YELLOW,
-                    "gtlitecore.machine.volcanus.pyrotheum_warning")
+                val warnKey = KeyUtil.lang(TextFormatting.YELLOW, "gtlitecore.machine.volcanus.pyrotheum_warning")
                 keyManager.add(warnKey)
             }
         }
@@ -176,17 +162,9 @@ class MultiblockVolcanus(id: ResourceLocation) : RecipeMapMultiblockController(i
     override fun getDataInfo(): List<ITextComponent>
     {
         val textList = super.getDataInfo()
-        val temperatureInfo = translationWithColor(
-            TextFormatting.RED,
-            formatNumbers(temperature) + " K"
-        )
-
-        textList.add(
-            translationWithColor(
-                TextFormatting.GRAY,
-                "gregtech.multiblock.blast_furnace.max_temperature", temperatureInfo
-            )
-        )
+        val temperatureInfo = translationWithColor(TextFormatting.RED, formatNumbers(temperature) + " K")
+        textList.add(translationWithColor(TextFormatting.GRAY,
+                                          "gregtech.multiblock.blast_furnace.max_temperature", temperatureInfo))
         return textList
     }
 
@@ -198,8 +176,8 @@ class MultiblockVolcanus(id: ResourceLocation) : RecipeMapMultiblockController(i
 
     override fun getCurrentTemperature() = temperature
 
-    override fun checkRecipe(recipe: Recipe, consumeIfSuccess: Boolean): Boolean =
-        temperature >= recipe.getProperty(TemperatureProperty.getInstance(), 0)!!
+    override fun checkRecipe(recipe: Recipe, consumeIfSuccess: Boolean): Boolean
+        = temperature >= recipe.getProperty(TemperatureProperty.getInstance(), 0)!!
 
     private fun getPryotheumAmount() : Long
     {
@@ -207,9 +185,8 @@ class MultiblockVolcanus(id: ResourceLocation) : RecipeMapMultiblockController(i
         if (inputTank != null)
         {
             var fluidAmount = 0L
-
             inputTank.forEach { tank ->
-                if (tank != null){
+                if (tank != null) {
                     val drainedStack = tank.drain(BlazingPyrotheum.getFluid(Int.MAX_VALUE), false)
                     if (drainedStack != null && drainedStack.amount > 0)
                     {
@@ -222,10 +199,15 @@ class MultiblockVolcanus(id: ResourceLocation) : RecipeMapMultiblockController(i
         return 0
     }
 
-    private inner class VolcanusRecipeLogic(private val mte: RecipeMapMultiblockController)
-        : HeatingCoilRecipeLogic(mte)
+    private inner class VolcanusRecipeLogic(private val mte: LargeMachineMultiblockController)
+        : LargeMachineHeatingCoilRecipeLogic(mte, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT_AFTER,
+            eutMultiplier = 0.7,
+            parallelBase  = 16,
+            parallelTiers = setOf(UpgradeMode.WIRE_COIL),
+            durationBonus = 2.5,
+            durationTiers = setOf(UpgradeMode.MOTOR_CASING)))
     {
-
         override fun updateRecipeProgress()
         {
             if (canRecipeProgress && drawEnergy(recipeEUt, true))
@@ -244,24 +226,5 @@ class MultiblockVolcanus(id: ResourceLocation) : RecipeMapMultiblockController(i
                 drawEnergy(recipeEUt, false)
             }
         }
-
-        override fun getOverclockingDurationFactor()
-            = if (maxVoltage >= V[UV]) PERFECT_DURATION_FACTOR else STD_DURATION_FACTOR
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -30%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.7).toLong()))
-
-            // +250% / motor casing tier | D' = D / (1 + 2.5 * (T - 1.0)) = D / (2.5 * T - 1.5), where k = 2.5
-            if (motorCasingTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (2.5 * motorCasingTier - 1.5)).toInt()))
-        }
-
-        override fun getParallelLimit() = 16 * coilTier
-
     }
-
 }

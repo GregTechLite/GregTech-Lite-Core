@@ -1,32 +1,22 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
-import gregtech.api.GTValues.UV
-import gregtech.api.GTValues.V
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.LuV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.recipes.RecipeMaps.REPLICATOR_RECIPES
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.logic.OverclockingLogic.PERFECT_DURATION_FACTOR
-import gregtech.api.recipes.logic.OverclockingLogic.STD_DURATION_FACTOR
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.client.renderer.ICubeRenderer
 import gregtech.client.renderer.texture.Textures
-import gregtechlite.gtlitecore.api.GTLiteAPI.EMITTER_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.FIELD_GEN_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.PROCESSOR_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.SENSOR_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.emitterCasings
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.fieldGenCasings
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.processorCasings
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.sensorCasings
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
@@ -37,21 +27,19 @@ import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
-import kotlin.math.min
 
-class MultiblockReplicator(id: ResourceLocation) : RecipeMapMultiblockController(id, REPLICATOR_RECIPES)
+class MultiblockReplicator(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(REPLICATOR_RECIPES), LuV, setOf(UpgradeMode.FIELD_GEN_CASING, UpgradeMode.EMITTER_CASING, UpgradeMode.SENSOR_CASING, UpgradeMode.PROCESSOR_CASING))
 {
-
-    private var fieldGenCasingTier = 0
-    private var emitterCasingTier = 0
-    private var sensorCasingTier = 0
-    private var processorCasingTier = 0
-    private var tier = 0
-
     init
     {
-        recipeMapWorkable = LargeReplicatorRecipeLogic(this)
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT_AFTER,
+            eutMultiplier = 0.75,
+            parallelBase  = 16,
+            parallelTiers = setOf(UpgradeMode.FIELD_GEN_CASING, UpgradeMode.PROCESSOR_CASING),
+            durationBonus = 2.0,
+            durationTiers = setOf(UpgradeMode.FIELD_GEN_CASING, UpgradeMode.PROCESSOR_CASING)))
     }
 
     companion object
@@ -61,25 +49,6 @@ class MultiblockReplicator(id: ResourceLocation) : RecipeMapMultiblockController
     }
 
     override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockReplicator(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        fieldGenCasingTier = context.getAttributeOrDefault(FIELD_GEN_CASING_TIER, 0)
-        emitterCasingTier = context.getAttributeOrDefault(EMITTER_CASING_TIER, 0)
-        sensorCasingTier = context.getAttributeOrDefault(SENSOR_CASING_TIER, 0)
-        processorCasingTier = context.getAttributeOrDefault(PROCESSOR_CASING_TIER, 0)
-        tier = minOf(fieldGenCasingTier, emitterCasingTier, sensorCasingTier, processorCasingTier)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        fieldGenCasingTier = 0
-        emitterCasingTier = 0
-        sensorCasingTier = 0
-        processorCasingTier = 0
-    }
 
     // @formatter:off
 
@@ -104,10 +73,10 @@ class MultiblockReplicator(id: ResourceLocation) : RecipeMapMultiblockController
             .setMinGlobalLimited(30)
             .or(autoAbilities(true, true, true, true, true, true, false)))
         .where('C', states(coilState))
-        .where('F', fieldGenCasings())
-        .where('P', processorCasings())
-        .where('s', sensorCasings())
-        .where('E', emitterCasings())
+        .where('F', fieldGenCasings(starterTier))
+        .where('P', processorCasings(starterTier))
+        .where('s', sensorCasings(starterTier))
+        .where('E', emitterCasings(starterTier))
         .where(' ', any())
         .build()
 
@@ -133,27 +102,4 @@ class MultiblockReplicator(id: ResourceLocation) : RecipeMapMultiblockController
     }
 
     override fun canBeDistinct() = true
-
-    private inner class LargeReplicatorRecipeLogic(mte: RecipeMapMultiblockController) : MultiblockRecipeLogic(mte)
-    {
-
-        override fun getOverclockingDurationFactor(): Double
-            = if (maxVoltage >= V[UV]) PERFECT_DURATION_FACTOR else STD_DURATION_FACTOR
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -25%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.75).toLong()))
-
-            // +200% / field gen and processor casing tier | D' = D / (1 + 2.0 * (T - 1.0)) = D / (2.0 * T - 1.0), where k = 2.0
-            if (fieldGenCasingTier <= 0 || processorCasingTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (2.0 * min(fieldGenCasingTier, processorCasingTier) - 1.0)).toInt()))
-        }
-
-        override fun getParallelLimit() = 16 * min(fieldGenCasingTier, processorCasingTier)
-
-    }
-
 }

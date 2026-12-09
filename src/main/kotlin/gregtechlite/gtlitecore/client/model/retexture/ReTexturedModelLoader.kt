@@ -29,6 +29,9 @@ object ReTexturedModelLoader : ICustomModelLoader
 
     override fun onResourceManagerReload(resourceManager: IResourceManager)
     {
-        models.values.forEach(ReTexturedModel::reset)
+        models.values.forEach {
+            it.provider?.reset()
+            it.reset()
+        }
     }
 }

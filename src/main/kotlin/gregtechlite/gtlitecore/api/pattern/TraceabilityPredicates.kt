@@ -1,6 +1,7 @@
 package gregtechlite.gtlitecore.api.pattern
 
 import gregtech.api.GTValues
+import gregtech.api.block.IHeatingCoilBlockStats
 import gregtech.api.block.VariantActiveBlock
 import gregtech.api.capability.GregtechCapabilities
 import gregtech.api.capability.IEnergyContainer
@@ -25,52 +26,52 @@ object TraceabilityPredicates
     @JvmStatic
     val SNOW_LAYER = TraceabilityPredicate { GTUtility.isBlockSnow(it.blockState) }
 
-    // region Block Attribute Suitable Tiered Stats
+    // region Tiered Block Stats
 
     @JvmStatic
-    fun motorCasings() = tierBlock(GTLiteAPI.MOTOR_CASING_TIER)
+    fun motorCasings(minTier: Int) = tierBlock(GTLiteAPI.MOTOR_CASING_TIER, minTier = minTier)
 
     @JvmStatic
-    fun pistonCasings() = tierBlock(GTLiteAPI.PISTON_CASING_TIER)
+    fun pistonCasings(minTier: Int) = tierBlock(GTLiteAPI.PISTON_CASING_TIER, minTier = minTier)
 
     @JvmStatic
-    fun pumpCasings() = tierBlock(GTLiteAPI.PUMP_CASING_TIER)
+    fun pumpCasings(minTier: Int) = tierBlock(GTLiteAPI.PUMP_CASING_TIER, minTier = minTier)
 
     @JvmStatic
-    fun conveyorCasings() = tierBlock(GTLiteAPI.CONVEYOR_CASING_TIER)
+    fun conveyorCasings(minTier: Int) = tierBlock(GTLiteAPI.CONVEYOR_CASING_TIER, minTier = minTier)
 
     @JvmStatic
-    fun robotArmCasings() = tierBlock(GTLiteAPI.ROBOT_ARM_CASING_TIER)
+    fun robotArmCasings(minTier: Int) = tierBlock(GTLiteAPI.ROBOT_ARM_CASING_TIER, minTier = minTier)
 
     @JvmStatic
-    fun emitterCasings() = tierBlock(GTLiteAPI.EMITTER_CASING_TIER)
+    fun emitterCasings(minTier: Int) = tierBlock(GTLiteAPI.EMITTER_CASING_TIER, minTier = minTier)
 
     @JvmStatic
-    fun sensorCasings() = tierBlock(GTLiteAPI.SENSOR_CASING_TIER)
+    fun sensorCasings(minTier: Int) = tierBlock(GTLiteAPI.SENSOR_CASING_TIER, minTier = minTier)
 
     @JvmStatic
-    fun fieldGenCasings() = tierBlock(GTLiteAPI.FIELD_GEN_CASING_TIER)
+    fun fieldGenCasings(minTier: Int) = tierBlock(GTLiteAPI.FIELD_GEN_CASING_TIER, minTier = minTier)
 
     @JvmStatic
-    fun processorCasings() = tierBlock(GTLiteAPI.PROCESSOR_CASING_TIER)
+    fun processorCasings(minTier: Int) = tierBlock(GTLiteAPI.PROCESSOR_CASING_TIER, minTier = minTier)
 
     @JvmStatic
-    fun borosilicateGlasses() = tierBlock(GTLiteAPI.BOROSILICATE_GLASS_TIER)
+    fun borosilicateGlasses(minTier: Int) = tierBlock(GTLiteAPI.BOROSILICATE_GLASS_TIER, minTier = minTier)
 
     @JvmStatic
-    fun fusionCasings() = tierBlock(GTLiteAPI.FUSION_CASING_TIER)
+    fun fusionCasings(minTier: Int) = tierBlock(GTLiteAPI.FUSION_CASING_TIER, minTier = minTier)
 
     @JvmStatic
-    fun fusionCoils() = tierBlock(GTLiteAPI.FUSION_COIL_TIER)
+    fun fusionCoils(minTier: Int) = tierBlock(GTLiteAPI.FUSION_COIL_TIER, minTier = minTier)
 
     @JvmStatic
-    fun cryostats() = tierBlock(GTLiteAPI.CRYOSTAT_TIER)
+    fun cryostats(minTier: Int) = tierBlock(GTLiteAPI.CRYOSTAT_TIER, minTier = minTier)
 
     @JvmStatic
-    fun divertors() = tierBlock(GTLiteAPI.DIVERTOR_TIER)
+    fun divertors(minTier: Int) = tierBlock(GTLiteAPI.DIVERTOR_TIER, minTier = minTier)
 
     @JvmStatic
-    fun fusionVacuums() = tierBlock(GTLiteAPI.VACUUM_TIER)
+    fun fusionVacuums(minTier: Int) = tierBlock(GTLiteAPI.VACUUM_TIER, minTier = minTier)
 
     @JvmStatic
     fun componentCasings() = tierBlock(GTLiteAPI.COMPONENT_CASING_TIER)
@@ -106,10 +107,10 @@ object TraceabilityPredicates
     fun standardStabilizationFieldGens() = tierBlock(GTLiteAPI.STANDARD_STABILIZATION_FIELD_GEN_TIER)
 
     @JvmStatic
-    fun cleanroomCasings() = tierBlock(GTLiteAPI.CLEANROOM_CASING_TIER)
+    fun cleanroomCasings(minTier: Int) = tierBlock(GTLiteAPI.CLEANROOM_CASING_TIER, minTier = minTier)
 
     @JvmStatic
-    fun coils() = tierBlock(GTLiteAPI.COIL_TIER)
+    fun coils(minTier: Int) = tierBlock(GTLiteAPI.COIL_TIER, minTier = minTier)
 
     // endregion
 
@@ -118,31 +119,45 @@ object TraceabilityPredicates
     @JvmStatic
     fun tierBlock(registry: BlockAttributeRegistry<*>,
                   candidateFilter: (IBlockState) -> Boolean = { true },
-                  errorKey: String = "gregtech.multiblock.pattern.error.casing") = TraceabilityPredicate().apply {
-        common.add(GTLitePredicate(
-            { worldState ->
-                val blockState = worldState.blockState
-                val context = worldState.matchContext
-                registry.getAttribute(blockState)?.let {
-                    if (context.getOrPut(registry.name, it) == it)
-                    {
-                        if (blockState.getBlock() is VariantActiveBlock<*>)
-                        {
-                            context.getOrCreate("VABlock") { LinkedList<BlockPos>() }.add(worldState.pos)
-                        }
-                        true
+                  errorKey: String = "gregtech.multiblock.pattern.error.casing",
+                  minTier: Int = 0,
+                  tierGetter: (Any) -> Int = { value ->
+                      when (value)
+                      {
+                          is Int                    -> value
+                          is StateTier              -> value.tier
+                          is IHeatingCoilBlockStats -> value.tier
+                          else                      -> 0
+                      }
+                  }) = TraceabilityPredicate().apply {
+        common.add(GTLitePredicate({ worldState ->
+            val blockState = worldState.blockState
+            val context = worldState.matchContext
+            registry.getAttribute(blockState)?.let {
+                if (tierGetter(it) < minTier)
+                    return@GTLitePredicate false
+
+                if (context.getOrPut(registry.name, it) == it)
+                {
+                    if (blockState.getBlock() is VariantActiveBlock<*>)
+                        context.getOrCreate("VABlock") { LinkedList<BlockPos>() }.add(worldState.pos)
+                    return@let true
+                }
+                else
+                {
+                    worldState.setError(PatternStringError(errorKey))
+                    return@let false
+                }
+            } ?: false
+        }, lazy {
+            registry.ascendingBlocks
+                    .filter(candidateFilter)
+                    .filter { state ->
+                        registry.getAttribute(state)?.let { tierGetter(it) >= minTier } ?: false
                     }
-                    else
-                    {
-                        worldState.setError(PatternStringError(errorKey))
-                        false
-                    }
-                } ?: false
-            },
-            lazy {
-                registry.ascendingBlocks.filter(candidateFilter).map(::BlockInfo).toTypedArray()
-            }::value, true, registry
-        ))
+                    .map(::BlockInfo)
+                    .toTypedArray()
+        }::value, true, registry))
     }
 
     @JvmStatic

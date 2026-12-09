@@ -15,15 +15,7 @@ internal object MachineCasingRecipeList
         TurbineCasingRecipes.init()
         MultiblockCasingRecipes.init()
 
-        MotorCasingRecipes.init()
-        PistonCasingRecipes.init()
-        PumpCasingRecipes.init()
-        ConveyorCasingRecipes.init()
-        RobotArmCasingRecipes.init()
-        EmitterCasingRecipes.init()
-        SensorCasingRecipes.init()
-        FieldGenCasingRecipes.init()
-        ProcessorCasingRecipes.init()
+        ComponentCasingRecipes.init()
 
         FusionCasingRecipes.init()
         ScienceCasingRecipes.init()

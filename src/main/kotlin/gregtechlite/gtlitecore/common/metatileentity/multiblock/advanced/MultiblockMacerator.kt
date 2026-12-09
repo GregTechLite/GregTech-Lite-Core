@@ -1,27 +1,19 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
-import gregtech.api.GTValues.UV
-import gregtech.api.GTValues.V
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.HV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.recipes.RecipeMaps.MACERATOR_RECIPES
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.logic.OverclockingLogic.PERFECT_DURATION_FACTOR
-import gregtech.api.recipes.logic.OverclockingLogic.STD_DURATION_FACTOR
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.client.renderer.ICubeRenderer
-import gregtechlite.gtlitecore.api.GTLiteAPI.MOTOR_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.PISTON_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.motorCasings
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.pistonCasings
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
@@ -31,18 +23,19 @@ import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockMacerator(id: ResourceLocation) : RecipeMapMultiblockController(id, MACERATOR_RECIPES)
+class MultiblockMacerator(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(MACERATOR_RECIPES), HV, setOf(UpgradeMode.PISTON_CASING, UpgradeMode.MOTOR_CASING))
 {
-
-    private var pistonCasingTier = 0
-    private var motorCasingTier = 0
-    private var tier = 0
-
     init
     {
-        recipeMapWorkable = LargeMaceratorRecipeLogic(this)
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT_AFTER,
+            eutMultiplier = 0.7,
+            parallelBase  = 8,
+            parallelTiers = setOf(UpgradeMode.PISTON_CASING),
+            durationBonus = 3.75,
+            durationTiers = setOf(UpgradeMode.MOTOR_CASING)))
     }
 
     companion object
@@ -51,21 +44,6 @@ class MultiblockMacerator(id: ResourceLocation) : RecipeMapMultiblockController(
     }
 
     override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockMacerator(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        pistonCasingTier = context.getAttributeOrDefault(PISTON_CASING_TIER, 0)
-        motorCasingTier = context.getAttributeOrDefault(MOTOR_CASING_TIER, 0)
-        tier = minOf(pistonCasingTier, motorCasingTier)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        pistonCasingTier = 0
-        motorCasingTier = 0
-    }
 
     // @formatter:off
 
@@ -77,8 +55,8 @@ class MultiblockMacerator(id: ResourceLocation) : RecipeMapMultiblockController(
         .where('C', states(casingState)
             .setMinGlobalLimited(10)
             .or(autoAbilities(true, true, true, true, false, false, false)))
-        .where('P', pistonCasings())
-        .where('M', motorCasings())
+        .where('P', pistonCasings(starterTier))
+        .where('M', motorCasings(starterTier))
         .where('#', air())
         .build()
 
@@ -104,27 +82,4 @@ class MultiblockMacerator(id: ResourceLocation) : RecipeMapMultiblockController(
     }
 
     override fun canBeDistinct() = true
-
-    private inner class LargeMaceratorRecipeLogic(mte: RecipeMapMultiblockController) : MultiblockRecipeLogic(mte)
-    {
-
-        override fun getOverclockingDurationFactor(): Double
-            = if (maxVoltage >= V[UV]) PERFECT_DURATION_FACTOR else STD_DURATION_FACTOR
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -30%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.7).toLong()))
-
-            // +375% / motor casing tier | D' = D / (1 + 3.75 * (T - 1)) = D / (3.75 * T - 2.75), where k = 3.75
-            if (motorCasingTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (3.75 * motorCasingTier - 2.75)).toInt()))
-        }
-
-        override fun getParallelLimit() = 8 * pistonCasingTier
-
-    }
-
 }

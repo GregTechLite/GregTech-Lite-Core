@@ -1,6 +1,6 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock
 
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.UV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
@@ -9,21 +9,17 @@ import gregtech.api.metatileentity.multiblock.MultiblockAbility.EXPORT_ITEMS
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.IMPORT_FLUIDS
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.IMPORT_ITEMS
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.INPUT_ENERGY
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.client.renderer.ICubeRenderer
-import gregtechlite.gtlitecore.api.GTLiteAPI.EMITTER_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.FIELD_GEN_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.emitterCasings
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.fieldGenCasings
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.STELLAR_FORGE_RECIPES
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.Bedrockium
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
@@ -35,18 +31,20 @@ import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockStellarForge(id: ResourceLocation) : RecipeMapMultiblockController(id, STELLAR_FORGE_RECIPES)
+class MultiblockStellarForge(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(STELLAR_FORGE_RECIPES), UV, setOf(UpgradeMode.FIELD_GEN_CASING, UpgradeMode.EMITTER_CASING))
 {
-
-    private var emitterCasingTier = 0
-    private var fieldGenCasingTier = 0
-    private var tier = 0
 
     init
     {
-        recipeMapWorkable = StellarForgeRecipeLogic(this)
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT,
+            eutMultiplier = 0.7,
+            parallelBase  = 32,
+            parallelTiers = setOf(UpgradeMode.FIELD_GEN_CASING),
+            durationBonus = 4.0,
+            durationTiers = setOf(UpgradeMode.EMITTER_CASING)))
     }
 
     companion object
@@ -57,23 +55,7 @@ class MultiblockStellarForge(id: ResourceLocation) : RecipeMapMultiblockControll
         private val coilState = MultiblockCasing.THERMAL_ENERGY_TRANSMISSION_CASING.state
     }
 
-    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity
-        = MultiblockStellarForge(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        emitterCasingTier = context.getAttributeOrDefault(EMITTER_CASING_TIER, 0)
-        fieldGenCasingTier = context.getAttributeOrDefault(FIELD_GEN_CASING_TIER, 0)
-        tier = minOf(emitterCasingTier, fieldGenCasingTier)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        emitterCasingTier = 0
-        fieldGenCasingTier = 0
-    }
+    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockStellarForge(metaTileEntityId)
 
     // @formatter:off
 
@@ -104,16 +86,16 @@ class MultiblockStellarForge(id: ResourceLocation) : RecipeMapMultiblockControll
             .or(abilities(IMPORT_ITEMS, EXPORT_ITEMS, IMPORT_FLUIDS, EXPORT_FLUIDS)))
         .where('Q', states(casingState)
             .or(abilities(INPUT_ENERGY)
-                .setMinGlobalLimited(1)
-                .setMaxGlobalLimited(3)
-                .setPreviewCount(1))
+                    .setMinGlobalLimited(1)
+                    .setMaxGlobalLimited(3)
+                    .setPreviewCount(1))
             .or(abilities(IMPORT_ITEMS, EXPORT_ITEMS, IMPORT_FLUIDS, EXPORT_FLUIDS)))
         .where('D', frames(Bedrockium))
         .where('E', states(secondCasingState))
         .where('F', states(glassState))
         .where('C', states(coilState))
-        .where('G', fieldGenCasings())
-        .where('H', emitterCasings())
+        .where('G', fieldGenCasings(starterTier))
+        .where('H', emitterCasings(starterTier))
         .where(' ', any())
         .build()
 
@@ -143,24 +125,4 @@ class MultiblockStellarForge(id: ResourceLocation) : RecipeMapMultiblockControll
     override fun canBeDistinct() = true
 
     override fun hasMaintenanceMechanics() = false
-
-    private inner class StellarForgeRecipeLogic(mte: RecipeMapMultiblockController) : MultiblockRecipeLogic(mte, true)
-    {
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -30%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.7).toLong()))
-
-            // +400% / emitter casing tier | D' = D / (1 + 4.0 * (T - 1.0)) = D / (4.0 * T - 3.0), where k = 4.0
-            if (emitterCasingTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (4.0 * emitterCasingTier - 3.0)).toInt()))
-        }
-
-        override fun getParallelLimit(): Int = 32 * fieldGenCasingTier
-
-    }
-
 }

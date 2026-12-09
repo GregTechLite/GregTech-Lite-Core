@@ -4,6 +4,7 @@ import codechicken.lib.raytracer.CuboidRayTraceResult
 import codechicken.lib.render.CCRenderState
 import codechicken.lib.render.pipeline.IVertexOperation
 import codechicken.lib.vec.Matrix4
+import gregtech.api.GTValues
 import gregtech.api.GTValues.VA
 import gregtech.api.capability.GregtechTileCapabilities.CAPABILITY_CONTROLLABLE
 import gregtech.api.capability.GregtechTileCapabilities.CAPABILITY_WORKABLE
@@ -58,6 +59,8 @@ import kotlin.math.max
 
 class MultiblockFisher(id: ResourceLocation) : MultiblockWithDisplayBase(id), IDataInfoProvider
 {
+    val starterTier: Int = GTValues.MV
+
     val logic: LargeFisherRecipeLogic = LargeFisherRecipeLogic(this)
 
     var energyContainer: IEnergyContainer? = null
@@ -68,6 +71,9 @@ class MultiblockFisher(id: ResourceLocation) : MultiblockWithDisplayBase(id), ID
     val energyInputPerSec = energyContainer?.inputPerSec ?: 0L
     var casingTier = 0
     var parallelLimit = 0
+
+    val casingTierLevel: Int
+        get() = max(0, casingTier - starterTier)
 
     companion object
     {
@@ -82,7 +88,12 @@ class MultiblockFisher(id: ResourceLocation) : MultiblockWithDisplayBase(id), ID
         super.formStructure(context)
         initializeAbilities()
         casingTier = context.getAttributeOrDefault(PUMP_CASING_TIER, 0)
-        parallelLimit = if (energyContainer != null) max(1, 8 * (getTierByVoltage(energyContainer!!.inputVoltage) + 1)) else 0
+        parallelLimit = if (energyContainer != null)
+        {
+            val voltageLevel = (getTierByVoltage(energyContainer!!.inputVoltage) - starterTier).coerceAtLeast(0)
+            max(1, 8 * (voltageLevel + 2))
+        }
+        else 0
     }
 
     override fun invalidateStructure()
@@ -145,10 +156,10 @@ class MultiblockFisher(id: ResourceLocation) : MultiblockWithDisplayBase(id), ID
                 .setExactLimit(1)))
         .where('E', states(casingState)
             .or(abilities(INPUT_ENERGY)
-                .setMinGlobalLimited(1)
-                .setMaxGlobalLimited(3)))
+                    .setMinGlobalLimited(1)
+                    .setMaxGlobalLimited(3)))
         .where('D', states(secondCasingState))
-        .where('P', pumpCasings())
+        .where('P', pumpCasings(starterTier))
         .where('#', any())
         .build()
 

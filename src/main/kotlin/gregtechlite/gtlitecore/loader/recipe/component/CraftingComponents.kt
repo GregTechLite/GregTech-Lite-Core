@@ -133,6 +133,15 @@ import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.TranscendentMetal
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.Universium
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.Vibranium
 import gregtechlite.gtlitecore.api.unification.ore.GTLiteOrePrefix.glass
+import gregtechlite.gtlitecore.common.block.variant.component.ConveyorCasing
+import gregtechlite.gtlitecore.common.block.variant.component.EmitterCasing
+import gregtechlite.gtlitecore.common.block.variant.component.FieldGenCasing
+import gregtechlite.gtlitecore.common.block.variant.component.MotorCasing
+import gregtechlite.gtlitecore.common.block.variant.component.PistonCasing
+import gregtechlite.gtlitecore.common.block.variant.component.ProcessorCasing
+import gregtechlite.gtlitecore.common.block.variant.component.PumpCasing
+import gregtechlite.gtlitecore.common.block.variant.component.RobotArmCasing
+import gregtechlite.gtlitecore.common.block.variant.component.SensorCasing
 import gregtechlite.gtlitecore.common.item.GTLiteMetaItems.COMPONENT_GRINDER_BORON_NITRIDE
 import gregtechlite.gtlitecore.common.item.GTLiteMetaItems.COMPONENT_GRINDER_HALKONITE_STEEL
 import gregtechlite.gtlitecore.common.item.GTLiteMetaItems.CONVEYOR_MODULE_MAX
@@ -210,6 +219,348 @@ object CraftingComponents
         UXV to FLUID_REGULATOR_UV.stack(),
         OpV to FLUID_REGULATOR_UV.stack(),
         MAX to FLUID_REGULATOR_UV.stack()))
+
+    /**
+     * Motor Casing
+     *
+     * | Tier     | Item             |
+     * |----------|------------------|
+     * | ULV (0)  | /                |
+     * | LV (1)   | LV Motor Casing  |
+     * | MV (2)   | MV Motor Casing  |
+     * | HV (3)   | HV Motor Casing  |
+     * | EV (4)   | EV Motor Casing  |
+     * | IV (5)   | IV Motor Casing  |
+     * | LuV (6)  | LuV Motor Casing |
+     * | ZPM (7)  | ZPM Motor Casing |
+     * | UV (8)   | UV Motor Casing  |
+     * | UHV (9)  | UHV Motor Casing |
+     * | UEV (10) | UEV Motor Casing |
+     * | UIV (11) | UIV Motor Casing |
+     * | UXV (12) | UXV Motor Casing |
+     * | OpV (13) | OpV Motor Casing |
+     * | MAX (14) | MAX Motor Casing |
+     */
+    @JvmStatic
+    val MOTOR_CASING = CraftingComponent.Component(mapOf(
+        LV  to MotorCasing.LV.stack,
+        MV  to MotorCasing.MV.stack,
+        HV  to MotorCasing.HV.stack,
+        EV  to MotorCasing.EV.stack,
+        IV  to MotorCasing.IV.stack,
+        LuV to MotorCasing.LuV.stack,
+        ZPM to MotorCasing.ZPM.stack,
+        UV  to MotorCasing.UV.stack,
+        UHV to MotorCasing.UHV.stack,
+        UEV to MotorCasing.UEV.stack,
+        UIV to MotorCasing.UIV.stack,
+        UXV to MotorCasing.UXV.stack,
+        OpV to MotorCasing.OpV.stack,
+        MAX to MotorCasing.MAX.stack))
+
+    /**
+     * Piston Casing
+     *
+     * | Tier     | Item              |
+     * |----------|-------------------|
+     * | ULV (0)  | /                 |
+     * | LV (1)   | LV Piston Casing  |
+     * | MV (2)   | MV Piston Casing  |
+     * | HV (3)   | HV Piston Casing  |
+     * | EV (4)   | EV Piston Casing  |
+     * | IV (5)   | IV Piston Casing  |
+     * | LuV (6)  | LuV Piston Casing |
+     * | ZPM (7)  | ZPM Piston Casing |
+     * | UV (8)   | UV Piston Casing  |
+     * | UHV (9)  | UHV Piston Casing |
+     * | UEV (10) | UEV Piston Casing |
+     * | UIV (11) | UIV Piston Casing |
+     * | UXV (12) | UXV Piston Casing |
+     * | OpV (13) | OpV Piston Casing |
+     * | MAX (14) | MAX Piston Casing |
+     */
+    @JvmStatic
+    val PISTON_CASING = CraftingComponent.Component(mapOf(
+        LV  to PistonCasing.LV.stack,
+        MV  to PistonCasing.MV.stack,
+        HV  to PistonCasing.HV.stack,
+        EV  to PistonCasing.EV.stack,
+        IV  to PistonCasing.IV.stack,
+        LuV to PistonCasing.LuV.stack,
+        ZPM to PistonCasing.ZPM.stack,
+        UV  to PistonCasing.UV.stack,
+        UHV to PistonCasing.UHV.stack,
+        UEV to PistonCasing.UEV.stack,
+        UIV to PistonCasing.UIV.stack,
+        UXV to PistonCasing.UXV.stack,
+        OpV to PistonCasing.OpV.stack,
+        MAX to PistonCasing.MAX.stack))
+
+    /**
+     * Pump Casing
+     *
+     * | Tier     | Item            |
+     * |----------|-----------------|
+     * | ULV (0)  | /               |
+     * | LV (1)   | LV Pump Casing  |
+     * | MV (2)   | MV Pump Casing  |
+     * | HV (3)   | HV Pump Casing  |
+     * | EV (4)   | EV Pump Casing  |
+     * | IV (5)   | IV Pump Casing  |
+     * | LuV (6)  | LuV Pump Casing |
+     * | ZPM (7)  | ZPM Pump Casing |
+     * | UV (8)   | UV Pump Casing  |
+     * | UHV (9)  | UHV Pump Casing |
+     * | UEV (10) | UEV Pump Casing |
+     * | UIV (11) | UIV Pump Casing |
+     * | UXV (12) | UXV Pump Casing |
+     * | OpV (13) | OpV Pump Casing |
+     * | MAX (14) | MAX Pump Casing |
+     */
+    @JvmStatic
+    val PUMP_CASING = CraftingComponent.Component(mapOf(
+        LV  to PumpCasing.LV.stack,
+        MV  to PumpCasing.MV.stack,
+        HV  to PumpCasing.HV.stack,
+        EV  to PumpCasing.EV.stack,
+        IV  to PumpCasing.IV.stack,
+        LuV to PumpCasing.LuV.stack,
+        ZPM to PumpCasing.ZPM.stack,
+        UV  to PumpCasing.UV.stack,
+        UHV to PumpCasing.UHV.stack,
+        UEV to PumpCasing.UEV.stack,
+        UIV to PumpCasing.UIV.stack,
+        UXV to PumpCasing.UXV.stack,
+        OpV to PumpCasing.OpV.stack,
+        MAX to PumpCasing.MAX.stack))
+
+    /**
+     * Conveyor Casing
+     *
+     * | Tier     | Item                |
+     * |----------|---------------------|
+     * | ULV (0)  | /                   |
+     * | LV (1)   | LV Conveyor Casing  |
+     * | MV (2)   | MV Conveyor Casing  |
+     * | HV (3)   | HV Conveyor Casing  |
+     * | EV (4)   | EV Conveyor Casing  |
+     * | IV (5)   | IV Conveyor Casing  |
+     * | LuV (6)  | LuV Conveyor Casing |
+     * | ZPM (7)  | ZPM Conveyor Casing |
+     * | UV (8)   | UV Conveyor Casing  |
+     * | UHV (9)  | UHV Conveyor Casing |
+     * | UEV (10) | UEV Conveyor Casing |
+     * | UIV (11) | UIV Conveyor Casing |
+     * | UXV (12) | UXV Conveyor Casing |
+     * | OpV (13) | OpV Conveyor Casing |
+     * | MAX (14) | MAX Conveyor Casing |
+     */
+    @JvmStatic
+    val CONVEYOR_CASING = CraftingComponent.Component(mapOf(
+        LV  to ConveyorCasing.LV.stack,
+        MV  to ConveyorCasing.MV.stack,
+        HV  to ConveyorCasing.HV.stack,
+        EV  to ConveyorCasing.EV.stack,
+        IV  to ConveyorCasing.IV.stack,
+        LuV to ConveyorCasing.LuV.stack,
+        ZPM to ConveyorCasing.ZPM.stack,
+        UV  to ConveyorCasing.UV.stack,
+        UHV to ConveyorCasing.UHV.stack,
+        UEV to ConveyorCasing.UEV.stack,
+        UIV to ConveyorCasing.UIV.stack,
+        UXV to ConveyorCasing.UXV.stack,
+        OpV to ConveyorCasing.OpV.stack,
+        MAX to ConveyorCasing.MAX.stack))
+
+    /**
+     * Robot Arm Casing
+     *
+     * | Tier     | Item                 |
+     * |----------|----------------------|
+     * | ULV (0)  | /                    |
+     * | LV (1)   | LV Robot Arm Casing  |
+     * | MV (2)   | MV Robot Arm Casing  |
+     * | HV (3)   | HV Robot Arm Casing  |
+     * | EV (4)   | EV Robot Arm Casing  |
+     * | IV (5)   | IV Robot Arm Casing  |
+     * | LuV (6)  | LuV Robot Arm Casing |
+     * | ZPM (7)  | ZPM Robot Arm Casing |
+     * | UV (8)   | UV Robot Arm Casing  |
+     * | UHV (9)  | UHV Robot Arm Casing |
+     * | UEV (10) | UEV Robot Arm Casing |
+     * | UIV (11) | UIV Robot Arm Casing |
+     * | UXV (12) | UXV Robot Arm Casing |
+     * | OpV (13) | OpV Robot Arm Casing |
+     * | MAX (14) | MAX Robot Arm Casing |
+     */
+    @JvmStatic
+    val ROBOT_ARM_CASING = CraftingComponent.Component(mapOf(
+        LV  to RobotArmCasing.LV.stack,
+        MV  to RobotArmCasing.MV.stack,
+        HV  to RobotArmCasing.HV.stack,
+        EV  to RobotArmCasing.EV.stack,
+        IV  to RobotArmCasing.IV.stack,
+        LuV to RobotArmCasing.LuV.stack,
+        ZPM to RobotArmCasing.ZPM.stack,
+        UV  to RobotArmCasing.UV.stack,
+        UHV to RobotArmCasing.UHV.stack,
+        UEV to RobotArmCasing.UEV.stack,
+        UIV to RobotArmCasing.UIV.stack,
+        UXV to RobotArmCasing.UXV.stack,
+        OpV to RobotArmCasing.OpV.stack,
+        MAX to RobotArmCasing.MAX.stack))
+
+    /**
+     * Emitter Casing
+     *
+     * | Tier     | Item               |
+     * |----------|--------------------|
+     * | ULV (0)  | /                  |
+     * | LV (1)   | LV Emitter Casing  |
+     * | MV (2)   | MV Emitter Casing  |
+     * | HV (3)   | HV Emitter Casing  |
+     * | EV (4)   | EV Emitter Casing  |
+     * | IV (5)   | IV Emitter Casing  |
+     * | LuV (6)  | LuV Emitter Casing |
+     * | ZPM (7)  | ZPM Emitter Casing |
+     * | UV (8)   | UV Emitter Casing  |
+     * | UHV (9)  | UHV Emitter Casing |
+     * | UEV (10) | UEV Emitter Casing |
+     * | UIV (11) | UIV Emitter Casing |
+     * | UXV (12) | UXV Emitter Casing |
+     * | OpV (13) | OpV Emitter Casing |
+     * | MAX (14) | MAX Emitter Casing |
+     */
+    @JvmStatic
+    val EMITTER_CASING = CraftingComponent.Component(mapOf(
+        LV  to EmitterCasing.LV.stack,
+        MV  to EmitterCasing.MV.stack,
+        HV  to EmitterCasing.HV.stack,
+        EV  to EmitterCasing.EV.stack,
+        IV  to EmitterCasing.IV.stack,
+        LuV to EmitterCasing.LuV.stack,
+        ZPM to EmitterCasing.ZPM.stack,
+        UV  to EmitterCasing.UV.stack,
+        UHV to EmitterCasing.UHV.stack,
+        UEV to EmitterCasing.UEV.stack,
+        UIV to EmitterCasing.UIV.stack,
+        UXV to EmitterCasing.UXV.stack,
+        OpV to EmitterCasing.OpV.stack,
+        MAX to EmitterCasing.MAX.stack))
+
+    /**
+     * Sensor Casing
+     *
+     * | Tier     | Item              |
+     * |----------|-------------------|
+     * | ULV (0)  | /                 |
+     * | LV (1)   | LV Sensor Casing  |
+     * | MV (2)   | MV Sensor Casing  |
+     * | HV (3)   | HV Sensor Casing  |
+     * | EV (4)   | EV Sensor Casing  |
+     * | IV (5)   | IV Sensor Casing  |
+     * | LuV (6)  | LuV Sensor Casing |
+     * | ZPM (7)  | ZPM Sensor Casing |
+     * | UV (8)   | UV Sensor Casing  |
+     * | UHV (9)  | UHV Sensor Casing |
+     * | UEV (10) | UEV Sensor Casing |
+     * | UIV (11) | UIV Sensor Casing |
+     * | UXV (12) | UXV Sensor Casing |
+     * | OpV (13) | OpV Sensor Casing |
+     * | MAX (14) | MAX Sensor Casing |
+     */
+    @JvmStatic
+    val SENSOR_CASING = CraftingComponent.Component(mapOf(
+        LV  to SensorCasing.LV.stack,
+        MV  to SensorCasing.MV.stack,
+        HV  to SensorCasing.HV.stack,
+        EV  to SensorCasing.EV.stack,
+        IV  to SensorCasing.IV.stack,
+        LuV to SensorCasing.LuV.stack,
+        ZPM to SensorCasing.ZPM.stack,
+        UV  to SensorCasing.UV.stack,
+        UHV to SensorCasing.UHV.stack,
+        UEV to SensorCasing.UEV.stack,
+        UIV to SensorCasing.UIV.stack,
+        UXV to SensorCasing.UXV.stack,
+        OpV to SensorCasing.OpV.stack,
+        MAX to SensorCasing.MAX.stack))
+
+    /**
+     * Field Generator Casing
+     *
+     * | Tier     | Item                       |
+     * |----------|----------------------------|
+     * | ULV (0)  | /                          |
+     * | LV (1)   | LV Field Generator Casing  |
+     * | MV (2)   | MV Field Generator Casing  |
+     * | HV (3)   | HV Field Generator Casing  |
+     * | EV (4)   | EV Field Generator Casing  |
+     * | IV (5)   | IV Field Generator Casing  |
+     * | LuV (6)  | LuV Field Generator Casing |
+     * | ZPM (7)  | ZPM Field Generator Casing |
+     * | UV (8)   | UV Field Generator Casing  |
+     * | UHV (9)  | UHV Field Generator Casing |
+     * | UEV (10) | UEV Field Generator Casing |
+     * | UIV (11) | UIV Field Generator Casing |
+     * | UXV (12) | UXV Field Generator Casing |
+     * | OpV (13) | OpV Field Generator Casing |
+     * | MAX (14) | MAX Field Generator Casing |
+     */
+    @JvmStatic
+    val FIELD_GENERATOR_CASING = CraftingComponent.Component(mapOf(
+        LV  to FieldGenCasing.LV.stack,
+        MV  to FieldGenCasing.MV.stack,
+        HV  to FieldGenCasing.HV.stack,
+        EV  to FieldGenCasing.EV.stack,
+        IV  to FieldGenCasing.IV.stack,
+        LuV to FieldGenCasing.LuV.stack,
+        ZPM to FieldGenCasing.ZPM.stack,
+        UV  to FieldGenCasing.UV.stack,
+        UHV to FieldGenCasing.UHV.stack,
+        UEV to FieldGenCasing.UEV.stack,
+        UIV to FieldGenCasing.UIV.stack,
+        UXV to FieldGenCasing.UXV.stack,
+        OpV to FieldGenCasing.OpV.stack,
+        MAX to FieldGenCasing.MAX.stack))
+
+    /**
+     * Processor Casing
+     *
+     * | Tier     | Item                 |
+     * |----------|----------------------|
+     * | ULV (0)  | /                    |
+     * | LV (1)   | LV Processor Casing  |
+     * | MV (2)   | MV Processor Casing  |
+     * | HV (3)   | HV Processor Casing  |
+     * | EV (4)   | EV Processor Casing  |
+     * | IV (5)   | IV Processor Casing  |
+     * | LuV (6)  | LuV Processor Casing |
+     * | ZPM (7)  | ZPM Processor Casing |
+     * | UV (8)   | UV Processor Casing  |
+     * | UHV (9)  | UHV Processor Casing |
+     * | UEV (10) | UEV Processor Casing |
+     * | UIV (11) | UIV Processor Casing |
+     * | UXV (12) | UXV Processor Casing |
+     * | OpV (13) | OpV Processor Casing |
+     * | MAX (14) | MAX Processor Casing |
+     */
+    @JvmStatic
+    val PROCESSOR_CASING = CraftingComponent.Component(mapOf(
+        LV  to ProcessorCasing.LV.stack,
+        MV  to ProcessorCasing.MV.stack,
+        HV  to ProcessorCasing.HV.stack,
+        EV  to ProcessorCasing.EV.stack,
+        IV  to ProcessorCasing.IV.stack,
+        LuV to ProcessorCasing.LuV.stack,
+        ZPM to ProcessorCasing.ZPM.stack,
+        UV  to ProcessorCasing.UV.stack,
+        UHV to ProcessorCasing.UHV.stack,
+        UEV to ProcessorCasing.UEV.stack,
+        UIV to ProcessorCasing.UIV.stack,
+        UXV to ProcessorCasing.UXV.stack,
+        OpV to ProcessorCasing.OpV.stack,
+        MAX to ProcessorCasing.MAX.stack))
 
     /**
      * Gear

@@ -1,30 +1,21 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
-import gregtech.api.GTValues.UV
-import gregtech.api.GTValues.V
+import gregtech.api.GTValues.EV
 import gregtech.api.capability.IMufflerHatch
-import gregtech.api.capability.impl.MultiblockRecipeLogic
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.MultiMapMultiblockController
 import gregtech.api.metatileentity.multiblock.MultiblockAbility
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.logic.OverclockingLogic.PERFECT_DURATION_FACTOR
-import gregtech.api.recipes.logic.OverclockingLogic.STD_DURATION_FACTOR
-import gregtech.api.recipes.properties.RecipePropertyStorage
-import gregtech.api.util.GTUtility.getTierByVoltage
 import gregtech.client.renderer.ICubeRenderer
 import gregtech.client.renderer.texture.Textures
-import gregtechlite.gtlitecore.api.GTLiteAPI.PUMP_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.pumpCasings
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.BATH_CONDENSER_RECIPES
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.CRYOGENIC_REACTOR_RECIPES
@@ -39,17 +30,19 @@ import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockCryogenicReactor(id: ResourceLocation)
-    : MultiMapMultiblockController(id, arrayOf(CRYOGENIC_REACTOR_RECIPES, BATH_CONDENSER_RECIPES))
+class MultiblockCryogenicReactor(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(CRYOGENIC_REACTOR_RECIPES, BATH_CONDENSER_RECIPES), EV, setOf(UpgradeMode.PUMP_CASING))
 {
-
-    private var casingTier = 0
-
     init
     {
-        recipeMapWorkable = LargeCryogenicReactorRecipeLogic(this)
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT_AFTER,
+            eutMultiplier = 0.75,
+            parallelBase  = 16,
+            parallelTiers = setOf(UpgradeMode.PUMP_CASING),
+            durationBonus = 3.5,
+            durationTiers = setOf(UpgradeMode.VOLTAGE_TIER)))
     }
 
     companion object
@@ -60,20 +53,7 @@ class MultiblockCryogenicReactor(id: ResourceLocation)
         private val pipeCasingState = GTBoilerCasing.STEEL_PIPE.state
     }
 
-    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity
-        = MultiblockCryogenicReactor(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        casingTier = context.getAttributeOrDefault(PUMP_CASING_TIER, 0)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        casingTier = 0
-    }
+    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockCryogenicReactor(metaTileEntityId)
 
     // @formatter:off
 
@@ -92,16 +72,15 @@ class MultiblockCryogenicReactor(id: ResourceLocation)
         .where('U', states(thirdCasingState))
         .where('Q', states(pipeCasingState))
         .where('F', frames(HSLASteel))
-        .where('P', pumpCasings())
+        .where('P', pumpCasings(starterTier))
         .where(' ', any())
         .build()
 
     // @formatter:on
 
-    override fun getBaseTexture(sourcePart: IMultiblockPart?): ICubeRenderer = if (sourcePart is IMufflerHatch)
-        Textures.SOLID_STEEL_CASING // Muffler at Cooling Tower part (Steel Casing).
-    else
-        GTLiteOverlays.MONEL_500_CASING // Other part at Main part (Monel-500 Casing).
+    override fun getBaseTexture(sourcePart: IMultiblockPart?): ICubeRenderer
+        = if (sourcePart is IMufflerHatch) Textures.SOLID_STEEL_CASING // Muffler at Cooling Tower part (Steel Casing).
+          else GTLiteOverlays.MONEL_500_CASING // Other part at Main part (Monel-500 Casing).
 
     @SideOnly(Side.CLIENT)
     override fun getFrontOverlay(): ICubeRenderer = GTLiteOverlays.LARGE_CRYOGENIC_REACTOR_OVERLAY
@@ -120,27 +99,4 @@ class MultiblockCryogenicReactor(id: ResourceLocation)
     }
 
     override fun canBeDistinct() = true
-
-    private inner class LargeCryogenicReactorRecipeLogic(mte: RecipeMapMultiblockController)
-        : MultiblockRecipeLogic(mte)
-    {
-
-        override fun getOverclockingDurationFactor(): Double
-            = if (maxVoltage >= V[UV]) PERFECT_DURATION_FACTOR else STD_DURATION_FACTOR
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -25%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.75).toLong()))
-
-            // +350% / voltage tier | D' = D / (1 + 3.5 * (T - 1)) = D / (3.5 * T - 2.5), where k = 3.5
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (3.5 * getTierByVoltage(maxVoltage) - 2.5)).toInt()))
-        }
-
-        override fun getParallelLimit() = 16 * casingTier
-
-    }
-
 }

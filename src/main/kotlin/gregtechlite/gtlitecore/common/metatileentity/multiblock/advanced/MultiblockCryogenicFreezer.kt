@@ -1,31 +1,23 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
-import gregtech.api.GTValues.UV
-import gregtech.api.GTValues.V
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.EV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.metatileentity.multiblock.ui.MultiblockUIBuilder
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.recipes.RecipeMaps.VACUUM_RECIPES
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.logic.OverclockingLogic.PERFECT_DURATION_FACTOR
-import gregtech.api.recipes.logic.OverclockingLogic.STD_DURATION_FACTOR
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.api.util.GTUtility.getTierByVoltage
 import gregtech.api.util.KeyUtil
 import gregtech.client.renderer.ICubeRenderer
 import gregtech.client.renderer.texture.Textures
-import gregtechlite.gtlitecore.api.GTLiteAPI.MOTOR_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.PUMP_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.motorCasings
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.pumpCasings
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.GelidCryotheum
@@ -37,15 +29,10 @@ import net.minecraft.util.text.TextFormatting
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockCryogenicFreezer(id: ResourceLocation) : RecipeMapMultiblockController(id, VACUUM_RECIPES)
+class MultiblockCryogenicFreezer(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(VACUUM_RECIPES), EV, setOf(UpgradeMode.PUMP_CASING, UpgradeMode.MOTOR_CASING))
 {
-
-    private var pumpCasingTier = 0
-    private var motorCasingTier = 0
-    private var tier = 0
-
     init
     {
         recipeMapWorkable = CryogenicFreezerRecipeLogic(this)
@@ -56,23 +43,7 @@ class MultiblockCryogenicFreezer(id: ResourceLocation) : RecipeMapMultiblockCont
         private val casingState = MetalCasing.HASTELLOY_X.state
     }
 
-    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity
-        = MultiblockCryogenicFreezer(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        pumpCasingTier = context.getAttributeOrDefault(PUMP_CASING_TIER, 0)
-        motorCasingTier = context.getAttributeOrDefault(MOTOR_CASING_TIER, 0)
-        tier = minOf(pumpCasingTier, motorCasingTier)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        pumpCasingTier = 0
-        motorCasingTier = 0
-    }
+    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockCryogenicFreezer(metaTileEntityId)
 
     // @formatter:off
 
@@ -84,8 +55,8 @@ class MultiblockCryogenicFreezer(id: ResourceLocation) : RecipeMapMultiblockCont
         .where('C', states(casingState)
             .setMinGlobalLimited(4)
             .or(autoAbilities(true, true, true, true, true, true, false)))
-        .where('P', pumpCasings())
-        .where('M', motorCasings())
+        .where('P', pumpCasings(starterTier))
+        .where('M', motorCasings(starterTier))
         .build()
 
     // @formatter:on
@@ -122,8 +93,7 @@ class MultiblockCryogenicFreezer(id: ResourceLocation) : RecipeMapMultiblockCont
                     if (getInputFluidInventory() != null)
                     {
                         val coolantAmount = syncer.syncLong(::getGelidCryotheumAmount)
-                        val amountKey = KeyUtil.number(TextFormatting.GREEN,
-                            coolantAmount, "L")
+                        val amountKey = KeyUtil.number(TextFormatting.GREEN, coolantAmount, "L")
                         keyManager.add(KeyUtil.lang(TextFormatting.GRAY,
                             "gtlitecore.machine.cryogenic_freezer.cryotheum_amount", amountKey))
                     }
@@ -144,8 +114,7 @@ class MultiblockCryogenicFreezer(id: ResourceLocation) : RecipeMapMultiblockCont
                 val coolantAmount = syncer.syncLong(::getGelidCryotheumAmount)
                 if (coolantAmount == 0L)
                 {
-                    val warnKey = KeyUtil.lang(TextFormatting.YELLOW,
-                        "gtlitecore.machine.cryogenic_freezer.cryotheum_warning")
+                    val warnKey = KeyUtil.lang(TextFormatting.YELLOW, "gtlitecore.machine.cryogenic_freezer.cryotheum_warning")
                     keyManager.add(warnKey)
                 }
             }
@@ -175,10 +144,15 @@ class MultiblockCryogenicFreezer(id: ResourceLocation) : RecipeMapMultiblockCont
         return 0
     }
 
-    private inner class CryogenicFreezerRecipeLogic(private val mte: RecipeMapMultiblockController)
-        : MultiblockRecipeLogic(mte)
+    private inner class CryogenicFreezerRecipeLogic(private val mte: LargeMachineMultiblockController)
+        : LargeMachineRecipeLogic(mte, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT_AFTER,
+            eutMultiplier = 0.8,
+            parallelBase  = 16,
+            parallelTiers = setOf(UpgradeMode.MOTOR_CASING),
+            durationBonus = 3.0,
+            durationTiers = setOf(UpgradeMode.PUMP_CASING)))
     {
-
         override fun updateRecipeProgress()
         {
             if (canRecipeProgress && drawEnergy(recipeEUt, true))
@@ -198,24 +172,5 @@ class MultiblockCryogenicFreezer(id: ResourceLocation) : RecipeMapMultiblockCont
                 drawEnergy(this.recipeEUt, false)
             }
         }
-
-        override fun getOverclockingDurationFactor()
-            = if (maxVoltage >= V[UV]) PERFECT_DURATION_FACTOR else STD_DURATION_FACTOR
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -20%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.8).toLong()))
-
-            // +300% / pump casing tier | D' = D / (1 + 3.0 * (T - 1)) = D / (3.0 * T - 2.0), where k = 3.0
-            if (pumpCasingTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (3.0 * pumpCasingTier - 2.0)).toInt()))
-        }
-
-        override fun getParallelLimit() = 16 * motorCasingTier
-
     }
-
 }

@@ -19,6 +19,11 @@ interface ReTexturedModelProvider
     fun getModels(state: IBlockState?): Array<ResourceLocation>
 
     /**
+     * Called when the resources are reloaded, so cached resources of the provider should be dropped.
+     */
+    fun reset() {}
+
+    /**
      * Returns the texture replacements of the model [model], where the key is the
      * texture variable declared in the model json (e.g. `0`, `1` or `#all`) and
      * the value is the path of the new texture.

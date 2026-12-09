@@ -1,31 +1,25 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock
 
+import gregtech.api.GTValues.UV
 import gregtech.api.block.VariantActiveBlock
-import gregtech.api.capability.impl.MultiblockRecipeLogic
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.BlockWorldState
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.pattern.TraceabilityPredicate
 import gregtech.api.recipes.Recipe
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.api.util.BlockInfo
 import gregtech.client.renderer.ICubeRenderer
-import gregtechlite.gtlitecore.api.GTLiteAPI.EMITTER_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.FIELD_GEN_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.PROCESSOR_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.SENSOR_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.emitterCasings
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.fieldGenCasings
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.processorCasings
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.sensorCasings
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.COSMIC_RAY_DETECTING_RECIPES
@@ -44,19 +38,10 @@ import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
 import java.util.*
-import kotlin.math.max
-import kotlin.math.min
 
-class MultiblockCosmicRayDetector(id: ResourceLocation)
-    : RecipeMapMultiblockController(id, COSMIC_RAY_DETECTING_RECIPES)
+class MultiblockCosmicRayDetector(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(COSMIC_RAY_DETECTING_RECIPES), UV, setOf(UpgradeMode.EMITTER_CASING, UpgradeMode.SENSOR_CASING, UpgradeMode.FIELD_GEN_CASING, UpgradeMode.PROCESSOR_CASING))
 {
-
-    private var emitterCasingTier = 0
-    private var sensorCasingTier = 0
-    private var fieldGenCasingTier = 0
-    private var processorCasingTier = 0
-    private var tier = 0
-
     // Target block at the top block in multiblock structure top.
     private var topBlockPos = BlockPos(0, -64, 0)
 
@@ -72,27 +57,7 @@ class MultiblockCosmicRayDetector(id: ResourceLocation)
         private val coilState = GTFusionCasing.SUPERCONDUCTOR_COIL.state
     }
 
-    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity
-        = MultiblockCosmicRayDetector(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        emitterCasingTier = context.getAttributeOrDefault(EMITTER_CASING_TIER, 0)
-        sensorCasingTier = context.getAttributeOrDefault(SENSOR_CASING_TIER, 0)
-        fieldGenCasingTier = context.getAttributeOrDefault(FIELD_GEN_CASING_TIER, 0)
-        processorCasingTier = context.getAttributeOrDefault(PROCESSOR_CASING_TIER, 0)
-        tier = minOf(emitterCasingTier, sensorCasingTier, fieldGenCasingTier, processorCasingTier)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        emitterCasingTier = 0
-        sensorCasingTier = 0
-        fieldGenCasingTier = 0
-        processorCasingTier = 0
-    }
+    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockCosmicRayDetector(metaTileEntityId)
 
     // @formatter:off
 
@@ -119,10 +84,10 @@ class MultiblockCosmicRayDetector(id: ResourceLocation)
         .where('D', states(secondCasingState))
         .where('c', states(coilState))
         .where('f', frames(HDCS))
-        .where('E', emitterCasings())
-        .where('F', fieldGenCasings())
-        .where('s', sensorCasings())
-        .where('x', processorCasings())
+        .where('E', emitterCasings(starterTier))
+        .where('F', fieldGenCasings(starterTier))
+        .where('s', sensorCasings(starterTier))
+        .where('x', processorCasings(starterTier))
         .where('*', minHeightPredicate(Blocks.AIR.defaultState))
         .where('#', air())
         .where(' ', any())
@@ -163,27 +128,16 @@ class MultiblockCosmicRayDetector(id: ResourceLocation)
 
     override fun canBeDistinct() = false
 
-    private inner class CosmicRayDetectorWorkableHandler(mte: RecipeMapMultiblockController)
-        : MultiblockRecipeLogic(mte, true)
+    private inner class CosmicRayDetectorWorkableHandler(mte: LargeMachineMultiblockController)
+        : LargeMachineRecipeLogic(mte, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT,
+            eutMultiplier = 0.7,
+            parallelBase  = 32,
+            parallelTiers = setOf(UpgradeMode.EMITTER_CASING, UpgradeMode.FIELD_GEN_CASING),
+            durationBonus = 4.0,
+            durationTiers = setOf(UpgradeMode.SENSOR_CASING, UpgradeMode.PROCESSOR_CASING)))
     {
-
         override fun checkRecipe(recipe: Recipe): Boolean
             = super.checkRecipe(recipe) && recipe.getProperty(GTLiteRecipeProperties.MINIMUM_HEIGHT, -64)!! <= topBlockPos.y
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -30%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.7).toLong()))
-
-            // +400% / sensor and processor casing tier | D' = D / (1 + 4.0 * (T - 1.0)) = D / (4.0 * T - 3.0), where k = 4.0
-            if (sensorCasingTier <= 0 || processorCasingTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (4.0 * min(sensorCasingTier, processorCasingTier) - 3.0)).toInt()))
-        }
-
-        override fun getParallelLimit() = 32 * min(emitterCasingTier, fieldGenCasingTier)
-
     }
-
 }

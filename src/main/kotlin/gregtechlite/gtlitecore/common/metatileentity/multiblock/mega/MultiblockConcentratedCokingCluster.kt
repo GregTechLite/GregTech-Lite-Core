@@ -1,5 +1,6 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.mega
 
+import gregtech.api.GTValues.ULV
 import gregtech.api.GTValues
 import gregtech.api.capability.IHeatingCoil
 import gregtech.api.capability.impl.EnergyContainerList
@@ -124,7 +125,7 @@ class MultiblockConcentratedCokingCluster(id: ResourceLocation) : RecipeMapMulti
         .where('B', frames(TantalumCarbide))
         .where('D', states(uniqueCasingState))
         .where('F', states(pipeCasingState))
-        .where('E', coils())
+        .where('E', coils(ULV))
         .where('#', air())
         .where(' ', any())
         .build()

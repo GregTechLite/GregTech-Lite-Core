@@ -1,29 +1,20 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
-import gregtech.api.GTValues.UV
-import gregtech.api.GTValues.V
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.EV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.MultiMapMultiblockController
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.recipes.RecipeMaps.AUTOCLAVE_RECIPES
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.logic.OverclockingLogic.PERFECT_DURATION_FACTOR
-import gregtech.api.recipes.logic.OverclockingLogic.STD_DURATION_FACTOR
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.client.renderer.ICubeRenderer
 import gregtech.client.renderer.texture.Textures
-import gregtechlite.gtlitecore.api.GTLiteAPI.PISTON_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.PUMP_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.pistonCasings
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.pumpCasings
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.VACUUM_CHAMBER_RECIPES
@@ -36,19 +27,19 @@ import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockAutoclave(id: ResourceLocation)
-    : MultiMapMultiblockController(id, arrayOf(AUTOCLAVE_RECIPES, VACUUM_CHAMBER_RECIPES))
+class MultiblockAutoclave(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(AUTOCLAVE_RECIPES, VACUUM_CHAMBER_RECIPES), EV, setOf(UpgradeMode.PISTON_CASING, UpgradeMode.PUMP_CASING))
 {
-
-    private var pumpCasingTier = 0
-    private var pistonCasingTier = 0
-    private var tier = 0
-
     init
     {
-        recipeMapWorkable = LargeAutoclaveRecipeLogic(this)
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT_AFTER,
+            eutMultiplier = 0.7,
+            parallelBase  = 16,
+            parallelTiers = setOf(UpgradeMode.PISTON_CASING),
+            durationBonus = 3.5,
+            durationTiers = setOf(UpgradeMode.PUMP_CASING)))
     }
 
     companion object
@@ -59,21 +50,6 @@ class MultiblockAutoclave(id: ResourceLocation)
     }
 
     override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockAutoclave(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        pumpCasingTier = context.getAttributeOrDefault(PUMP_CASING_TIER, 0)
-        pistonCasingTier = context.getAttributeOrDefault(PISTON_CASING_TIER, 0)
-        tier = minOf(pumpCasingTier, pistonCasingTier)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        pumpCasingTier = 0
-        pistonCasingTier = 0
-    }
 
     // @formatter:off
 
@@ -89,8 +65,8 @@ class MultiblockAutoclave(id: ResourceLocation)
             .or(autoAbilities(true, true, true, true, true, true, false)))
         .where('B', states(pipeCasingState))
         .where('G', states(glassState))
-        .where('P', pumpCasings())
-        .where('Q', pistonCasings())
+        .where('P', pumpCasings(starterTier))
+        .where('Q', pistonCasings(starterTier))
         .where('#', air())
         .where(' ', any())
         .build()
@@ -117,27 +93,4 @@ class MultiblockAutoclave(id: ResourceLocation)
     }
 
     override fun canBeDistinct() = true
-
-    private inner class LargeAutoclaveRecipeLogic(mte: RecipeMapMultiblockController) : MultiblockRecipeLogic(mte)
-    {
-
-        override fun getOverclockingDurationFactor(): Double
-            = if (maxVoltage >= V[UV]) PERFECT_DURATION_FACTOR else STD_DURATION_FACTOR
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -30%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.7).toLong()))
-
-            // +350% / pump casing tier | D' = D / (1 + 3.5 * (T - 1)) = D / (3.5 * T - 2.5), where k = 3.5
-            if (pumpCasingTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (3.5 * pumpCasingTier - 2.5)).toInt()))
-        }
-
-        override fun getParallelLimit() = 16 * pistonCasingTier
-
-    }
-
 }

@@ -176,9 +176,10 @@ class LargeFisherRecipeLogic(private val mte: MultiblockFisher) : IWorkable, ICo
      */
     fun getLootTable(): String
     {
-        val n = getTierByVoltage(mte.energyContainer!!.inputVoltage).toDouble()
+        // Levels are counted from the machine's starterTier; the minimum build is level 0.
+        val n = (getTierByVoltage(mte.energyContainer!!.inputVoltage) - mte.starterTier).coerceAtLeast(0) + 1.0
         val p = mte.parallelLimit
-        val q = mte.casingTier
+        val q = mte.casingTierLevel + 1
         when (mode)
         {
             0 ->

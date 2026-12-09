@@ -18,6 +18,7 @@ enum class UpgradeMode
     PROCESSOR_CASING,
 
     BOROSILICATE_GLASS,
+    CLEANROOM_CASING,
 
     FUSION_CASING,
     FUSION_COIL,

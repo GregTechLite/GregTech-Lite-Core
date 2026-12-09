@@ -1,24 +1,18 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock
 
 import gregtech.api.GTValues
-import gregtech.api.GTValues.UV
-import gregtech.api.GTValues.V
+import gregtech.api.GTValues.EV
+import gregtech.api.GTValues.ULV
 import gregtech.api.capability.IHeatingCoil
-import gregtech.api.capability.impl.HeatingCoilRecipeLogic
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
 import gregtech.api.metatileentity.multiblock.MultiblockAbility
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.metatileentity.multiblock.ui.MultiblockUIBuilder
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
 import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.recipes.Recipe
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.logic.OverclockingLogic.PERFECT_DURATION_FACTOR
-import gregtech.api.recipes.logic.OverclockingLogic.STD_DURATION_FACTOR
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.api.recipes.properties.impl.TemperatureProperty
 import gregtech.api.util.GTUtility
 import gregtech.api.util.KeyUtil
@@ -27,11 +21,15 @@ import gregtech.api.util.TextFormattingUtil
 import gregtech.client.renderer.ICubeRenderer
 import gregtech.common.blocks.BlockWireCoil
 import gregtechlite.gtlitecore.api.GTLiteAPI
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineHeatingCoilRecipeLogic
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates
+import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.coils
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
+import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.pumpCasings
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.ALLOY_BLAST_RECIPES
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
 import gregtechlite.gtlitecore.common.block.adapter.GTBoilerCasing
@@ -46,19 +44,19 @@ import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
 import kotlin.math.max
 
-class MultiblockAlloyBlastSmelter(id: ResourceLocation)
-    : RecipeMapMultiblockController(id, ALLOY_BLAST_RECIPES), IHeatingCoil
+class MultiblockAlloyBlastSmelter(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(ALLOY_BLAST_RECIPES), EV, setOf(UpgradeMode.PUMP_CASING, UpgradeMode.WIRE_COIL)), IHeatingCoil
 {
-
-    private var pumpCasingTier = 0
-    private var coilTier = 0
-    private var tier = 0
-
     private var temperature = 0
-
     init
     {
-        recipeMapWorkable = AlloyBlastSmelterRecipeLogic(this)
+        recipeMapWorkable = LargeMachineHeatingCoilRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT_AFTER,
+            eutMultiplier = 0.7,
+            parallelBase  = 16,
+            parallelTiers = setOf(UpgradeMode.PUMP_CASING),
+            durationBonus = 3.5,
+            durationTiers = setOf(UpgradeMode.WIRE_COIL)))
     }
 
     companion object
@@ -74,9 +72,6 @@ class MultiblockAlloyBlastSmelter(id: ResourceLocation)
     override fun formStructure(context: PatternMatchContext)
     {
         super.formStructure(context)
-        pumpCasingTier = context.getAttributeOrDefault(GTLiteAPI.PUMP_CASING_TIER, 0)
-        coilTier = context.getAttributeOrDefault(GTLiteAPI.COIL_TIER, BlockWireCoil.CoilType.CUPRONICKEL).tier
-        tier = minOf(pumpCasingTier, coilTier)
 
         temperature = context.getAttributeOrDefault(GTLiteAPI.COIL_TIER, BlockWireCoil.CoilType.CUPRONICKEL).coilTemperature
         temperature += 100 * max(0, GTUtility.getTierByVoltage(energyContainer.inputVoltage) - GTValues.MV)
@@ -85,7 +80,6 @@ class MultiblockAlloyBlastSmelter(id: ResourceLocation)
     override fun invalidateStructure()
     {
         super.invalidateStructure()
-        pumpCasingTier = 0
         temperature = 0
     }
 
@@ -104,8 +98,8 @@ class MultiblockAlloyBlastSmelter(id: ResourceLocation)
         .where('Q', states(pipeCasingState))
         .where('U', states(uniqueCasingState))
         .where('O', abilities(MultiblockAbility.MUFFLER_HATCH))
-        .where('H', TraceabilityPredicates.coils())
-        .where('P', TraceabilityPredicates.pumpCasings())
+        .where('H', coils(ULV))
+        .where('P', pumpCasings(starterTier))
         .where('#', air())
         .where(' ', any())
         .build()
@@ -158,10 +152,9 @@ class MultiblockAlloyBlastSmelter(id: ResourceLocation)
     {
         val textList = super.getDataInfo()
         val temperatureInfo = TextComponentUtil.translationWithColor(TextFormatting.RED,
-                                                                     TextFormattingUtil.formatNumbers(temperature.toLong()) + " K")
+            TextFormattingUtil.formatNumbers(temperature.toLong()) + " K")
         textList.add(TextComponentUtil.translationWithColor(TextFormatting.GRAY,
-                                                            "gregtech.multiblock.blast_furnace.max_temperature",
-                                                            temperatureInfo))
+            "gregtech.multiblock.blast_furnace.max_temperature", temperatureInfo))
         return textList
     }
 
@@ -170,32 +163,7 @@ class MultiblockAlloyBlastSmelter(id: ResourceLocation)
     override fun hasMufflerMechanics() = true
 
     override fun checkRecipe(recipe: Recipe, consumeIfSuccess: Boolean): Boolean
-    {
-        return temperature >= recipe.getProperty(TemperatureProperty.getInstance(), 0)!!
-    }
+        = temperature >= recipe.getProperty(TemperatureProperty.getInstance(), 0)!!
 
-    override fun getCurrentTemperature() = this.temperature
-
-    private inner class AlloyBlastSmelterRecipeLogic(mte: RecipeMapMultiblockController) : HeatingCoilRecipeLogic(mte)
-    {
-
-        override fun getOverclockingDurationFactor(): Double
-            = if (maxVoltage >= V[UV]) PERFECT_DURATION_FACTOR else STD_DURATION_FACTOR
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -30%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.7).toLong()))
-
-            // +350% / wire coil tier | D' = D / (1 + 3.5 * (T - 1)) = D / (3.5 * T - 2.5), where k = 3.5
-            if (coilTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (3.5 * coilTier - 2.5)).toInt()))
-        }
-
-        override fun getParallelLimit() = 16 * pumpCasingTier
-
-    }
-
+    override fun getCurrentTemperature() = temperature
 }

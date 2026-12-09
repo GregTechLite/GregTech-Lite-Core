@@ -1,27 +1,22 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.EV
+import gregtech.api.GTValues.ULV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.MultiMapMultiblockController
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.recipes.RecipeMaps.LARGE_CHEMICAL_RECIPES
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.client.renderer.ICubeRenderer
 import gregtech.client.renderer.texture.Textures
-import gregtech.common.blocks.BlockWireCoil
-import gregtechlite.gtlitecore.api.GTLiteAPI.COIL_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.PUMP_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.coils
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.pumpCasings
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.CHEMICAL_PLANT_RECIPES
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
@@ -32,15 +27,20 @@ import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockChemicalPlant(id: ResourceLocation)
-    : MultiMapMultiblockController(id, arrayOf(LARGE_CHEMICAL_RECIPES, CHEMICAL_PLANT_RECIPES))
+class MultiblockChemicalPlant(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(LARGE_CHEMICAL_RECIPES, CHEMICAL_PLANT_RECIPES), EV, setOf(UpgradeMode.PUMP_CASING, UpgradeMode.WIRE_COIL))
 {
-
-    private var pumpCasingTier = 0
-    private var coilTier = 0
-    private var tier = 0
+    init
+    {
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT,
+            eutMultiplier = 0.5,
+            parallelBase  = 16,
+            parallelTiers = setOf(UpgradeMode.PUMP_CASING),
+            durationBonus = 4.0,
+            durationTiers = setOf(UpgradeMode.WIRE_COIL)))
+    }
 
     companion object
     {
@@ -48,28 +48,7 @@ class MultiblockChemicalPlant(id: ResourceLocation)
         private val pipeCasingState = BoilerCasing.POLYBENZIMIDAZOLE.state
     }
 
-    init
-    {
-        recipeMapWorkable = ChemicalPlantRecipeLogic(this)
-    }
-
-    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity
-        = MultiblockChemicalPlant(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        pumpCasingTier = context.getAttributeOrDefault(PUMP_CASING_TIER, 0)
-        coilTier = context.getAttributeOrDefault(COIL_TIER, BlockWireCoil.CoilType.CUPRONICKEL).tier
-        tier = minOf(pumpCasingTier, coilTier)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        pumpCasingTier = 0
-        coilTier = 0
-    }
+    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockChemicalPlant(metaTileEntityId)
 
     // @formatter:off
 
@@ -84,8 +63,8 @@ class MultiblockChemicalPlant(id: ResourceLocation)
             .setMinGlobalLimited(20)
             .or(autoAbilities(true, true, true, true, true, true, false)))
         .where('Q', states(pipeCasingState))
-        .where('H', coils())
-        .where('P', pumpCasings())
+        .where('H', coils(ULV))
+        .where('P', pumpCasings(starterTier))
         .where(' ', any())
         .build()
 
@@ -112,24 +91,4 @@ class MultiblockChemicalPlant(id: ResourceLocation)
     }
 
     override fun canBeDistinct() = true
-
-    private inner class ChemicalPlantRecipeLogic(mte: RecipeMapMultiblockController) : MultiblockRecipeLogic(mte, true)
-    {
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -50%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.5).toLong()))
-
-            // +400% / wire coil tier | D' = D / (1 + 4.0 * (T - 1)) = D / (4.0 * T - 3.0), where k = 4.0
-            if (coilTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (4.0 * coilTier - 3.0)).toInt()))
-        }
-
-        override fun getParallelLimit() = 16 * pumpCasingTier
-
-    }
-
 }

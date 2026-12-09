@@ -4727,6 +4727,9 @@ gtlitecore.tooltip.machine.energy_mode.label=Energy Request Reduction:
 gtlitecore.tooltip.machine.energy_mode=§6-%s%%/%s
 gtlitecore.tooltip.machine.energy_mode.flat=§6-%s%%
 
+gtlitecore.tooltip.machine.efficiency.duration=Duration Reduction: %s
+gtlitecore.tooltip.machine.efficiency.energy=Energy Reduction: %s
+
 gtlitecore.tooltip.machine.list.and= and 
 gtlitecore.tooltip.machine.list.comma=, 
 

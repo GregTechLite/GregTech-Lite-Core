@@ -1,5 +1,6 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.generator
 
+import gregtech.api.GTValues.ULV
 import gregtech.api.GTValues.MAX_TRUE
 import gregtech.api.GTValues.UHV
 import gregtech.api.GTValues.VOC
@@ -178,7 +179,7 @@ class MultiblockDysonSwarmGroundUnit(id: ResourceLocation)
                     .setPreviewCount(0)))
         .where('O', states(uniqueCasingState))
         .where('y', states(secondUniqueCasingState))
-        .where('r', sensorCasings())
+        .where('r', sensorCasings(ULV))
         .where('X', states(coilState))
         .where('o', heatingCoils())
         .where('Y', states(secondCoilState))
