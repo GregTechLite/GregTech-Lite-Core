@@ -1,24 +1,18 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock
 
+import gregtech.api.GTValues.EV
 import gregtech.api.GTValues.MV
-import gregtech.api.GTValues.UV
-import gregtech.api.GTValues.V
+import gregtech.api.GTValues.ULV
 import gregtech.api.capability.IHeatingCoil
-import gregtech.api.capability.impl.HeatingCoilRecipeLogic
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.MUFFLER_HATCH
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.metatileentity.multiblock.ui.MultiblockUIBuilder
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
 import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.recipes.Recipe
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.logic.OverclockingLogic.PERFECT_DURATION_FACTOR
-import gregtech.api.recipes.logic.OverclockingLogic.STD_DURATION_FACTOR
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.api.recipes.properties.impl.TemperatureProperty
 import gregtech.api.unification.material.Materials.Titanium
 import gregtech.api.util.GTUtility.getTierByVoltage
@@ -29,7 +23,9 @@ import gregtech.client.renderer.ICubeRenderer
 import gregtech.client.renderer.texture.Textures
 import gregtech.common.blocks.BlockWireCoil
 import gregtechlite.gtlitecore.api.GTLiteAPI.COIL_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.MOTOR_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineHeatingCoilRecipeLogic
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
@@ -49,18 +45,20 @@ import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
 import kotlin.math.max
 
-class MultiblockCrystallizationCrucible(id: ResourceLocation)
-    : RecipeMapMultiblockController(id, CRYSTALLIZATION_RECIPES), IHeatingCoil
+class MultiblockCrystallizationCrucible(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(CRYSTALLIZATION_RECIPES), EV, setOf(UpgradeMode.MOTOR_CASING, UpgradeMode.WIRE_COIL)), IHeatingCoil
 {
-
-    private var motorCasingTier = 0
-    private var coilTier = 0
     private var temperature = 0
-    private var tier = 0
 
     init
     {
-        recipeMapWorkable = CrystallizationCrucibleRecipeLogic(this)
+        recipeMapWorkable = LargeMachineHeatingCoilRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT_AFTER,
+            eutMultiplier = 0.6,
+            parallelBase = 8,
+            parallelTiers = setOf(UpgradeMode.WIRE_COIL),
+            durationBonus = 2.5,
+            durationTiers = setOf(UpgradeMode.MOTOR_CASING)))
     }
 
     companion object
@@ -75,9 +73,6 @@ class MultiblockCrystallizationCrucible(id: ResourceLocation)
     override fun formStructure(context: PatternMatchContext)
     {
         super.formStructure(context)
-        motorCasingTier = context.getAttributeOrDefault(MOTOR_CASING_TIER, 0)
-        coilTier = context.getAttributeOrDefault(COIL_TIER, BlockWireCoil.CoilType.CUPRONICKEL).tier
-        tier = minOf(motorCasingTier, coilTier)
 
         temperature = context.getAttributeOrDefault(COIL_TIER, BlockWireCoil.CoilType.CUPRONICKEL).coilTemperature
         temperature += 100 * max(0, getTierByVoltage(getEnergyContainer().inputVoltage) - MV)
@@ -86,7 +81,6 @@ class MultiblockCrystallizationCrucible(id: ResourceLocation)
     override fun invalidateStructure()
     {
         super.invalidateStructure()
-        motorCasingTier = 0
         temperature = 0
     }
 
@@ -105,8 +99,8 @@ class MultiblockCrystallizationCrucible(id: ResourceLocation)
         .where('U', states(uniqueCasingState))
         .where('O', abilities(MUFFLER_HATCH))
         .where('F', frames(Titanium))
-        .where('M', motorCasings())
-        .where('H', coils())
+        .where('M', motorCasings(starterTier))
+        .where('H', coils(ULV))
         .where(' ', any())
         .build()
 
@@ -173,28 +167,4 @@ class MultiblockCrystallizationCrucible(id: ResourceLocation)
     override fun hasMufflerMechanics() = true
 
     override fun getCurrentTemperature() = temperature
-
-    private inner class CrystallizationCrucibleRecipeLogic(mte: RecipeMapMultiblockController)
-        : HeatingCoilRecipeLogic(mte)
-    {
-
-        override fun getOverclockingDurationFactor(): Double
-            = if (maxVoltage >= V[UV]) PERFECT_DURATION_FACTOR else STD_DURATION_FACTOR
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -40%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.6).toLong()))
-
-            // +250% / motor casing tier | D' = D / (1 + 2.5 * (T - 1.0)) = D / (2.5 * T - 1.5), where k = 2.5
-            if (motorCasingTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (2.5 * motorCasingTier - 1.5)).toInt()))
-        }
-
-        override fun getParallelLimit() = 8 * coilTier
-
-    }
-
 }

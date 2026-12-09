@@ -1,6 +1,7 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
 import gregtech.api.GTValues.MV
+import gregtech.api.GTValues.ULV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
@@ -55,7 +56,7 @@ class MultiblockIndustrialCokeOven(id: ResourceLocation) : LargeMachineMultibloc
         .where('C', states(casingState)
             .setMinGlobalLimited(12)
             .or(autoAbilities(true, true, true, true, true, true, true)))
-        .where('H', coils(starterTier))
+        .where('H', coils(ULV))
         .build()
 
     // @formatter:on

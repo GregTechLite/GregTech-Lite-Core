@@ -4,6 +4,7 @@ import com.cleanroommc.modularui.api.drawable.IKey
 import com.cleanroommc.modularui.value.sync.BooleanSyncValue
 import com.cleanroommc.modularui.widgets.ToggleButton
 import gregtech.api.GTValues.ULV
+import gregtech.api.GTValues.ZPM
 import gregtech.api.capability.impl.EnergyContainerList
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
@@ -57,6 +58,8 @@ class MultiblockAdvancedAssemblyLine(id: ResourceLocation) : MetaTileEntityAssem
 {
     override val syncer: MetaTileEntitySyncer = MetaTileEntitySyncer(this)
 
+    val starterTier: Int = ZPM
+
     var isPipelineMode by syncer.syncedBoolean(true)
     var stuck by syncer.syncedBoolean(false)
     var activeSlices by syncer.syncedInt(0)
@@ -81,8 +84,7 @@ class MultiblockAdvancedAssemblyLine(id: ResourceLocation) : MetaTileEntityAssem
         private val glassState = GTGlassCasing.FUSION_GLASS.state
     }
 
-    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity
-        = MultiblockAdvancedAssemblyLine(metaTileEntityId)
+    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockAdvancedAssemblyLine(metaTileEntityId)
 
     override fun formStructure(context: PatternMatchContext)
     {
@@ -141,9 +143,9 @@ class MultiblockAdvancedAssemblyLine(id: ResourceLocation) : MetaTileEntityAssem
         .where('P', states(pipeCasingState))
         .where('G', states(glassState))
         .where('F', frames(NaquadahAlloy))
-        .where('X', processorCasings())
-        .where('Y', conveyorCasings())
-        .where('R', robotArmCasings())
+        .where('X', processorCasings(starterTier))
+        .where('Y', conveyorCasings(starterTier))
+        .where('R', robotArmCasings(starterTier))
         .where('#', air())
         .where(' ', any())
         .build()

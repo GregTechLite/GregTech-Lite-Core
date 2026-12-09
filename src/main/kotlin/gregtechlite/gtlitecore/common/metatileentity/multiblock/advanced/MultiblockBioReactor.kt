@@ -1,6 +1,7 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
 import gregtech.api.GTValues.EV
+import gregtech.api.GTValues.ULV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.CleanroomType
@@ -69,7 +70,7 @@ class MultiblockBioReactor(id: ResourceLocation) : LargeMachineMultiblockControl
         .where('D', states(secondCasingState))
         .where('G', states(glassState))
         .where('T', sensorCasings(starterTier))
-        .where('F', cleanroomCasings(starterTier))
+        .where('F', cleanroomCasings(ULV))
         .where('#', air())
         .where(' ', any())
         .build()

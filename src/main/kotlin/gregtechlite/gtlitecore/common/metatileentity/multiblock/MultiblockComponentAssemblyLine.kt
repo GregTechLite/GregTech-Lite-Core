@@ -1,5 +1,6 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock
 
+import gregtech.api.GTValues.ULV
 import gregtech.api.capability.impl.EnergyContainerList
 import gregtech.api.capability.impl.MultiblockRecipeLogic
 import gregtech.api.metatileentity.MetaTileEntity
@@ -19,7 +20,6 @@ import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.recipes.Recipe
 import gregtech.api.unification.material.Materials.TungstenSteel
 import gregtech.client.renderer.ICubeRenderer
-import gregtech.client.utils.TooltipHelper
 import gregtechlite.gtlitecore.api.GTLiteAPI.COMPONENT_CASING_TIER
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
@@ -34,17 +34,14 @@ import gregtechlite.gtlitecore.common.block.adapter.GTBoilerCasing
 import gregtechlite.gtlitecore.common.block.adapter.GTMultiblockCasing
 import gregtechlite.gtlitecore.common.block.variant.MetalCasing
 import gregtechlite.gtlitecore.common.block.variant.MultiblockCasing
-import net.minecraft.client.resources.I18n
 import net.minecraft.item.ItemStack
 import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
 
-class MultiblockComponentAssemblyLine(id: ResourceLocation)
-    : RecipeMapMultiblockController(id, COMPONENT_ASSEMBLY_LINE_RECIPES)
+class MultiblockComponentAssemblyLine(id: ResourceLocation) : RecipeMapMultiblockController(id, COMPONENT_ASSEMBLY_LINE_RECIPES)
 {
-
     private var casingTier = 0
 
     init
@@ -121,7 +118,7 @@ class MultiblockComponentAssemblyLine(id: ResourceLocation)
         .aisle("MHHHHHHHM", "A       A", "A  HHH  A", "A       A", "A       A", "A       A", "H       H", "E       E", " ELHHHLE ", "         ")
         .aisle("HHHHHHHHH", "H  N N  H", "H  JJJ  H", "H  JJJ  H", "H       H", "H       H", "HH III HH", " HHISIHH ", "   III   ", "         ")
         .where('S', selfPredicate())
-        .where('A', borosilicateGlasses())
+        .where('A', borosilicateGlasses(ULV))
         .where('B', componentCasings())
         .where('C', states(secondCasingState))
         .where('D', frames(HSLASteel))
@@ -194,5 +191,4 @@ class MultiblockComponentAssemblyLine(id: ResourceLocation)
         return (super.checkRecipe(recipe, consumeIfSuccess)
                 && recipe.getProperty(GTLiteRecipeProperties.COMPONENT_ASSEMBLY_LINE_TIER, 0)!! <= casingTier)
     }
-
 }

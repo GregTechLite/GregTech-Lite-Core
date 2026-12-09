@@ -2,6 +2,7 @@ package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
 import gregtech.api.GTValues.EV
 import gregtech.api.GTValues.MV
+import gregtech.api.GTValues.ULV
 import gregtech.api.capability.IHeatingCoil
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
@@ -87,7 +88,7 @@ class MultiblockVolcanus(id: ResourceLocation) : LargeMachineMultiblockControlle
             .or(autoAbilities(true, true, true, true, true, true, false)))
         .where('O', abilities(MUFFLER_HATCH))
         .where('M', motorCasings(starterTier))
-        .where('C', coils(starterTier))
+        .where('C', coils(ULV))
         .build()
 
     // @formatter:on

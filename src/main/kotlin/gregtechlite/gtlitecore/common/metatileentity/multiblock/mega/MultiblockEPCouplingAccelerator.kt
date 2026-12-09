@@ -1,5 +1,6 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.mega
 
+import gregtech.api.GTValues.ULV
 import gregtech.api.capability.impl.EnergyContainerList
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
@@ -113,7 +114,7 @@ class MultiblockEPCouplingAccelerator(id: ResourceLocation) : RecipeMapMultibloc
         .where('c', states(secondCasingState))
         .where('D', states(coilState))
         .where('e', states(secondCasingState))
-        .where('I', fusionCoils())
+        .where('I', fusionCoils(ULV))
         .where('J', states(casingState)
             .or(abilities(IMPORT_ITEMS, EXPORT_ITEMS)))
         .where('H', states(thirdCasingState))

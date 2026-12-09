@@ -1,27 +1,19 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock
 
-import gregtech.api.GTValues.UV
-import gregtech.api.GTValues.V
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.HV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.logic.OverclockingLogic.PERFECT_DURATION_FACTOR
-import gregtech.api.recipes.logic.OverclockingLogic.STD_DURATION_FACTOR
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.client.renderer.ICubeRenderer
-import gregtechlite.gtlitecore.api.GTLiteAPI.EMITTER_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.PUMP_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.emitterCasings
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.pumpCasings
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.CVD_RECIPES
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
@@ -33,18 +25,19 @@ import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockCVDUnit(id: ResourceLocation) : RecipeMapMultiblockController(id, CVD_RECIPES)
+class MultiblockCVDUnit(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(CVD_RECIPES), HV, setOf(UpgradeMode.EMITTER_CASING, UpgradeMode.PUMP_CASING))
 {
-
-    private var emitterCasingTier = 0
-    private var pumpCasingTier = 0
-    private var tier = 0
-
     init
     {
-        recipeMapWorkable = CVDUnitRecipeLogic(this)
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT_AFTER,
+            eutMultiplier = 0.75,
+            parallelBase  = 4,
+            parallelTiers = setOf(UpgradeMode.PUMP_CASING),
+            durationBonus = 2.75,
+            durationTiers = setOf(UpgradeMode.EMITTER_CASING)))
     }
 
     companion object
@@ -55,21 +48,6 @@ class MultiblockCVDUnit(id: ResourceLocation) : RecipeMapMultiblockController(id
     }
 
     override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockCVDUnit(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        emitterCasingTier = context.getAttributeOrDefault(EMITTER_CASING_TIER, 0)
-        pumpCasingTier = context.getAttributeOrDefault(PUMP_CASING_TIER, 0)
-        tier = minOf(emitterCasingTier, pumpCasingTier)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        emitterCasingTier = 0
-        pumpCasingTier = 0
-    }
 
     // @formatter:off
 
@@ -84,8 +62,8 @@ class MultiblockCVDUnit(id: ResourceLocation) : RecipeMapMultiblockController(id
             .or(autoAbilities()))
         .where('D', states(secondCasingState))
         .where('G', states(glassState))
-        .where('E', emitterCasings())
-        .where('P', pumpCasings())
+        .where('E', emitterCasings(starterTier))
+        .where('P', pumpCasings(starterTier))
         .build()
 
     // @formatter:on
@@ -111,27 +89,4 @@ class MultiblockCVDUnit(id: ResourceLocation) : RecipeMapMultiblockController(id
     }
 
     override fun canBeDistinct() = true
-
-    private inner class CVDUnitRecipeLogic(mte: RecipeMapMultiblockController) : MultiblockRecipeLogic(mte)
-    {
-
-        override fun getOverclockingDurationFactor(): Double
-            = if (maxVoltage >= V[UV]) PERFECT_DURATION_FACTOR else STD_DURATION_FACTOR
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -25%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.75).toLong()))
-
-            // +275% / emitter casing tier | D' = D / (1 + 2.75 * (T - 1.0)) = D / (2.75 * T - 1.75), where k = 2.75
-            if (emitterCasingTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (2.75 * emitterCasingTier - 1.75)).toInt()))
-        }
-
-        override fun getParallelLimit() = 4 * pumpCasingTier
-
-    }
-
 }

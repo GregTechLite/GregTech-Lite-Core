@@ -1,20 +1,17 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock
 
+import gregtech.api.GTValues.EV
 import gregtech.api.GTValues.ULV
 import gregtech.api.block.VariantBlock
-import gregtech.api.capability.impl.MultiblockRecipeLogic
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.metatileentity.multiblock.ui.MultiblockUIBuilder
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
 import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.pattern.TraceabilityPredicate
 import gregtech.api.recipes.Recipe
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.api.util.BlockInfo
 import gregtech.api.util.GTUtility.getTierByVoltage
 import gregtech.api.util.KeyUtil
@@ -22,15 +19,13 @@ import gregtech.client.renderer.ICubeRenderer
 import gregtech.common.metatileentities.MetaTileEntities
 import gregtech.common.metatileentities.multi.multiblockpart.MetaTileEntityItemBus
 import gregtech.core.sound.GTSoundEvents
-import gregtechlite.gtlitecore.api.GTLiteAPI.CRUCIBLE_STATS
-import gregtechlite.gtlitecore.api.GTLiteAPI.EMITTER_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.ROBOT_ARM_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.emitterCasings
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getTierOrDefault
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.robotArmCasings
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.MOLECULAR_BEAM_RECIPES
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeProperties
@@ -48,14 +43,11 @@ import net.minecraft.util.text.TextFormatting
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockNanoscaleFabricator(id: ResourceLocation) : RecipeMapMultiblockController(id, MOLECULAR_BEAM_RECIPES)
+class MultiblockNanoscaleFabricator(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(MOLECULAR_BEAM_RECIPES), EV, setOf(UpgradeMode.EMITTER_CASING, UpgradeMode.ROBOT_ARM_CASING))
 {
-    private var emitterCasingTier = 0
-    private var robotArmCasingTier = 0
     private var temperature = 0
-    private var tier = 0
 
     init
     {
@@ -70,18 +62,11 @@ class MultiblockNanoscaleFabricator(id: ResourceLocation) : RecipeMapMultiblockC
         private val glassState = GTGlassCasing.LAMINATED_GLASS.state
     }
 
-    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity
-        = MultiblockNanoscaleFabricator(metaTileEntityId)
+    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockNanoscaleFabricator(metaTileEntityId)
 
     override fun formStructure(context: PatternMatchContext)
     {
         super.formStructure(context)
-        emitterCasingTier = context.getAttributeOrDefault(EMITTER_CASING_TIER, 0)
-        robotArmCasingTier = context.getAttributeOrDefault(ROBOT_ARM_CASING_TIER, 0)
-
-        val pseudoCrucibleTier = context.getTierOrDefault(CRUCIBLE_STATS, 0)
-        tier = minOf(emitterCasingTier, robotArmCasingTier, pseudoCrucibleTier)
-
         // Initialized crucible temperature and amount info.
         val crucibleAmount = context.getInt("CrucibleAmount")
         temperature = if (crucibleAmount != 0) context.getInt("Temperature") / crucibleAmount else 0
@@ -90,8 +75,6 @@ class MultiblockNanoscaleFabricator(id: ResourceLocation) : RecipeMapMultiblockC
     override fun invalidateStructure()
     {
         super.invalidateStructure()
-        emitterCasingTier = 0
-        robotArmCasingTier = 0
         temperature = 0
     }
 
@@ -120,8 +103,8 @@ class MultiblockNanoscaleFabricator(id: ResourceLocation) : RecipeMapMultiblockC
         .where('C', states(secondCasingState)
             .or(cruciblePredicate()))
         .where('A', states(thirdCasingState))
-        .where('Z', emitterCasings())
-        .where('R', robotArmCasings())
+        .where('Z', emitterCasings(starterTier))
+        .where('R', robotArmCasings(starterTier))
         .where('#', air())
         .where(' ', any())
         .build()
@@ -207,26 +190,19 @@ class MultiblockNanoscaleFabricator(id: ResourceLocation) : RecipeMapMultiblockC
 
     override fun getBreakdownSound(): SoundEvent = GTSoundEvents.BREAKDOWN_ELECTRICAL
 
-    private inner class NanoscaleFabricatorRecipeLogic(mte: RecipeMapMultiblockController) : MultiblockRecipeLogic(mte, true)
+    private inner class NanoscaleFabricatorRecipeLogic(mte: LargeMachineMultiblockController)
+        : LargeMachineRecipeLogic(mte, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT,
+            eutMultiplier = 0.8,
+            parallelBase  = 4,
+            parallelTiers = setOf(UpgradeMode.ROBOT_ARM_CASING),
+            durationBonus = 3.25,
+            durationTiers = setOf(UpgradeMode.EMITTER_CASING)))
     {
         override fun checkRecipe(recipe: Recipe): Boolean
         {
             val delta = temperature - recipe.getProperty(GTLiteRecipeProperties.NO_COIL_TEMPERATURE, 0)!!
             return (delta in -249..249)
         }
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -20%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.8).toLong()))
-
-            // +325% / emitter casing tier | D' = D / (1 + 3.25 * (T - 1.0)) = D / (3.25 * T - 2.25), where k = 3.25
-            if (emitterCasingTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (3.25 * emitterCasingTier - 2.25)).toInt()))
-        }
-
-        override fun getParallelLimit() = 4 * robotArmCasingTier
     }
 }

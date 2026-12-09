@@ -1,5 +1,6 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.mega
 
+import gregtech.api.GTValues.ULV
 import gregtech.api.capability.impl.EnergyContainerList
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
@@ -131,7 +132,7 @@ class MultiblockMatterReshapingFramework(id: ResourceLocation)
         .where('F', states(uniqueCasingState))
         .where('G', states(glassState))
         .where('H', states(secondGlassState))
-        .where('I', fusionCoils())
+        .where('I', fusionCoils(ULV))
         .where(' ', any())
         .build()
 

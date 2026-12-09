@@ -1,5 +1,6 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.mega
 
+import gregtech.api.GTValues.ULV
 import gregtech.api.GTValues.LV
 import gregtech.api.capability.IHeatingCoil
 import gregtech.api.capability.impl.EnergyContainerList
@@ -146,7 +147,7 @@ class MultiblockEntrodynamicallyPhaseChanger(id: ResourceLocation)
         .where('E', states(thirdCasingState))
         .where('F', states(fourthCasingState))
         .where('D', states(glassState))
-        .where('G', coils())
+        .where('G', coils(ULV))
         .where(' ', any())
         .build()
 

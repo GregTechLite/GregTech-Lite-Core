@@ -89,12 +89,15 @@ class AdvancedAssemblyLineRecipeLogic(private val controller: MultiblockAdvanced
     {
         super.modifyOverclockPost(ocResult, storage)
 
-        // -5% / processor casing tier
-        ocResult.setEut(max(1, (ocResult.eut() * (1.0 - controller.processorCasingTier * 0.05)).toLong()))
+        // Tier levels are counted from the machine's starterTier, so the minimum build is level 0.
+        val processorLevel = max(0, controller.processorCasingTier - controller.starterTier)
 
-        // +200% / robot arm casing + conveyor casing tier | D' = D / (1 + 2.0 * (T - 1.0)) = D / (2.0 * T - 1.0), where k = 2.0
-        val speedTier = min(controller.conveyorCasingTier, controller.robotArmCasingTier)
-        ocResult.setDuration(max(1, (ocResult.duration() / (2.0 * speedTier - 1.0).coerceAtLeast(1.0)).toInt()))
+        // -5% / processor casing tier
+        ocResult.setEut(max(1, (ocResult.eut() * (1.0 - (processorLevel + 1) * 0.05)).toLong()))
+
+        // +200% / robot arm casing + conveyor casing tier | D' = D / (1 + 2.0 * level), where level starts at starterTier
+        val speedLevel = max(0, min(controller.conveyorCasingTier, controller.robotArmCasingTier) - controller.starterTier)
+        ocResult.setDuration(max(1, (ocResult.duration() / (2.0 * speedLevel + 1.0).coerceAtLeast(1.0)).toInt()))
     }
 
     private fun maxParallelByOutputs(recipe: Recipe): Int

@@ -1,6 +1,7 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
 import gregtech.api.GTValues.MV
+import gregtech.api.GTValues.ULV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
@@ -66,7 +67,7 @@ class MultiblockArcFurnace(id: ResourceLocation) : LargeMachineMultiblockControl
         .where('G', states(secondCasingState))
         .where('Q', states(pipeCasingState))
         .where('P', pumpCasings(starterTier))
-        .where('H', coils(starterTier))
+        .where('H', coils(ULV))
         .where(' ', any())
         .build()
 

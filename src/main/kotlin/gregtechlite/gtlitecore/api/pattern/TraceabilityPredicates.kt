@@ -189,21 +189,6 @@ object TraceabilityPredicates
             .addTooltip("gregtech.multiblock.pattern.error.limited.0", GTValues.VN[voltageTier])
     }
 
-
-    @JvmStatic
-    fun energyInputHatches(minTier: Int, min: Int = 1, max: Int = 3): TraceabilityPredicate
-    {
-        val abilities = MultiblockAbility.REGISTRY[MultiblockAbility.INPUT_ENERGY] ?: return TraceabilityPredicate()
-        val minVoltage = GTValues.V[minTier.coerceIn(GTValues.ULV, GTValues.MAX)]
-        return MultiblockWithDisplayBase.metaTileEntities(*abilities.filter { mte ->
-            val container = mte.getCapability(GregtechCapabilities.CAPABILITY_ENERGY_CONTAINER, null)
-            container != null && container.inputVoltage >= minVoltage
-        }.toTypedArray())
-            .setMinGlobalLimited(min)
-            .setMaxGlobalLimited(max)
-            .setPreviewCount(1)
-    }
-
     @JvmStatic
     fun optionalStates(symbol: String, vararg allowedStates: IBlockState) = TraceabilityPredicate().apply {
         common.add(GTLitePredicate({ blockWorldState ->
