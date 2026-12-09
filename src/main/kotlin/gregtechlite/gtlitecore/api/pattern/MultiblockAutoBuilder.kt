@@ -13,6 +13,7 @@ import gregtechlite.gtlitecore.api.block.attribute.BlockAttributeRegistry
 import gregtechlite.gtlitecore.api.collection.obj2IntHashMapOf
 import gregtechlite.gtlitecore.api.extension.copy
 import gregtechlite.gtlitecore.api.extension.stack
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.integration.appeng.handler.AEItemSource
 import it.unimi.dsi.fastutil.objects.Object2IntMap
 import net.minecraft.block.state.IBlockState
@@ -65,7 +66,8 @@ object MultiblockAutoBuilder
         }
 
         val optionalGroups = collectOptionalGroups(blockMatches)
-        val resolver = CandidateResolver(player, setting, optionalGroups)
+        val minimumTier = (controller as? LargeMachineMultiblockController)?.starterTier ?: 0
+        val resolver = CandidateResolver(player, setting, optionalGroups, minimumTier)
         val tierStates = if (setting.isReplaceMode) BlockAttributeRegistry.all().flatMapTo(HashSet()) { it.ascendingBlocks } else emptySet()
 
         val worldState = BlockWorldState()

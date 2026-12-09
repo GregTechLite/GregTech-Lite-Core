@@ -15,7 +15,8 @@ import kotlin.math.abs
 
 class CandidateResolver(private val player: EntityPlayer,
                         private val setting: MultiblockBuildSetting,
-                        private val optionalGroups: Object2IntMap<String>)
+                        private val optionalGroups: Object2IntMap<String>,
+                        private val minimumTier: Int = 0)
 {
     private val tierCache = obj2IntHashMapOf<BlockAttributeRegistry<*>>()
 
@@ -119,13 +120,13 @@ class CandidateResolver(private val player: EntityPlayer,
         if (present.isEmpty())
             return infos
 
-        val requested = tierCache.getOrPut(registry) {
+        val requested = maxOf(minimumTier, tierCache.getOrPut(registry) {
             val configured = setting.tierOf(registry)
             if (configured > 0)
                 return@getOrPut configured
             else
                 return@getOrPut autoTier(registry, infos, present)
-        }
+        })
         val target = ordered.getOrNull((requested - 1).coerceAtLeast(0)) ?: ordered.last()
         val chosen = if (target in present)
         {
