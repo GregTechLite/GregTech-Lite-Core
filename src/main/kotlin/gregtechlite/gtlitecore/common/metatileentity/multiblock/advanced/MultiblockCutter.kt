@@ -1,31 +1,22 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
-import gregtech.api.GTValues.UV
-import gregtech.api.GTValues.V
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.HV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.MultiMapMultiblockController
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.recipes.RecipeMaps.CUTTER_RECIPES
 import gregtech.api.recipes.RecipeMaps.LATHE_RECIPES
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.logic.OverclockingLogic.PERFECT_DURATION_FACTOR
-import gregtech.api.recipes.logic.OverclockingLogic.STD_DURATION_FACTOR
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.client.renderer.ICubeRenderer
 import gregtech.client.renderer.texture.Textures
-import gregtechlite.gtlitecore.api.GTLiteAPI.CONVEYOR_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.MOTOR_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.conveyorCasings
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.motorCasings
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.POLISHER_RECIPES
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.SLICER_RECIPES
@@ -36,19 +27,19 @@ import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockCutter(id: ResourceLocation)
-    : MultiMapMultiblockController(id, arrayOf(CUTTER_RECIPES, LATHE_RECIPES, POLISHER_RECIPES, SLICER_RECIPES))
+class MultiblockCutter(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(CUTTER_RECIPES, LATHE_RECIPES, POLISHER_RECIPES, SLICER_RECIPES), HV, setOf(UpgradeMode.MOTOR_CASING, UpgradeMode.CONVEYOR_CASING))
 {
-
-    private var motorCasingTier = 0
-    private var conveyorCasingTier = 0
-    private var tier = 0
-
     init
     {
-        recipeMapWorkable = LargeCutterRecipeLogic(this)
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT_AFTER,
+            eutMultiplier = 0.7,
+            parallelBase  = 16,
+            parallelTiers = setOf(UpgradeMode.CONVEYOR_CASING),
+            durationBonus = 3.5,
+            durationTiers = setOf(UpgradeMode.MOTOR_CASING)))
     }
 
     companion object
@@ -57,21 +48,6 @@ class MultiblockCutter(id: ResourceLocation)
     }
 
     override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockCutter(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        motorCasingTier = context.getAttributeOrDefault(MOTOR_CASING_TIER, 0)
-        conveyorCasingTier = context.getAttributeOrDefault(CONVEYOR_CASING_TIER, 0)
-        tier = minOf(motorCasingTier, conveyorCasingTier)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        motorCasingTier = 0
-        conveyorCasingTier = 0
-    }
 
     // @formatter:off
 
@@ -83,8 +59,8 @@ class MultiblockCutter(id: ResourceLocation)
         .where('C', states(casingState)
             .setMinGlobalLimited(12)
             .or(autoAbilities(true, true, true, true, true, false, false)))
-        .where('M', motorCasings())
-        .where('O', conveyorCasings())
+        .where('M', motorCasings(starterTier))
+        .where('O', conveyorCasings(starterTier))
         .where('#', air())
         .where(' ', any())
         .build()
@@ -111,27 +87,4 @@ class MultiblockCutter(id: ResourceLocation)
     }
 
     override fun canBeDistinct() = true
-
-    private inner class LargeCutterRecipeLogic(mte: RecipeMapMultiblockController) : MultiblockRecipeLogic(mte)
-    {
-
-        override fun getOverclockingDurationFactor(): Double
-            = if (maxVoltage >= V[UV]) PERFECT_DURATION_FACTOR else STD_DURATION_FACTOR
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -30%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.7).toLong()))
-
-            // +350% / motor casing tier | D' = D / (1 + 3.5 * (T - 1)) = D / (3.5 * T - 2.5), where k = 3.5
-            if (motorCasingTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (3.5 * motorCasingTier - 2.5)).toInt()))
-        }
-
-        override fun getParallelLimit() = 16 * conveyorCasingTier
-
-    }
-
 }

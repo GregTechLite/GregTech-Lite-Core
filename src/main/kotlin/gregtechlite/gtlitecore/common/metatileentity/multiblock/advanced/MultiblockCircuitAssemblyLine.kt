@@ -1,6 +1,7 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
 import com.morphismmc.morphismlib.util.ItemUtil
+import gregtech.api.capability.impl.EnergyContainerList
 import gregtech.api.capability.impl.ItemHandlerList
 import gregtech.api.capability.impl.MultiblockRecipeLogic
 import gregtech.api.metatileentity.MetaTileEntity
@@ -11,7 +12,9 @@ import gregtech.api.metatileentity.multiblock.MultiblockAbility.EXPORT_ITEMS
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.IMPORT_FLUIDS
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.IMPORT_ITEMS
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.INPUT_ENERGY
+import gregtech.api.metatileentity.multiblock.MultiblockAbility.INPUT_LASER
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.MAINTENANCE_HATCH
+import gregtech.api.metatileentity.multiblock.MultiblockAbility.SUBSTATION_INPUT_ENERGY
 import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
@@ -38,10 +41,9 @@ import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
 
-class MultiblockCircuitAssemblyLine(id: ResourceLocation) :
-    MultiMapMultiblockController(id, arrayOf(CIRCUIT_ASSEMBLER_RECIPES, CIRCUIT_ASSEMBLY_LINE_RECIPES))
+class MultiblockCircuitAssemblyLine(id: ResourceLocation) : MultiMapMultiblockController(id,
+    arrayOf(CIRCUIT_ASSEMBLER_RECIPES, CIRCUIT_ASSEMBLY_LINE_RECIPES))
 {
-
     init
     {
         recipeMapWorkable = CircuitAssemblyLineRecipeLogic(this)
@@ -55,8 +57,16 @@ class MultiblockCircuitAssemblyLine(id: ResourceLocation) :
         private val glassState = GTGlassCasing.LAMINATED_GLASS.state
     }
 
-    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity
-        = MultiblockCircuitAssemblyLine(metaTileEntityId)
+    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockCircuitAssemblyLine(metaTileEntityId)
+
+    override fun initializeAbilities()
+    {
+        super.initializeAbilities()
+        val inputEnergy = ArrayList(getAbilities(INPUT_ENERGY))
+        inputEnergy.addAll(getAbilities(SUBSTATION_INPUT_ENERGY))
+        inputEnergy.addAll(getAbilities(INPUT_LASER))
+        energyContainer = EnergyContainerList(inputEnergy)
+    }
 
     // @formatter:off
 
@@ -77,8 +87,7 @@ class MultiblockCircuitAssemblyLine(id: ResourceLocation) :
             .addTooltips("gregtech.multiblock.pattern.location_end"))
         .where('Y', states(secondCasingState)
             .or(abilities(INPUT_ENERGY)
-                    .setMinGlobalLimited(1)
-                    .setMaxGlobalLimited(3)))
+                    .setExactLimit(1)))
         .where('I', abilities(IMPORT_ITEMS))
         .where('G', states(secondCasingState))
         .where('R', states(glassState))
@@ -90,15 +99,9 @@ class MultiblockCircuitAssemblyLine(id: ResourceLocation) :
 
     @SideOnly(Side.CLIENT)
     override fun getBaseTexture(sourcePart: IMultiblockPart?): ICubeRenderer
-    {
-        return if (sourcePart == null || (sourcePart is MetaTileEntityEnergyHatch))
-            if (isStructureFormed)
-                Textures.GRATE_CASING_STEEL_FRONT
-            else
-                Textures.SOLID_STEEL_CASING
-        else
-            Textures.SOLID_STEEL_CASING
-    }
+        = if (sourcePart == null || (sourcePart is MetaTileEntityEnergyHatch))
+            if (isStructureFormed) Textures.GRATE_CASING_STEEL_FRONT else Textures.SOLID_STEEL_CASING
+          else Textures.SOLID_STEEL_CASING
 
     @SideOnly(Side.CLIENT)
     override fun addInformation(stack: ItemStack, player: World?, tooltip: MutableList<String>, advanced: Boolean)
@@ -143,17 +146,13 @@ class MultiblockCircuitAssemblyLine(id: ResourceLocation) :
 
     fun getInputInventorySize() = getAbilities(IMPORT_ITEMS).size
 
-    private inner class CircuitAssemblyLineRecipeLogic(mte: RecipeMapMultiblockController)
-        : MultiblockRecipeLogic(mte, true)
+    private inner class CircuitAssemblyLineRecipeLogic(mte: RecipeMapMultiblockController) : MultiblockRecipeLogic(mte, true)
     {
-
         override fun setMaxProgress(maxProgress: Int)
         {
             maxProgressTime = if (recipeMap == CIRCUIT_ASSEMBLER_RECIPES) maxProgress / 2 else maxProgress
         }
 
         override fun getParallelLimit() = (getInputInventorySize() - 4) * 4
-
     }
-
 }

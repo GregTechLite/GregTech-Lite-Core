@@ -1,27 +1,19 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
-import gregtech.api.GTValues.UV
-import gregtech.api.GTValues.V
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.HV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.logic.OverclockingLogic.PERFECT_DURATION_FACTOR
-import gregtech.api.recipes.logic.OverclockingLogic.STD_DURATION_FACTOR
-import gregtech.api.recipes.properties.RecipePropertyStorage
-import gregtech.api.util.GTUtility.getTierByVoltage
 import gregtech.client.renderer.ICubeRenderer
 import gregtech.client.renderer.texture.Textures
-import gregtechlite.gtlitecore.api.GTLiteAPI.PUMP_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.pumpCasings
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.LARGE_GAS_COLLECTOR_RECIPES
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.HSLASteel
@@ -34,15 +26,19 @@ import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockGasCollector(id: ResourceLocation) : RecipeMapMultiblockController(id, LARGE_GAS_COLLECTOR_RECIPES)
+class MultiblockGasCollector(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(LARGE_GAS_COLLECTOR_RECIPES), HV, setOf(UpgradeMode.PUMP_CASING))
 {
-    private var casingTier = 0
-
     init
     {
-        recipeMapWorkable = LargeGasCollectorRecipeLogic(this)
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT_AFTER,
+            eutMultiplier = 0.9,
+            parallelBase  = 16,
+            parallelTiers = setOf(UpgradeMode.PUMP_CASING),
+            durationBonus = 3.0,
+            durationTiers = setOf(UpgradeMode.VOLTAGE_TIER)))
     }
 
     companion object
@@ -52,20 +48,7 @@ class MultiblockGasCollector(id: ResourceLocation) : RecipeMapMultiblockControll
         private val glassState = GTGlassCasing.CLEANROOM_GLASS.state
     }
 
-    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity
-        = MultiblockGasCollector(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        casingTier = context.getAttributeOrDefault(PUMP_CASING_TIER, 0)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        casingTier = 0
-    }
+    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockGasCollector(metaTileEntityId)
 
     // @formatter:off
 
@@ -82,7 +65,7 @@ class MultiblockGasCollector(id: ResourceLocation) : RecipeMapMultiblockControll
         .where('D', states(secondCasingState))
         .where('G', states(glassState))
         .where('F', frames(HSLASteel))
-        .where('P', pumpCasings())
+        .where('P', pumpCasings(starterTier))
         .where('#', air())
         .where(' ', any())
         .build()
@@ -110,23 +93,4 @@ class MultiblockGasCollector(id: ResourceLocation) : RecipeMapMultiblockControll
     }
 
     override fun canBeDistinct() = false
-
-    private inner class LargeGasCollectorRecipeLogic(mte: RecipeMapMultiblockController) : MultiblockRecipeLogic(mte)
-    {
-        override fun getOverclockingDurationFactor(): Double
-            = if (maxVoltage >= V[UV]) PERFECT_DURATION_FACTOR else STD_DURATION_FACTOR
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -10%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.9).toLong()))
-
-            // +300% / voltage tier | D' = D / (1 + 3.0 * (T - 1.0)) = D / (3.0 * T - 2.0), where k = 3.0
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (3.0 * getTierByVoltage(maxVoltage) - 2.0)).toInt()))
-        }
-
-        override fun getParallelLimit() = 16 * casingTier
-    }
 }

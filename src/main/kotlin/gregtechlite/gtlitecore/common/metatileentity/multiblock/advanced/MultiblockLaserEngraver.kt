@@ -1,30 +1,22 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
-import gregtech.api.GTValues.UV
-import gregtech.api.GTValues.V
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.EV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.recipes.RecipeMaps.LASER_ENGRAVER_RECIPES
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.logic.OverclockingLogic.PERFECT_DURATION_FACTOR
-import gregtech.api.recipes.logic.OverclockingLogic.STD_DURATION_FACTOR
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.client.renderer.ICubeRenderer
 import gregtech.client.renderer.texture.Textures
-import gregtechlite.gtlitecore.api.GTLiteAPI.CONVEYOR_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.EMITTER_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.conveyorCasings
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.emitterCasings
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
 import gregtechlite.gtlitecore.common.block.variant.GlassCasing
 import gregtechlite.gtlitecore.common.block.variant.MetalCasing
@@ -33,18 +25,19 @@ import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockLaserEngraver(id: ResourceLocation) : RecipeMapMultiblockController(id, LASER_ENGRAVER_RECIPES)
+class MultiblockLaserEngraver(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(LASER_ENGRAVER_RECIPES), EV, setOf(UpgradeMode.EMITTER_CASING, UpgradeMode.CONVEYOR_CASING))
 {
-
-    private var emitterCasingTier = 0
-    private var conveyorCasingTier = 0
-    private var tier = 0
-
     init
     {
-        recipeMapWorkable = LargeLaserEngraverRecipeLogic(this)
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT_AFTER,
+            eutMultiplier = 0.7,
+            parallelBase  = 16,
+            parallelTiers = setOf(UpgradeMode.EMITTER_CASING),
+            durationBonus = 4.0,
+            durationTiers = setOf(UpgradeMode.CONVEYOR_CASING)))
     }
 
     companion object
@@ -53,23 +46,7 @@ class MultiblockLaserEngraver(id: ResourceLocation) : RecipeMapMultiblockControl
         private val glassState = GlassCasing.WOODS.state
     }
 
-    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity
-        = MultiblockLaserEngraver(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        emitterCasingTier = context.getAttributeOrDefault(EMITTER_CASING_TIER, 0)
-        conveyorCasingTier = context.getAttributeOrDefault(CONVEYOR_CASING_TIER, 0)
-        tier = minOf(emitterCasingTier, conveyorCasingTier)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        emitterCasingTier = 0
-        conveyorCasingTier = 0
-    }
+    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockLaserEngraver(metaTileEntityId)
 
     // @formatter:off
 
@@ -84,8 +61,8 @@ class MultiblockLaserEngraver(id: ResourceLocation) : RecipeMapMultiblockControl
             .setMinGlobalLimited(4)
             .or(autoAbilities(true, true, true, true, true, true, false)))
         .where('G', states(glassState))
-        .where('M', conveyorCasings())
-        .where('E', emitterCasings())
+        .where('M', conveyorCasings(starterTier))
+        .where('E', emitterCasings(starterTier))
         .where(' ', any())
         .build()
 
@@ -111,27 +88,4 @@ class MultiblockLaserEngraver(id: ResourceLocation) : RecipeMapMultiblockControl
     }
 
     override fun canBeDistinct() = true
-
-    private inner class LargeLaserEngraverRecipeLogic(mte: RecipeMapMultiblockController) : MultiblockRecipeLogic(mte)
-    {
-
-        override fun getOverclockingDurationFactor(): Double
-            = if (maxVoltage >= V[UV]) PERFECT_DURATION_FACTOR else STD_DURATION_FACTOR
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -30%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.7).toLong()))
-
-            // +400% / conveyor casing tier | D' = D / (1 + 4.0 * (T - 1.0)) = D / (4.0 * T - 3.0), where k = 4.0
-            if (conveyorCasingTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (4.0 * conveyorCasingTier - 3.0)).toInt()))
-        }
-
-        override fun getParallelLimit() = 16 * emitterCasingTier
-
-    }
-
 }

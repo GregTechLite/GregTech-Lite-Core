@@ -1,30 +1,21 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
-import gregtech.api.GTValues.UV
-import gregtech.api.GTValues.V
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.LV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.MultiMapMultiblockController
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.recipes.RecipeMaps.ELECTROMAGNETIC_SEPARATOR_RECIPES
 import gregtech.api.recipes.RecipeMaps.POLARIZER_RECIPES
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.logic.OverclockingLogic.PERFECT_DURATION_FACTOR
-import gregtech.api.recipes.logic.OverclockingLogic.STD_DURATION_FACTOR
-import gregtech.api.recipes.properties.RecipePropertyStorage
-import gregtech.api.util.GTUtility.getTierByVoltage
 import gregtech.client.renderer.ICubeRenderer
-import gregtechlite.gtlitecore.api.GTLiteAPI.FIELD_GEN_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.fieldGenCasings
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
 import gregtechlite.gtlitecore.common.block.adapter.GTMultiblockCasing
 import gregtechlite.gtlitecore.common.block.variant.MetalCasing
@@ -33,17 +24,19 @@ import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockElectromagnet(id: ResourceLocation)
-    : MultiMapMultiblockController(id, arrayOf(ELECTROMAGNETIC_SEPARATOR_RECIPES, POLARIZER_RECIPES))
+class MultiblockElectromagnet(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(ELECTROMAGNETIC_SEPARATOR_RECIPES, POLARIZER_RECIPES), LV, setOf(UpgradeMode.FIELD_GEN_CASING))
 {
-
-    private var casingTier = 0
-
     init
     {
-        recipeMapWorkable = LargeElectromagnetRecipeLogic(this)
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT_AFTER,
+            eutMultiplier = 0.85,
+            parallelBase  = 8,
+            parallelTiers = setOf(UpgradeMode.FIELD_GEN_CASING),
+            durationBonus = 1.25,
+            durationTiers = setOf(UpgradeMode.VOLTAGE_TIER)))
     }
 
     companion object
@@ -52,20 +45,7 @@ class MultiblockElectromagnet(id: ResourceLocation)
         private val secondCasingState = GTMultiblockCasing.GRATE_CASING.state
     }
 
-    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity
-        = MultiblockElectromagnet(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        casingTier = context.getAttributeOrDefault(FIELD_GEN_CASING_TIER, 0)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        casingTier = 0
-    }
+    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockElectromagnet(metaTileEntityId)
 
     // @formatter:off
 
@@ -80,7 +60,7 @@ class MultiblockElectromagnet(id: ResourceLocation)
             .setMinGlobalLimited(8)
             .or(autoAbilities(true, true, true, true, true, false, false)))
         .where('G', states(secondCasingState))
-        .where('F', fieldGenCasings())
+        .where('F', fieldGenCasings(starterTier))
         .where('#', air())
         .where(' ', any())
         .build()
@@ -107,26 +87,4 @@ class MultiblockElectromagnet(id: ResourceLocation)
     }
 
     override fun canBeDistinct() = true
-
-    private inner class LargeElectromagnetRecipeLogic(mte: RecipeMapMultiblockController) : MultiblockRecipeLogic(mte)
-    {
-
-        override fun getOverclockingDurationFactor(): Double
-            = if (maxVoltage >= V[UV]) PERFECT_DURATION_FACTOR else STD_DURATION_FACTOR
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -15%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.85).toLong()))
-
-            // +125% / voltage tier | D' = D / (1 + 1.25 * (T - 1)) = D / (1.25 * T - 0.25), where k = 1.25
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (1.25 * getTierByVoltage(maxVoltage) - 0.25)).toInt()))
-        }
-
-        override fun getParallelLimit() = 8 * casingTier
-
-    }
-
 }

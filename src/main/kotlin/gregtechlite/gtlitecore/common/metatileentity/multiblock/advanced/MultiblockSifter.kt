@@ -1,24 +1,20 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.MV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.recipes.RecipeMaps.SIFTER_RECIPES
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.properties.RecipePropertyStorage
-import gregtech.api.util.GTUtility.getTierByVoltage
 import gregtech.client.renderer.ICubeRenderer
-import gregtechlite.gtlitecore.api.GTLiteAPI.CONVEYOR_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.conveyorCasings
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
 import gregtechlite.gtlitecore.common.block.adapter.GTMultiblockCasing
 import gregtechlite.gtlitecore.common.block.variant.MetalCasing
@@ -27,16 +23,19 @@ import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockSifter(id: ResourceLocation) : RecipeMapMultiblockController(id, SIFTER_RECIPES)
+class MultiblockSifter(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(SIFTER_RECIPES), MV, setOf(UpgradeMode.CONVEYOR_CASING))
 {
-
-    private var casingTier = 0
-
     init
     {
-        recipeMapWorkable = LargeSifterRecipeLogic(this)
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT,
+            eutMultiplier = 0.9,
+            parallelBase  = 8,
+            parallelTiers = setOf(UpgradeMode.CONVEYOR_CASING),
+            durationBonus = 4.0,
+            durationTiers = setOf(UpgradeMode.VOLTAGE_TIER)))
     }
 
     companion object
@@ -46,18 +45,6 @@ class MultiblockSifter(id: ResourceLocation) : RecipeMapMultiblockController(id,
     }
 
     override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockSifter(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        casingTier = context.getAttributeOrDefault(CONVEYOR_CASING_TIER, 0)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        casingTier = 0
-    }
 
     // @formatter:off
 
@@ -72,7 +59,7 @@ class MultiblockSifter(id: ResourceLocation) : RecipeMapMultiblockController(id,
             .setMinGlobalLimited(16)
             .or(autoAbilities(true, true, true, true, true, true, false)))
         .where('G', states(secondCasingState))
-        .where('M', conveyorCasings())
+        .where('M', conveyorCasings(starterTier))
         .where('#', air())
         .build()
 
@@ -98,23 +85,4 @@ class MultiblockSifter(id: ResourceLocation) : RecipeMapMultiblockController(id,
     }
 
     override fun canBeDistinct() = true
-
-    private inner class LargeSifterRecipeLogic(mte: RecipeMapMultiblockController) : MultiblockRecipeLogic(mte, true)
-    {
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -10%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.9).toLong()))
-
-            // +400% / voltage tier | D' = D / (1 + 4.0 * (T - 1.0)) = D / (4.0 * T - 3.0), where k = 4.0
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (4.0 * getTierByVoltage(maxVoltage) - 3.0)).toInt()))
-        }
-
-        override fun getParallelLimit() = 8 * casingTier
-
-    }
-
 }

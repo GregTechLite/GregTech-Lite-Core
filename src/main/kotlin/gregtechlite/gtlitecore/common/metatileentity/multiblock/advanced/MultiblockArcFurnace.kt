@@ -1,31 +1,22 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
-import gregtech.api.GTValues.UV
-import gregtech.api.GTValues.V
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.MV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.MultiMapMultiblockController
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.recipes.RecipeMaps.ALLOY_SMELTER_RECIPES
 import gregtech.api.recipes.RecipeMaps.ARC_FURNACE_RECIPES
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.logic.OverclockingLogic.PERFECT_DURATION_FACTOR
-import gregtech.api.recipes.logic.OverclockingLogic.STD_DURATION_FACTOR
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.client.renderer.ICubeRenderer
 import gregtech.client.renderer.texture.Textures
-import gregtech.common.blocks.BlockWireCoil
-import gregtechlite.gtlitecore.api.GTLiteAPI.COIL_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.PUMP_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
+import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.coils
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.pumpCasings
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
 import gregtechlite.gtlitecore.common.block.adapter.GTBoilerCasing
@@ -36,19 +27,19 @@ import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockArcFurnace(id: ResourceLocation)
-    : MultiMapMultiblockController(id, arrayOf(ARC_FURNACE_RECIPES, ALLOY_SMELTER_RECIPES))
+class MultiblockArcFurnace(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(ARC_FURNACE_RECIPES, ALLOY_SMELTER_RECIPES), MV, setOf(UpgradeMode.PUMP_CASING, UpgradeMode.WIRE_COIL))
 {
-
-    private var pumpCasingTier = 0
-    private var coilTier = 0
-    private var tier = 0
-
     init
     {
-        recipeMapWorkable = LargeArcFurnaceRecipeLogic(this)
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT_AFTER,
+            eutMultiplier = 0.75,
+            parallelBase  = 8,
+            parallelTiers = setOf(UpgradeMode.PUMP_CASING),
+            durationBonus = 1.75,
+            durationTiers = setOf(UpgradeMode.WIRE_COIL)))
     }
 
     companion object
@@ -59,21 +50,6 @@ class MultiblockArcFurnace(id: ResourceLocation)
     }
 
     override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockArcFurnace(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        pumpCasingTier = context.getAttributeOrDefault(PUMP_CASING_TIER, 0)
-        coilTier = context.getAttributeOrDefault(COIL_TIER, BlockWireCoil.CoilType.CUPRONICKEL).tier
-        tier = minOf(pumpCasingTier, coilTier)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        pumpCasingTier = 0
-        coilTier = 0
-    }
 
     // @formatter:off
 
@@ -89,8 +65,8 @@ class MultiblockArcFurnace(id: ResourceLocation)
             .or(autoAbilities(true, true, true, true, true, true, false)))
         .where('G', states(secondCasingState))
         .where('Q', states(pipeCasingState))
-        .where('P', pumpCasings())
-        .where('H', heatingCoils())
+        .where('P', pumpCasings(starterTier))
+        .where('H', coils(starterTier))
         .where(' ', any())
         .build()
 
@@ -116,27 +92,4 @@ class MultiblockArcFurnace(id: ResourceLocation)
     }
 
     override fun canBeDistinct(): Boolean = true
-
-    private inner class LargeArcFurnaceRecipeLogic(mte: RecipeMapMultiblockController) : MultiblockRecipeLogic(mte)
-    {
-
-        override fun getOverclockingDurationFactor(): Double
-            = if (maxVoltage >= V[UV]) PERFECT_DURATION_FACTOR else STD_DURATION_FACTOR
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -25%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.75).toLong()))
-
-            // +175% / wire coil tier | D' = D / (1 + 1.75 * (T - 1)) = D / (1.75 * T - 0.75), where k = 1.75
-            if (coilTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (1.75 * coilTier - 0.75)).toInt()))
-        }
-
-        override fun getParallelLimit(): Int = 8 * pumpCasingTier
-
-    }
-
 }

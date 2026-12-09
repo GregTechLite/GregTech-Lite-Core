@@ -1,24 +1,19 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.LV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.MultiMapMultiblockController
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.MUFFLER_HATCH
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.client.renderer.ICubeRenderer
-import gregtechlite.gtlitecore.api.GTLiteAPI.PUMP_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.ROBOT_ARM_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.pumpCasings
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.robotArmCasings
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.FOOD_PROCESSOR_RECIPES
@@ -33,19 +28,19 @@ import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockFoodProcessor(id: ResourceLocation)
-    : MultiMapMultiblockController(id, arrayOf(FOOD_PROCESSOR_RECIPES, MULTICOOKER_RECIPES))
+class MultiblockFoodProcessor(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(FOOD_PROCESSOR_RECIPES, MULTICOOKER_RECIPES), LV, setOf(UpgradeMode.ROBOT_ARM_CASING, UpgradeMode.PUMP_CASING))
 {
-
-    private var robotArmCasingTier = 0
-    private var pumpCasingTier = 0
-    private var tier = 0
-
     init
     {
-        recipeMapWorkable = LargeFoodProcessorRecipeLogic(this)
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT,
+            eutMultiplier = 0.7,
+            parallelBase  = 8,
+            parallelTiers = setOf(UpgradeMode.ROBOT_ARM_CASING),
+            durationBonus = 2.5,
+            durationTiers = setOf(UpgradeMode.PUMP_CASING)))
     }
 
     companion object
@@ -56,23 +51,7 @@ class MultiblockFoodProcessor(id: ResourceLocation)
         private val glassState = GTGlassCasing.CLEANROOM_GLASS.state
     }
 
-    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity
-        = MultiblockFoodProcessor(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        robotArmCasingTier = context.getAttributeOrDefault(ROBOT_ARM_CASING_TIER, 0)
-        pumpCasingTier = context.getAttributeOrDefault(PUMP_CASING_TIER, 0)
-        tier = minOf(robotArmCasingTier, pumpCasingTier)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        robotArmCasingTier = 0
-        pumpCasingTier = 0
-    }
+    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockFoodProcessor(metaTileEntityId)
 
     // @formatter:off
 
@@ -89,8 +68,8 @@ class MultiblockFoodProcessor(id: ResourceLocation)
         .where('D', states(secondCasingState))
         .where('E', states(thirdCasingState))
         .where('G', states(glassState))
-        .where('R', robotArmCasings())
-        .where('P', pumpCasings())
+        .where('R', robotArmCasings(starterTier))
+        .where('P', pumpCasings(starterTier))
         .where('O', abilities(MUFFLER_HATCH))
         .where('#', air())
         .where(' ', any())
@@ -120,25 +99,4 @@ class MultiblockFoodProcessor(id: ResourceLocation)
     override fun canBeDistinct() = true
 
     override fun hasMufflerMechanics() = true
-
-    private inner class LargeFoodProcessorRecipeLogic(mte: RecipeMapMultiblockController)
-        : MultiblockRecipeLogic(mte, true)
-    {
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -30%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.7).toLong()))
-
-            // +250% / pump casing tier | D' = D / (1 + 2.5 * (T - 1)) = D / (2.5 * T - 1.5), where k = 2.5
-            if (pumpCasingTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (2.5 * pumpCasingTier - 1.5)).toInt()))
-        }
-
-        override fun getParallelLimit() = 8 * robotArmCasingTier
-
-    }
-
 }

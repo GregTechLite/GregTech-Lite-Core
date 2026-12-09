@@ -1,29 +1,20 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
-import gregtech.api.GTValues.UV
-import gregtech.api.GTValues.V
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.EV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.MultiMapMultiblockController
 import gregtech.api.metatileentity.multiblock.MultiblockAbility.MUFFLER_HATCH
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.logic.OverclockingLogic.PERFECT_DURATION_FACTOR
-import gregtech.api.recipes.logic.OverclockingLogic.STD_DURATION_FACTOR
-import gregtech.api.recipes.properties.RecipePropertyStorage
-import gregtech.api.util.GTUtility.getTierByVoltage
 import gregtech.client.renderer.ICubeRenderer
 import gregtech.common.blocks.BlockFireboxCasing
-import gregtechlite.gtlitecore.api.GTLiteAPI.MOTOR_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.motorCasings
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.BURNER_REACTOR_RECIPES
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.ROASTER_RECIPES
@@ -38,17 +29,19 @@ import net.minecraft.world.World
 import net.minecraftforge.common.property.IExtendedBlockState
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockBurnerReactor(id: ResourceLocation)
-    : MultiMapMultiblockController(id, arrayOf(BURNER_REACTOR_RECIPES, ROASTER_RECIPES))
+class MultiblockBurnerReactor(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(BURNER_REACTOR_RECIPES, ROASTER_RECIPES), EV, setOf(UpgradeMode.MOTOR_CASING))
 {
-
-    private var casingTier = 0
-
     init
     {
-        recipeMapWorkable = LargeBurnerReactorRecipeLogic(this)
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT_AFTER,
+            eutMultiplier = 0.75,
+            parallelBase  = 16,
+            parallelTiers = setOf(UpgradeMode.MOTOR_CASING),
+            durationBonus = 3.5,
+            durationTiers = setOf(UpgradeMode.VOLTAGE_TIER)))
     }
 
     companion object
@@ -58,29 +51,13 @@ class MultiblockBurnerReactor(id: ResourceLocation)
         private val fireboxCasingState = GTFireboxCasing.TITANIUM_FIREBOX.state
     }
 
-    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity
-        = MultiblockBurnerReactor(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        casingTier = context.getAttributeOrDefault(MOTOR_CASING_TIER, 0)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        casingTier = 0
-        disableFireboxAsActive()
-    }
+    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockBurnerReactor(metaTileEntityId)
 
     override fun onRemoval()
     {
         super.onRemoval()
         if (!world.isRemote && isStructureFormed)
-        {
             disableFireboxAsActive()
-        }
     }
 
     // @formatter:off
@@ -98,7 +75,7 @@ class MultiblockBurnerReactor(id: ResourceLocation)
         .where('B', states(fireboxCasingState))
         .where('F', frames(IncoloyMA813))
         .where('M', abilities(MUFFLER_HATCH))
-        .where('N', motorCasings())
+        .where('N', motorCasings(starterTier))
         .where(' ', any())
         .build()
 
@@ -110,6 +87,7 @@ class MultiblockBurnerReactor(id: ResourceLocation)
     @SideOnly(Side.CLIENT)
     override fun getFrontOverlay(): ICubeRenderer = GTLiteOverlays.LARGE_BURNER_REACTOR_OVERLAY
 
+    @SideOnly(Side.CLIENT)
     override fun addInformation(stack: ItemStack, player: World?, tooltip: MutableList<String>, advanced: Boolean)
     {
         addTooltip(tooltip)
@@ -126,14 +104,14 @@ class MultiblockBurnerReactor(id: ResourceLocation)
 
     private fun disableFireboxAsActive()
     {
-        val centerPos = pos.offset(getFrontFacing().opposite).down()
+        val centerPos = pos.offset(frontFacing.opposite).down()
         for (x in -1..1)
         {
             for (z in -1..1)
             {
                 val blockPos = centerPos.add(x, 0, z)
                 var blockState = world.getBlockState(blockPos)
-                if (blockState.getBlock() is BlockFireboxCasing)
+                if (blockState.block is BlockFireboxCasing)
                 {
                     blockState = (blockState as IExtendedBlockState).withProperty(BlockFireboxCasing.ACTIVE, false)
                     world.setBlockState(blockPos, blockState)
@@ -141,26 +119,4 @@ class MultiblockBurnerReactor(id: ResourceLocation)
             }
         }
     }
-
-    private inner class LargeBurnerReactorRecipeLogic(mte: RecipeMapMultiblockController) : MultiblockRecipeLogic(mte)
-    {
-
-        override fun getOverclockingDurationFactor(): Double
-            = if (maxVoltage >= V[UV]) PERFECT_DURATION_FACTOR else STD_DURATION_FACTOR
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -25%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.75).toLong()))
-
-            // +350% / voltage tier | D' = D / (1 + 3.5 * (T - 1)) = D / (3.5 * T - 2.5), where k = 3.5
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (3.5 * getTierByVoltage(maxVoltage) - 2.5)).toInt()))
-        }
-
-        override fun getParallelLimit() = 16 * casingTier
-
-    }
-
 }

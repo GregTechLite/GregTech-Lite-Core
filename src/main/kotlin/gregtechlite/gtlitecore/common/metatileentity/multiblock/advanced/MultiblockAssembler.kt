@@ -1,29 +1,21 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
-import gregtech.api.GTValues.UV
-import gregtech.api.GTValues.V
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.EV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.recipes.RecipeMaps.ASSEMBLER_RECIPES
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.logic.OverclockingLogic.PERFECT_DURATION_FACTOR
-import gregtech.api.recipes.logic.OverclockingLogic.STD_DURATION_FACTOR
-import gregtech.api.recipes.properties.RecipePropertyStorage
 import gregtech.client.renderer.ICubeRenderer
 import gregtech.client.renderer.texture.Textures
-import gregtechlite.gtlitecore.api.GTLiteAPI.CONVEYOR_CASING_TIER
-import gregtechlite.gtlitecore.api.GTLiteAPI.ROBOT_ARM_CASING_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.conveyorCasings
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.robotArmCasings
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
 import gregtechlite.gtlitecore.common.block.adapter.GTBoilerCasing
@@ -34,18 +26,19 @@ import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockAssembler(id: ResourceLocation) : RecipeMapMultiblockController(id, ASSEMBLER_RECIPES)
+class MultiblockAssembler(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(ASSEMBLER_RECIPES), EV, setOf(UpgradeMode.ROBOT_ARM_CASING, UpgradeMode.CONVEYOR_CASING))
 {
-
-    private var robotArmCasingTier = 0
-    private var conveyorCasingTier = 0
-    private var tier = 0
-
     init
     {
-        recipeMapWorkable = LargeAssemblerRecipeLogic(this)
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT_AFTER,
+            eutMultiplier = 0.75,
+            parallelBase  = 16,
+            parallelTiers = setOf(UpgradeMode.ROBOT_ARM_CASING),
+            durationBonus = 4.5,
+            durationTiers = setOf(UpgradeMode.CONVEYOR_CASING)))
     }
 
     companion object
@@ -56,21 +49,6 @@ class MultiblockAssembler(id: ResourceLocation) : RecipeMapMultiblockController(
     }
 
     override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockAssembler(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        robotArmCasingTier = context.getAttributeOrDefault(ROBOT_ARM_CASING_TIER, 0)
-        conveyorCasingTier = context.getAttributeOrDefault(CONVEYOR_CASING_TIER, 0)
-        tier = minOf(robotArmCasingTier, conveyorCasingTier)
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        robotArmCasingTier = 0
-        conveyorCasingTier = 0
-    }
 
     // @formatter:off
 
@@ -85,8 +63,8 @@ class MultiblockAssembler(id: ResourceLocation) : RecipeMapMultiblockController(
             .or(this.autoAbilities(true, true, true, true, true, false, false)))
         .where('P', states(pipeCasingState))
         .where('G', states(glassCasingState))
-        .where('R', robotArmCasings())
-        .where('M', conveyorCasings())
+        .where('R', robotArmCasings(starterTier))
+        .where('M', conveyorCasings(starterTier))
         .where('#', air())
         .build()
 
@@ -112,27 +90,4 @@ class MultiblockAssembler(id: ResourceLocation) : RecipeMapMultiblockController(
     }
 
     override fun canBeDistinct() = true
-
-    private inner class LargeAssemblerRecipeLogic(mte: RecipeMapMultiblockController) : MultiblockRecipeLogic(mte)
-    {
-
-        override fun getOverclockingDurationFactor(): Double
-            = if (maxVoltage >= V[UV]) PERFECT_DURATION_FACTOR else STD_DURATION_FACTOR
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-
-            // -25%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.75).toLong()))
-
-            // +450% / conveyor casing tier | D' = D / (1 + 4.5 * (T - 1)) = D / (4.5 * T - 3.5), where k = 4.5
-            if (conveyorCasingTier <= 0) return
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (4.5 * conveyorCasingTier - 3.5)).toInt()))
-        }
-
-        override fun getParallelLimit() = 16 * robotArmCasingTier
-
-    }
-
 }

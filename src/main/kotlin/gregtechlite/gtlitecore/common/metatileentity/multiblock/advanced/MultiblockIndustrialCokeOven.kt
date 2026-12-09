@@ -1,25 +1,20 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
-import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.GTValues.MV
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.IMultiblockPart
-import gregtech.api.metatileentity.multiblock.RecipeMapMultiblockController
 import gregtech.api.pattern.BlockPattern
 import gregtech.api.pattern.FactoryBlockPattern
-import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.recipes.RecipeMaps.PYROLYSE_RECIPES
-import gregtech.api.recipes.logic.OCResult
-import gregtech.api.recipes.properties.RecipePropertyStorage
-import gregtech.api.util.GTUtility.getTierByVoltage
 import gregtech.client.renderer.ICubeRenderer
-import gregtech.common.blocks.BlockWireCoil
-import gregtechlite.gtlitecore.api.GTLiteAPI.COIL_TIER
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
 import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.coils
-import gregtechlite.gtlitecore.api.pattern.TraceabilityPredicates.getAttributeOrDefault
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
 import gregtechlite.gtlitecore.common.block.variant.MetalCasing
 import net.minecraft.item.ItemStack
@@ -27,16 +22,19 @@ import net.minecraft.util.ResourceLocation
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
-import kotlin.math.max
 
-class MultiblockIndustrialCokeOven(id: ResourceLocation) : RecipeMapMultiblockController(id, PYROLYSE_RECIPES)
+class MultiblockIndustrialCokeOven(id: ResourceLocation) : LargeMachineMultiblockController(id,
+    arrayOf(PYROLYSE_RECIPES), MV, setOf(UpgradeMode.WIRE_COIL))
 {
-
-    private var coilTier = 0
-
     init
     {
-        recipeMapWorkable = IndustrialCokeOvenRecipeLogic(this)
+        recipeMapWorkable = LargeMachineRecipeLogic(this, LargeMachineEfficiency(
+            overclockMode = OverclockMode.PERFECT,
+            eutMultiplier = 0.8,
+            parallelBase  = 8,
+            parallelTiers = setOf(UpgradeMode.VOLTAGE_TIER),
+            durationBonus = 2.0,
+            durationTiers = setOf(UpgradeMode.WIRE_COIL)))
     }
 
     companion object
@@ -44,20 +42,7 @@ class MultiblockIndustrialCokeOven(id: ResourceLocation) : RecipeMapMultiblockCo
         private val casingState = MetalCasing.ALUMINIUM_BRONZE.state
     }
 
-    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity
-        = MultiblockIndustrialCokeOven(metaTileEntityId)
-
-    override fun formStructure(context: PatternMatchContext)
-    {
-        super.formStructure(context)
-        coilTier = context.getAttributeOrDefault(COIL_TIER, BlockWireCoil.CoilType.CUPRONICKEL).tier
-    }
-
-    override fun invalidateStructure()
-    {
-        super.invalidateStructure()
-        coilTier = 0
-    }
+    override fun createMetaTileEntity(te: IGregTechTileEntity): MetaTileEntity = MultiblockIndustrialCokeOven(metaTileEntityId)
 
     // @formatter:off
 
@@ -70,7 +55,7 @@ class MultiblockIndustrialCokeOven(id: ResourceLocation) : RecipeMapMultiblockCo
         .where('C', states(casingState)
             .setMinGlobalLimited(12)
             .or(autoAbilities(true, true, true, true, true, true, true)))
-        .where('H', coils())
+        .where('H', coils(starterTier))
         .build()
 
     // @formatter:on
@@ -97,25 +82,4 @@ class MultiblockIndustrialCokeOven(id: ResourceLocation) : RecipeMapMultiblockCo
     override fun canBeDistinct() = true
 
     override fun hasMufflerMechanics() = true
-
-    private inner class IndustrialCokeOvenRecipeLogic(mte: RecipeMapMultiblockController)
-        : MultiblockRecipeLogic(mte, true)
-    {
-
-        override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
-        {
-            super.modifyOverclockPost(ocResult, storage)
-            if (coilTier <= 0) return
-
-            // -20%
-            ocResult.setEut(max(1, (ocResult.eut() * 0.8).toLong()))
-
-            // +200% / wire coil tier | D' = D / (1 + 2.0 * (T - 1.0)) = D / (2.0 * T - 1.0), where k = 2.0
-            ocResult.setDuration(max(1, (ocResult.duration() * 1.0 / (2.0 * coilTier - 1.0)).toInt()))
-        }
-
-        override fun getParallelLimit() = 8 * getTierByVoltage(maxVoltage)
-
-    }
-
 }
