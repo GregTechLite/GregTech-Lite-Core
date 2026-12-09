@@ -7,3 +7,6 @@ enum class OverclockMode
     PERFECT_AFTER,
     PERFECT_DOUBLE
 }
+
+private val OverclockMode.hasPerfectOC: Boolean
+    get() = this == OverclockMode.PERFECT || this == OverclockMode.PERFECT_DOUBLE
