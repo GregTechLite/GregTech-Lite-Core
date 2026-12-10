@@ -4762,6 +4762,13 @@ gtlitecore.tooltip.machine.excess_mode=Switch the §bExcess Mode§7 to choose wh
 gtlitecore.tooltip.gui.excess_mode.enabled=Excess Mode: §aEnabled§r\nWhen Dynamo Hatch is full, continues working and destroys excess energy.
 gtlitecore.tooltip.gui.excess_mode.disabled=Excess Mode: §cDisabled§r\nWhen Dynamo Hatch is full, stop recipe working and maintain progress time.
 
+gtlitecore.tooltip.machine.large_machine_config=Open Machine Efficiency Config
+gtlitecore.tooltip.machine.large_machine_config.title=Machine Efficiency Settings
+gtlitecore.tooltip.machine.large_machine_config.subtick_oc=Sub-tick Overclocking
+gtlitecore.tooltip.machine.large_machine_config.subtick_oc.enabled=Sub-tick Overclocking: §aEnabled§7\nOverclocks that would take the duration below §f1t§7 are converted into parallel processing.
+gtlitecore.tooltip.machine.large_machine_config.subtick_oc.disabled=Sub-tick Overclocking: §cDisabled§7\nOverclocking stops once the duration reaches §f1t§7, the remaining voltage tiers are wasted.
+gtlitecore.tooltip.machine.large_machine_config.max_parallel=Maximum Parallel
+
 gtlitecore.tooltip.contributor_item=§a§lContributor Item
 gtlitecore.tooltip.contributor_item.owner=This item is exclusively owned by §lContributor§r§6%s§7, thank your contribution for modpack!
 

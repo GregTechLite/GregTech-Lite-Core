@@ -4762,6 +4762,13 @@ gtlitecore.tooltip.machine.excess_mode=可以在机器界面中切换§b溢能�
 gtlitecore.tooltip.gui.excess_mode.enabled=溢能模式：§a启用§7\n当动力仓的缓存充满时机器继续运行，销毁多余的能量。
 gtlitecore.tooltip.gui.excess_mode.disabled=溢能模式：§c禁用§7\n当动力仓的缓存充满时机器停机，保持配方进度不再运行。
 
+gtlitecore.tooltip.machine.large_machine_config=打开机器性能配置
+gtlitecore.tooltip.machine.large_machine_config.title=机器性能设置
+gtlitecore.tooltip.machine.large_machine_config.subtick_oc=子刻超频
+gtlitecore.tooltip.machine.large_machine_config.subtick_oc.enabled=子刻超频：§a启用§7\n超频后耗时低于§f1刻§7的部分将转化为并行处理。
+gtlitecore.tooltip.machine.large_machine_config.subtick_oc.disabled=子刻超频：§c禁用§7\n超频在耗时降至§f1刻§7后停止，多余的电压等级将被浪费。
+gtlitecore.tooltip.machine.large_machine_config.max_parallel=最大并行数
+
 gtlitecore.tooltip.contributor_item=§a§l贡献者物品
 gtlitecore.tooltip.contributor_item.owner=该物品专属于§l贡献者§r§6%s§7，感谢你对本整合包做出的贡献
 

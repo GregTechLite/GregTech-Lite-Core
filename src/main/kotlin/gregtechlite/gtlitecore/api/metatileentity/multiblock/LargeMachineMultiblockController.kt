@@ -5,6 +5,7 @@ import gregtech.api.GTValues.MAX
 import gregtech.api.block.IHeatingCoilBlockStats
 import gregtech.api.metatileentity.multiblock.MultiMapMultiblockController
 import gregtech.api.metatileentity.multiblock.ui.MultiblockUIBuilder
+import gregtech.api.metatileentity.multiblock.ui.MultiblockUIFactory
 import gregtech.api.pattern.PatternMatchContext
 import gregtech.api.recipes.RecipeMap
 import gregtech.api.util.GTUtility.getTierByVoltage
@@ -14,7 +15,11 @@ import gregtechlite.gtlitecore.api.block.attribute.BlockAttributeRegistry
 import gregtechlite.gtlitecore.api.block.attribute.StateTier
 import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiencyProvider
 import gregtechlite.gtlitecore.api.collection.obj2IntHashMapOf
+import gregtechlite.gtlitecore.api.gui.widget.LargeMachineExpandableWidget
+import gregtechlite.gtlitecore.api.metatileentity.sync.MetaTileEntitySyncer
+import gregtechlite.gtlitecore.api.metatileentity.sync.SyncedMetaTileEntity
 import kotlin.math.max
+import kotlin.math.min
 import net.minecraft.util.ResourceLocation
 import net.minecraft.util.text.TextFormatting
 import org.jetbrains.annotations.Range
@@ -27,9 +32,16 @@ abstract class LargeMachineMultiblockController(
     id: ResourceLocation,
     recipeMaps: Array<RecipeMap<*>>,
     val starterTier: @Range(from = LV.toLong(), to = MAX.toLong()) Int = LV,
-    val tieredComponents: Set<UpgradeMode> = emptySet()) : MultiMapMultiblockController(id, recipeMaps)
+    val tieredComponents: Set<UpgradeMode> = emptySet()) : MultiMapMultiblockController(id, recipeMaps), SyncedMetaTileEntity
 {
-    private val componentTiers= obj2IntHashMapOf<UpgradeMode>()
+    companion object
+    {
+        const val AUTO_PARALLEL_LIMIT = 0
+    }
+
+    override val syncer: MetaTileEntitySyncer = MetaTileEntitySyncer(this)
+
+    private val componentTiers = obj2IntHashMapOf<UpgradeMode>()
 
     var tier: Int = 0
         protected set
@@ -42,6 +54,16 @@ abstract class LargeMachineMultiblockController(
 
     val voltageTierLevel: Int
         get() = max(0, voltageTier - starterTier)
+
+    var isSubTickOverclockingEnabled: Boolean by syncer.syncedBoolean(true)
+
+    private var configuredParallelLimit: Int by syncer.syncedInt(AUTO_PARALLEL_LIMIT)
+
+    val structuralParallelLimit: Int
+        get() = (recipeMapWorkable as? LargeMachineEfficiencyProvider)?.structuralParallelLimit() ?: 1
+
+    val effectiveParallelLimit: Int
+        get() = limitParallel(structuralParallelLimit)
 
     init
     {
@@ -88,11 +110,29 @@ abstract class LargeMachineMultiblockController(
     fun componentTierLevel(component: UpgradeMode): Int
         = max(0, componentTier(component) - starterTier)
 
+    fun limitParallel(limit: Int): Int
+        = if (configuredParallelLimit <= AUTO_PARALLEL_LIMIT) limit else min(limit, configuredParallelLimit)
+
+    fun setMaxParallelLimit(limit: Int)
+    {
+        if (!isStructureFormed)
+            return
+        configuredParallelLimit = if (limit >= structuralParallelLimit) AUTO_PARALLEL_LIMIT
+                                  else limit.coerceAtLeast(1)
+    }
+
     override fun configureDisplayText(builder: MultiblockUIBuilder)
     {
         val provider = recipeMapWorkable as? LargeMachineEfficiencyProvider ?: return
         builder.setWorkingStatus(recipeMapWorkable.isWorkingEnabled, recipeMapWorkable.isActive)
-            .addRecipeMapLine(currentRecipeMap)
+            .addCustom { keyManager, syncer ->
+                val mapIndex = syncer.syncInt(recipeMapIndex)
+                if (!isStructureFormed)
+                    return@addCustom
+                val map = availableRecipeMaps.getOrNull(mapIndex) ?: return@addCustom
+                val mapName = KeyUtil.lang(TextFormatting.YELLOW, map.translationKey)
+                keyManager.add(KeyUtil.lang(TextFormatting.GRAY, "gregtech.multiblock.machine_mode", mapName))
+            }
             .addEnergyUsageLine(energyContainer)
             .addEnergyTierLine(voltageTier)
             .addParallelsLine(recipeMapWorkable.parallelLimit)
@@ -118,6 +158,11 @@ abstract class LargeMachineMultiblockController(
             .addProgressLine(recipeMapWorkable.progress, recipeMapWorkable.maxProgress)
             .addRecipeOutputLine(recipeMapWorkable)
     }
+
+    override fun createUIFactory(): MultiblockUIFactory = super.createUIFactory()
+        .addScreenChildren { parent, syncManager ->
+            parent.child(LargeMachineExpandableWidget(this).create(syncManager))
+        }
 
     private fun componentTier(context: PatternMatchContext, component: UpgradeMode): Int
     {

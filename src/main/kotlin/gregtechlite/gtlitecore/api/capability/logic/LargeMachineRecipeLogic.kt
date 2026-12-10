@@ -2,12 +2,17 @@ package gregtechlite.gtlitecore.api.capability.logic
 
 import gregtech.api.GTValues.UV
 import gregtech.api.GTValues.V
+import gregtech.api.capability.IHeatingCoil
 import gregtech.api.capability.impl.HeatingCoilRecipeLogic
 import gregtech.api.capability.impl.MultiblockRecipeLogic
+import gregtech.api.recipes.logic.OCParams
 import gregtech.api.recipes.logic.OCResult
 import gregtech.api.recipes.logic.OverclockingLogic.PERFECT_DURATION_FACTOR
 import gregtech.api.recipes.logic.OverclockingLogic.STD_DURATION_FACTOR
+import gregtech.api.recipes.logic.OverclockingLogic.heatingCoilNonSubTickOC
+import gregtech.api.recipes.logic.OverclockingLogic.standardOC
 import gregtech.api.recipes.properties.RecipePropertyStorage
+import gregtech.api.recipes.properties.impl.TemperatureProperty
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.UpgradeMode
@@ -34,12 +39,22 @@ interface LargeMachineEfficiencyProvider
     val machine: LargeMachineMultiblockController
     val efficiency: LargeMachineEfficiency
 
-    fun durationReductionPercent(): Int
+    fun structuralParallelLimit(): Int
+        = efficiency.parallelBase * (tierLevel(efficiency.parallelTiers) + 1)
+
+    fun tierLevel(tiers: Set<UpgradeMode>): Int
     {
-        val level = efficiency.durationTiers.minOfOrNull { tier ->
+        if (tiers.isEmpty())
+            return 0
+        return tiers.minOf { tier ->
             if (tier == UpgradeMode.VOLTAGE_TIER) machine.voltageTierLevel
             else machine.componentTierLevel(tier)
-        } ?: 0
+        }
+    }
+
+    fun durationReductionPercent(): Int
+    {
+        val level = tierLevel(efficiency.durationTiers)
         if (level <= 0 || efficiency.durationBonus <= 0.0)
             return 0
         val divisor = 1.0 + efficiency.durationBonus * level
@@ -72,6 +87,17 @@ open class LargeMachineRecipeLogic(override val machine: LargeMachineMultiblockC
     override fun getOverclockingDurationFactor(): Double
         = overclockingDurationFactor(efficiency.overclockMode, maxVoltage)
 
+    override fun runOverclockingLogic(ocParams: OCParams, ocResult: OCResult,
+                                      propertyStorage: RecipePropertyStorage, maxVoltage: Long)
+    {
+        if (machine.isSubTickOverclockingEnabled)
+        {
+            super.runOverclockingLogic(ocParams, ocResult, propertyStorage, maxVoltage)
+            return
+        }
+        standardOC(ocParams, ocResult, maxVoltage, getOverclockingDurationFactor(), getOverclockingVoltageFactor())
+    }
+
     override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
     {
         super.modifyOverclockPost(ocResult, storage)
@@ -87,19 +113,7 @@ open class LargeMachineRecipeLogic(override val machine: LargeMachineMultiblockC
     {
         if (!machine.isStructureFormed)
             return 1
-        return efficiency.parallelBase * (tierLevel(efficiency.parallelTiers) + 1)
-    }
-
-    protected fun tierLevel(tiers: Set<UpgradeMode>): Int
-    {
-        if (tiers.isEmpty())
-            return 0
-        return tiers.minOf { tier ->
-            if (tier == UpgradeMode.VOLTAGE_TIER)
-                return@minOf machine.voltageTierLevel
-            else
-                return@minOf machine.componentTierLevel(tier)
-        }
+        return machine.limitParallel(structuralParallelLimit())
     }
 }
 
@@ -110,6 +124,18 @@ open class LargeMachineHeatingCoilRecipeLogic(override val machine: LargeMachine
     override fun getOverclockingDurationFactor(): Double
         = LargeMachineRecipeLogic.overclockingDurationFactor(efficiency.overclockMode, maxVoltage)
 
+    override fun runOverclockingLogic(ocParams: OCParams, ocResult: OCResult,
+                                      propertyStorage: RecipePropertyStorage, maxVoltage: Long)
+    {
+        if (machine.isSubTickOverclockingEnabled)
+        {
+            super.runOverclockingLogic(ocParams, ocResult, propertyStorage, maxVoltage)
+            return
+        }
+        heatingCoilNonSubTickOC(ocParams, ocResult, maxVoltage, (machine as IHeatingCoil).currentTemperature,
+            propertyStorage.get(TemperatureProperty.getInstance(), 0) ?: 0)
+    }
+
     override fun modifyOverclockPost(ocResult: OCResult, storage: RecipePropertyStorage)
     {
         super.modifyOverclockPost(ocResult, storage)
@@ -126,18 +152,6 @@ open class LargeMachineHeatingCoilRecipeLogic(override val machine: LargeMachine
     {
         if (!machine.isStructureFormed)
             return 1
-        return efficiency.parallelBase * (tierLevel(efficiency.parallelTiers) + 1)
-    }
-
-    protected fun tierLevel(tiers: Set<UpgradeMode>): Int
-    {
-        if (tiers.isEmpty())
-            return 0
-        return tiers.minOf { tier ->
-            if (tier == UpgradeMode.VOLTAGE_TIER)
-                return@minOf machine.voltageTierLevel
-            else
-                return@minOf machine.componentTierLevel(tier)
-        }
+        return machine.limitParallel(structuralParallelLimit())
     }
 }
