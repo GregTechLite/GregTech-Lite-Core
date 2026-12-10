@@ -125,7 +125,14 @@ abstract class LargeMachineMultiblockController(
     {
         val provider = recipeMapWorkable as? LargeMachineEfficiencyProvider ?: return
         builder.setWorkingStatus(recipeMapWorkable.isWorkingEnabled, recipeMapWorkable.isActive)
-            .addRecipeMapLine(currentRecipeMap)
+            .addCustom { keyManager, syncer ->
+                val mapIndex = syncer.syncInt(recipeMapIndex)
+                if (!isStructureFormed)
+                    return@addCustom
+                val map = availableRecipeMaps.getOrNull(mapIndex) ?: return@addCustom
+                val mapName = KeyUtil.lang(TextFormatting.YELLOW, map.translationKey)
+                keyManager.add(KeyUtil.lang(TextFormatting.GRAY, "gregtech.multiblock.machine_mode", mapName))
+            }
             .addEnergyUsageLine(energyContainer)
             .addEnergyTierLine(voltageTier)
             .addParallelsLine(recipeMapWorkable.parallelLimit)
