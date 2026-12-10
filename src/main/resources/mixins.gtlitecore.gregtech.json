@@ -32,6 +32,7 @@
     "MixinMetaTileEntityLargeTurbine",
     "MixinMultiblockControllerBase",
     "MixinMultiblockRecipeLogic",
+    "MixinRecipe",
     "MixinBQuDataFixer",
     "MixinMetaTileEntityPowerSubstation",
     "MixinTextFormattingUtil",
