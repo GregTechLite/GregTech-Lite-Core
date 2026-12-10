@@ -27,17 +27,16 @@ import kotlin.math.pow
  */
 object ChancedOutputBatches
 {
-    /** Batched entries above this are refused before the multiplication, so the expansion stays bounded. */
-    private const val MAX_ENTRIES = 4096
-
-    /** Largest faithful expansion of a counted source that cannot be batched; above it GT's own path is used. */
+    /**
+     * Largest faithful expansion of a counted source that cannot be batched, so one multiplication can never
+     * materialize more than a few hundred kilobytes of entries. Real recipes carry a handful of chanced outputs,
+     * so ordinary play never reaches it; it only refuses the combination of a huge parallel count and a pipeline
+     * that cannot be expressed as trial counts.
+     */
     const val EXPANSION_BUDGET = 4096
 
-    /** Trial products above this are refused before the multiplication, so the sampler stays in exact range. */
+    /** Representational limit of the sampler (its trial parameter is an `int`), not a tunable policy value. */
     private const val MAX_TRIALS = Int.MAX_VALUE
-
-    /** Above this trial count a custom (possibly stateful) boost function is evaluated once per entry. */
-    private const val CUSTOM_BOOST_EXACT_LIMIT = 4096
 
     @JvmStatic
     fun trialsOf(entry: ChancedItemOutput): Int =
