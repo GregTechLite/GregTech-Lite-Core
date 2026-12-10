@@ -72,7 +72,8 @@ class LargeMachineExpandableWidget(private val controller: LargeMachineMultibloc
                                   .expanded()
                                   .heightRel(1f))
                        .child(ButtonWidget()
-                                  .size(18)
+                                  .size(10)
+                                  .marginRight(4)
                                   .overlay(GTGuiTextures.BUTTON_X)
                                   .onMousePressed {
                                       parentWidget.expanded(false)
