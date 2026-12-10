@@ -20,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Mixin(value = RecipeBuilder.class, remap = false)
@@ -65,7 +66,40 @@ public abstract class MixinRecipeBuilder
     private void gtlitecore$chancedTrials(RecipeBuilder<?> instance, Recipe recipe, int operations,
                                       Operation<Void> original)
     {
-        if (!gtlitecore$eligible(recipe, operations))
+        boolean counted = gtlitecore$hasCounted(recipe);
+        if (operations < 1 || (operations == 1 && !counted))
+        {
+            // ordinary single-operation append keeps GT's own path
+            original.call(instance, recipe, operations);
+            return;
+        }
+        if (!gtlitecore$eligible(recipe, operations) && counted)
+        {
+            // A counted source must never reach GT's expansion, which would copy the entries without their
+            // trial counts. Expand it faithfully, and when that would be too large keep the counted entries.
+            List<ChancedItemOutput> items = ChancedOutputBatches.expandCountedItems(recipe, operations,
+                    ChancedOutputBatches.EXPANSION_BUDGET);
+            List<ChancedFluidOutput> fluids = ChancedOutputBatches.expandCountedFluids(recipe, operations,
+                    ChancedOutputBatches.EXPANSION_BUDGET);
+            if (items != null && fluids != null) {
+                instance.chancedOutputs(items);
+                instance.chancedFluidOutputs(fluids);
+                return;
+            }
+            // Everything auditable is multiplied faithfully; an unfamiliar subtype cannot be constructed, so
+            // that source keeps GT's own expansion instead of a silently under-multiplied copy.
+            List<ChancedItemOutput> copiedItems = gtlitecore$scaledItems(recipe, operations);
+            List<ChancedFluidOutput> copiedFluids = gtlitecore$scaledFluids(recipe, operations);
+            if (copiedItems != null && copiedFluids != null)
+            {
+                instance.chancedOutputs(copiedItems);
+                instance.chancedFluidOutputs(copiedFluids);
+                return;
+            }
+            original.call(instance, recipe, operations);
+            return;
+        }
+        if (!gtlitecore$eligible(recipe, operations) && !counted)
         {
             original.call(instance, recipe, operations);
             return;
@@ -114,8 +148,12 @@ public abstract class MixinRecipeBuilder
             allow = 1)
     private Object gtlitecore$maxItemOutput(ChancedItemOutput entry, Operation<Object> original)
     {
-        if (ChancedOutputBatches.trialsOf(entry) > 1) return ChancedOutputBatches.maxItemOutput(entry);
-        return original.call(entry);
+        Object value = original.call(entry);
+        if (ChancedOutputBatches.trialsOf(entry) > 1 && value instanceof ItemStack)
+        {
+            return ChancedOutputBatches.scale((ItemStack) value, ChancedOutputBatches.trialsOf(entry));
+        }
+        return value;
     }
 
     /**
@@ -124,16 +162,11 @@ public abstract class MixinRecipeBuilder
      */
     private boolean gtlitecore$eligible(Recipe recipe, int operations)
     {
-        if (operations <= 1) return false;
-        if (chancedOutputLogic != ChancedOutputLogic.OR || chancedFluidOutputLogic != ChancedOutputLogic.OR)
-        {
-            return false;
-        }
-        if (recipe.getChancedOutputs().getChancedOutputLogic() != ChancedOutputLogic.OR
-                || recipe.getChancedFluidOutputs().getChancedOutputLogic() != ChancedOutputLogic.OR)
-        {
-            return false;
-        }
+        if (operations < 1) return false;
+        // A source that already carries trial counts must keep them even for one operation: the sub-tick search
+        // appends a merged recipe with one operation when only that group fits into the inputs.
+        boolean counted = gtlitecore$hasCounted(recipe);
+        if (operations == 1 && !counted) return false;
         for (ChancedItemOutput entry : recipe.getChancedOutputs().getChancedEntries())
         {
             if (!gtlitecore$known(entry)) return false;
@@ -143,6 +176,60 @@ public abstract class MixinRecipeBuilder
             if (!gtlitecore$known(entry)) return false;
         }
         return true;
+    }
+
+    private static boolean gtlitecore$hasCounted(Recipe recipe)
+    {
+        for (ChancedItemOutput entry : recipe.getChancedOutputs().getChancedEntries())
+        {
+            if (ChancedOutputBatches.trialsOf(entry) > 1) return true;
+        }
+        for (ChancedFluidOutput entry : recipe.getChancedFluidOutputs().getChancedEntries())
+        {
+            if (ChancedOutputBatches.trialsOf(entry) > 1) return true;
+        }
+        return false;
+    }
+
+    private static List<ChancedItemOutput> gtlitecore$scaledItems(Recipe recipe, int operations)
+    {
+        List<ChancedItemOutput> scaled = new ArrayList<>();
+        for (ChancedItemOutput entry : recipe.getChancedOutputs().getChancedEntries())
+        {
+            ChancedItemOutput copy = ChancedOutputBatches.scaledItemEntry(entry, operations);
+            if (copy != null)
+            {
+                scaled.add(copy);
+                continue;
+            }
+            // an unfamiliar subtype keeps GT's own per-operation copies
+            for (int index = 0; index < operations; index++)
+            {
+                scaled.add(entry.copy());
+                if (scaled.size() > ChancedOutputBatches.EXPANSION_BUDGET) return null;
+            }
+        }
+        return scaled;
+    }
+
+    private static List<ChancedFluidOutput> gtlitecore$scaledFluids(Recipe recipe, int operations)
+    {
+        List<ChancedFluidOutput> scaled = new ArrayList<>();
+        for (ChancedFluidOutput entry : recipe.getChancedFluidOutputs().getChancedEntries())
+        {
+            ChancedFluidOutput copy = ChancedOutputBatches.scaledFluidEntry(entry, operations);
+            if (copy != null)
+            {
+                scaled.add(copy);
+                continue;
+            }
+            for (int index = 0; index < operations; index++)
+            {
+                scaled.add(entry.copy());
+                if (scaled.size() > ChancedOutputBatches.EXPANSION_BUDGET) return null;
+            }
+        }
+        return scaled;
     }
 
     /** Unknown entry subclasses may override the ingredient accessor, so they keep GT's expansion. */

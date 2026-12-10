@@ -8,20 +8,37 @@ import gregtech.api.recipes.chance.output.impl.ChancedFluidOutput
 import gregtech.api.recipes.chance.output.impl.ChancedItemOutput
 import gregtech.api.recipes.ingredients.GTRecipeInput
 import net.minecraft.item.ItemStack
+import net.minecraftforge.fluids.Fluid
 import net.minecraftforge.fluids.FluidStack
+import org.apache.commons.lang3.tuple.Pair
+import kotlin.math.min
+import kotlin.math.pow
 
 /**
  * Helpers behind the chanced output mixins: they turn `N` parallel operations into per-entry trial counts and
- * draw the produced amounts from the matching binomial distribution.
+ * draw the produced amounts from the matching distribution, so a multiplied recipe never materializes one entry
+ * per operation.
  *
- * The rule that makes this exact is that GT treats a multiplied recipe as the same recipe run `N` times: every
- * chanced entry is rolled independently `N` times, so the number of successes of an entry is
- * `Binomial(N, p)` and its produced amount is `successes * unit amount`.
+ * `OR` draws the successes of every entry from `Binomial(N, p)`. `AND` and `XOR` are evaluated analytically in
+ * their `N`-fold form instead of rolling the expanded entries, which keeps their meaning (`AND`: everything or
+ * nothing; `XOR`: the first entry that succeeds wins) at `O(entries)` cost.
  *
  * @author RainyYC
  */
 object ChancedOutputBatches
 {
+    /** Batched entries above this are refused before the multiplication, so the expansion stays bounded. */
+    private const val MAX_ENTRIES = 4096
+
+    /** Largest faithful expansion of a counted source that cannot be batched; above it GT's own path is used. */
+    const val EXPANSION_BUDGET = 4096
+
+    /** Trial products above this are refused before the multiplication, so the sampler stays in exact range. */
+    private const val MAX_TRIALS = Int.MAX_VALUE
+
+    /** Above this trial count a custom (possibly stateful) boost function is evaluated once per entry. */
+    private const val CUSTOM_BOOST_EXACT_LIMIT = 4096
+
     @JvmStatic
     fun trialsOf(entry: ChancedItemOutput): Int =
             if (entry is CountedChancedItemOutput) entry.trials else 1
@@ -34,7 +51,6 @@ object ChancedOutputBatches
     @JvmStatic
     fun isCounted(list: ChancedOutputList<ItemStack, ChancedItemOutput>): Boolean
     {
-        if (list.chancedOutputLogic !== ChancedOutputLogic.OR) return false
         for (entry in list.chancedEntries) if (trialsOf(entry) > 1) return true
         return false
     }
@@ -42,9 +58,302 @@ object ChancedOutputBatches
     @JvmStatic
     fun isCountedFluids(list: ChancedOutputList<FluidStack, ChancedFluidOutput>): Boolean
     {
-        if (list.chancedOutputLogic !== ChancedOutputLogic.OR) return false
         for (entry in list.chancedEntries) if (trialsOf(entry) > 1) return true
         return false
+    }
+
+    /**
+     * Number of operations that can be appended before any amount or trial product stops being representable,
+     * so the caller can reduce the parallel count instead of overflowing. A single operation is always allowed,
+     * because the base recipe itself is not ours to reject.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun safeOperations(recipe: Recipe, requested: Int, boostFunction: ChanceBoostFunction? = null,
+                       existingItems: List<ItemStack> = emptyList(),
+                       existingFluids: List<FluidStack> = emptyList(),
+                       existingLogicalTrials: Int = 0): Int
+    {
+        if (requested <= 0) return 0
+
+        // logical entries: a counted entry costs as many expanded positions as it has trials
+        var logicalEntries = 0L
+        for (entry in recipe.chancedOutputs.chancedEntries) logicalEntries += trialsOf(entry)
+        for (entry in recipe.chancedFluidOutputs.chancedEntries) logicalEntries += trialsOf(entry)
+
+        var safe = requested
+        // the fallback expands entries only when the pipeline is not auditable end to end, so a custom boost
+        // has to be treated as unsupported here, before the inputs are consumed
+        val supported = isBatchable(recipe) && (boostFunction == null || isKnownBoost(boostFunction))
+        if (logicalEntries > 0 && !supported)
+        {
+            // the destination already holds entries that the fallback would have to expand too
+            val remaining = EXPANSION_BUDGET - existingLogicalTrials
+            if (remaining <= 0) return 0
+            safe = min(safe, (remaining / logicalEntries).toInt())
+            if (safe <= 0) return 0
+        }
+
+        var maxTrials = 0
+        for (entry in recipe.chancedOutputs.chancedEntries) maxTrials = maxOf(maxTrials, trialsOf(entry))
+        for (entry in recipe.chancedFluidOutputs.chancedEntries) maxTrials = maxOf(maxTrials, trialsOf(entry))
+        if (maxTrials > 0)
+        {
+            safe = min(safe, MAX_TRIALS / maxTrials)
+            if (safe <= 0) return 0
+        }
+
+        // exact per-key accounting, so unrelated keys do not restrict each other; consumable inputs keep a
+        // total bound because a recipe input does not expose a single stack key
+        var consumedTotal = 0L
+        for (input in recipe.inputs) if (!input.isNonConsumable) consumedTotal += input.amount.toLong()
+        for (input in recipe.fluidInputs) if (!input.isNonConsumable) consumedTotal += input.amount.toLong()
+        if (consumedTotal > 0)
+        {
+            safe = min(safe, (Int.MAX_VALUE / consumedTotal).toInt())
+            if (safe <= 0) return 0
+        }
+
+        // quantities already merged into the builder count towards the same int bound, per key
+        val existingItemCounts = ItemKeyCounts()
+        val existingFluidCounts = FluidKeyCounts()
+        for (stack in existingItems) existingItemCounts.add(stack, stack.count.toLong())
+        for (stack in existingFluids) existingFluidCounts.add(stack.fluid, stack.amount.toLong())
+
+        val perOperationItems = ItemKeyCounts()
+        val perOperationFluids = FluidKeyCounts()
+        for (stack in recipe.outputs) perOperationItems.add(stack, stack.count.toLong())
+        for (stack in recipe.fluidOutputs) perOperationFluids.add(stack.fluid, stack.amount.toLong())
+        for (entry in recipe.chancedOutputs.chancedEntries)
+        {
+            perOperationItems.add(entry.ingredient, entry.ingredient.count.toLong() * trialsOf(entry))
+        }
+        for (entry in recipe.chancedFluidOutputs.chancedEntries)
+        {
+            perOperationFluids.add(entry.ingredient.fluid, entry.ingredient.amount.toLong() * trialsOf(entry))
+        }
+
+        for ((key, perOperation) in perOperationItems.entries())
+        {
+            if (perOperation <= 0) continue
+            val remaining = Int.MAX_VALUE - existingItemCounts.amountOf(key)
+            safe = min(safe, (remaining / perOperation).toInt())
+            if (safe <= 0) return 0
+        }
+        for ((key, perOperation) in perOperationFluids.entries())
+        {
+            if (perOperation <= 0) continue
+            val remaining = Int.MAX_VALUE - existingFluidCounts.amountOf(key)
+            safe = min(safe, (remaining / perOperation).toInt())
+            if (safe <= 0) return 0
+        }
+
+        return maxOf(0, safe)
+    }
+
+    private fun isKnownLogic(logic: ChancedOutputLogic): Boolean =
+            logic === ChancedOutputLogic.OR || logic === ChancedOutputLogic.AND
+                    || logic === ChancedOutputLogic.XOR || logic === ChancedOutputLogic.NONE
+
+    private fun isKnownItemEntry(entry: ChancedItemOutput): Boolean =
+            entry.javaClass == ChancedItemOutput::class.java || entry is CountedChancedItemOutput
+
+    private fun isKnownItemEntries(entries: List<ChancedItemOutput>): Boolean
+    {
+        for (entry in entries) if (!isKnownItemEntry(entry)) return false
+        return true
+    }
+
+    private fun isKnownFluidEntry(entry: ChancedFluidOutput): Boolean =
+            entry.javaClass == ChancedFluidOutput::class.java || entry is CountedChancedFluidOutput
+
+    private fun isKnownFluidEntries(entries: List<ChancedFluidOutput>): Boolean
+    {
+        for (entry in entries) if (!isKnownFluidEntry(entry)) return false
+        return true
+    }
+
+    /** Runs GT's own roll on a bounded expansion of the trial counts, used for unsupported pipelines. */
+    private fun rollExpandedItems(list: ChancedOutputList<ItemStack, ChancedItemOutput>,
+                                  boostFunction: ChanceBoostFunction, baseTier: Int,
+                                  machineTier: Int): List<ChancedItemOutput>?
+    {
+        val expanded = ArrayList<ChancedItemOutput>()
+        for (entry in list.chancedEntries)
+        {
+            if (isKnownItemEntry(entry))
+            {
+                val trials = trialsOf(entry)
+                for (index in 0 until trials)
+                {
+                    if (expanded.size >= EXPANSION_BUDGET) return null
+                    expanded.add(ChancedItemOutput(entry.ingredient.copy(), entry.chance, entry.chanceBoost))
+                }
+            }
+            else
+            {
+                // an unfamiliar entry carries no trial count of its own, so GT rolls it as one logical trial
+                // with its own type and behaviour intact
+                if (expanded.size >= EXPANSION_BUDGET) return null
+                expanded.add(entry.copy())
+            }
+        }
+        if (expanded.isEmpty()) return null
+        return list.chancedOutputLogic.roll(expanded, boostFunction, baseTier, machineTier)
+    }
+
+    private fun rollExpandedFluids(list: ChancedOutputList<FluidStack, ChancedFluidOutput>,
+                                   boostFunction: ChanceBoostFunction, baseTier: Int,
+                                   machineTier: Int): List<ChancedFluidOutput>?
+    {
+        val expanded = ArrayList<ChancedFluidOutput>()
+        for (entry in list.chancedEntries)
+        {
+            if (isKnownFluidEntry(entry))
+            {
+                val trials = trialsOf(entry)
+                for (index in 0 until trials)
+                {
+                    if (expanded.size >= EXPANSION_BUDGET) return null
+                    expanded.add(ChancedFluidOutput(entry.ingredient.copy(), entry.chance, entry.chanceBoost))
+                }
+            }
+            else
+            {
+                if (expanded.size >= EXPANSION_BUDGET) return null
+                expanded.add(entry.copy())
+            }
+        }
+        if (expanded.isEmpty()) return null
+        return list.chancedOutputLogic.roll(expanded, boostFunction, baseTier, machineTier)
+    }
+
+    /** Long per-key accumulator for item stacks, keyed like GT's item map (item, metadata, tags). */
+    private class ItemKeyCounts
+    {
+        private val keys = ArrayList<ItemStack>()
+        private val amounts = ArrayList<Long>()
+        var max = 0L
+            private set
+
+        fun entries(): List<Pair<ItemStack, Long>> =
+                keys.indices.map { Pair.of(keys[it], amounts[it]) }
+
+        fun amountOf(stack: ItemStack): Long
+        {
+            for (index in keys.indices)
+            {
+                val key = keys[index]
+                if (key.item === stack.item && key.itemDamage == stack.itemDamage
+                        && java.util.Objects.equals(key.tagCompound, stack.tagCompound)) return amounts[index]
+            }
+            return 0L
+        }
+
+        fun add(stack: ItemStack, amount: Long)
+        {
+            for (index in keys.indices)
+            {
+                val key = keys[index]
+                // GT's ItemStackHashStrategy.comparingAllButCount: item, damage and the raw tag only
+                if (key.item === stack.item && key.itemDamage == stack.itemDamage
+                        && java.util.Objects.equals(key.tagCompound, stack.tagCompound))
+                {
+                    amounts[index] += amount
+                    if (amounts[index] > max) max = amounts[index]
+                    return
+                }
+            }
+            keys.add(stack.copy().also { it.count = 1 })
+            amounts.add(amount)
+            if (amount > max) max = amount
+        }
+    }
+
+    /** Long per-key accumulator for fluids, keyed by the fluid identity like GT's merge does. */
+    private class FluidKeyCounts
+    {
+        private val keys = ArrayList<Fluid>()
+        private val amounts = ArrayList<Long>()
+        var max = 0L
+            private set
+
+        fun entries(): List<Pair<Fluid, Long>> =
+                keys.indices.map { Pair.of(keys[it], amounts[it]) }
+
+        fun amountOf(fluid: Fluid): Long
+        {
+            for (index in keys.indices)
+            {
+                if (keys[index] === fluid) return amounts[index]
+            }
+            return 0L
+        }
+
+        fun add(fluid: Fluid, amount: Long)
+        {
+            for (index in keys.indices)
+            {
+                if (keys[index] === fluid)
+                {
+                    amounts[index] += amount
+                    if (amounts[index] > max) max = amounts[index]
+                    return
+                }
+            }
+            keys.add(fluid)
+            amounts.add(amount)
+            if (amount > max) max = amount
+        }
+    }
+
+    /** Logical trials already carried by a chanced list, used to share the expansion budget with the destination. */
+    @JvmStatic
+    fun logicalTrials(entries: List<ChancedItemOutput>): Int
+    {
+        var total = 0L
+        for (entry in entries) total += trialsOf(entry)
+        return total.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+    }
+
+    @JvmStatic
+    fun logicalFluidTrials(entries: List<ChancedFluidOutput>): Int
+    {
+        var total = 0L
+        for (entry in entries) total += trialsOf(entry)
+        return total.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+    }
+
+    /** Scales a counted entry by [operations] when its type is auditable, null otherwise. */
+    @JvmStatic
+    fun scaledItemEntry(entry: ChancedItemOutput, operations: Int): ChancedItemOutput?
+    {
+        if (entry.javaClass != ChancedItemOutput::class.java && entry !is CountedChancedItemOutput) return null
+        return CountedChancedItemOutput(entry.ingredient.copy(), entry.chance, entry.chanceBoost,
+                saturatedCount(trialsOf(entry), operations))
+    }
+
+    @JvmStatic
+    fun scaledFluidEntry(entry: ChancedFluidOutput, operations: Int): ChancedFluidOutput?
+    {
+        if (entry.javaClass != ChancedFluidOutput::class.java && entry !is CountedChancedFluidOutput) return null
+        return CountedChancedFluidOutput(entry.ingredient.copy(), entry.chance, entry.chanceBoost,
+                saturatedCount(trialsOf(entry), operations))
+    }
+
+    /** Whether GT's expansion of this recipe can be replaced by trial counts, i.e. every entry is auditable. */
+    @JvmStatic
+    fun isBatchable(recipe: Recipe): Boolean
+    {
+        for (entry in recipe.chancedOutputs.chancedEntries)
+        {
+            if (entry.javaClass != ChancedItemOutput::class.java && entry !is CountedChancedItemOutput) return false
+        }
+        for (entry in recipe.chancedFluidOutputs.chancedEntries)
+        {
+            if (entry.javaClass != ChancedFluidOutput::class.java && entry !is CountedChancedFluidOutput) return false
+        }
+        return true
     }
 
     /** Entries of [recipe], with their trial counts multiplied by [operations]. */
@@ -52,119 +361,239 @@ object ChancedOutputBatches
     fun itemEntries(recipe: Recipe, operations: Int): List<ChancedItemOutput> =
             recipe.chancedOutputs.chancedEntries.map { entry ->
                 CountedChancedItemOutput(entry.ingredient.copy(), entry.chance, entry.chanceBoost,
-                        ChancedOutputSampler.saturatedCount(trialsOf(entry), operations))
+                        saturatedCount(trialsOf(entry), operations))
             }
 
     @JvmStatic
     fun fluidEntries(recipe: Recipe, operations: Int): List<ChancedFluidOutput> =
             recipe.chancedFluidOutputs.chancedEntries.map { entry ->
                 CountedChancedFluidOutput(entry.ingredient.copy(), entry.chance, entry.chanceBoost,
-                        ChancedOutputSampler.saturatedCount(trialsOf(entry), operations))
+                        saturatedCount(trialsOf(entry), operations))
             }
 
     /**
-     * Rolls every counted item entry once, replacing the per-operation expansion. Returns plain entries whose
-     * ingredient carries the produced amount, so GT keeps merging and inserting them itself.
+     * Expands counted entries back to plain entries, for the rare case of a source that cannot be batched.
+     * Returns null when the expansion would exceed [budget], so callers can fall back instead of allocating.
      */
     @JvmStatic
-    fun rollCountedItems(list: ChancedOutputList<ItemStack, ChancedItemOutput>, boostFunction: ChanceBoostFunction,
-                         baseTier: Int, machineTier: Int): List<ChancedItemOutput>?
+    fun expandCountedItems(recipe: Recipe, operations: Int, budget: Int): List<ChancedItemOutput>?
     {
-        val entries = list.chancedEntries
-        val outputs = ArrayList<ChancedItemOutput>(entries.size)
-        for (entry in entries)
+        var total = 0L
+        for (entry in recipe.chancedOutputs.chancedEntries)
         {
-            val trials = trialsOf(entry)
-            if (trials <= 0) continue
-            val chance = ChancedOutputLogic.getChance(entry, boostFunction, baseTier, machineTier)
-            val successes = if (trials == 1)
-            {
-                if (ChancedOutputSampler.singleSuccess(chance)) 1 else 0
-            }
-            else
-            {
-                ChancedOutputSampler.binomialSuccesses(trials, chance)
-            }
-            if (successes <= 0) continue
-
-            val stack = entry.ingredient.copy()
-            stack.count = ChancedOutputSampler.saturatedCount(stack.count, successes)
-            outputs.add(ChancedItemOutput(stack, entry.chance, entry.chanceBoost))
+            if (entry.javaClass != ChancedItemOutput::class.java && entry !is CountedChancedItemOutput) return null
+            total += trialsOf(entry).toLong() * operations
         }
-        return outputs.ifEmpty { null }
+        if (total > budget) return null
+
+        val expanded = ArrayList<ChancedItemOutput>(total.toInt())
+        for (entry in recipe.chancedOutputs.chancedEntries)
+        {
+            repeat(trialsOf(entry) * operations)
+            {
+                expanded.add(ChancedItemOutput(entry.ingredient.copy(), entry.chance, entry.chanceBoost))
+            }
+        }
+        return expanded
+    }
+
+    @JvmStatic
+    fun expandCountedFluids(recipe: Recipe, operations: Int, budget: Int): List<ChancedFluidOutput>?
+    {
+        var total = 0L
+        for (entry in recipe.chancedFluidOutputs.chancedEntries)
+        {
+            if (entry.javaClass != ChancedFluidOutput::class.java && entry !is CountedChancedFluidOutput) return null
+            total += trialsOf(entry).toLong() * operations
+        }
+        if (total > budget) return null
+
+        val expanded = ArrayList<ChancedFluidOutput>(total.toInt())
+        for (entry in recipe.chancedFluidOutputs.chancedEntries)
+        {
+            repeat(trialsOf(entry) * operations)
+            {
+                expanded.add(ChancedFluidOutput(entry.ingredient.copy(), entry.chance, entry.chanceBoost))
+            }
+        }
+        return expanded
     }
 
     /**
-     * Fluid counterpart of [rollCountedItems]. Amounts are aggregated per fluid identity first, because GT's
-     * merge adds `int` amounts and would overflow on two saturated entries of the same fluid.
+     * Rolls a counted item list once, honouring its chance logic in the `N`-fold form, and returns plain entries
+     * whose ingredient carries the produced amount so GT keeps merging and inserting them itself.
      */
+    @JvmStatic
+    fun rollCountedItems(list: ChancedOutputList<ItemStack, ChancedItemOutput>,
+                         boostFunction: ChanceBoostFunction, baseTier: Int, machineTier: Int):
+            List<ChancedItemOutput>?
+    {
+        val logic = list.chancedOutputLogic
+        if (!isKnownLogic(logic) || !isKnownBoost(boostFunction) || !isKnownItemEntries(list.chancedEntries))
+        {
+            // an unsupported pipeline keeps GT's own execution, on a bounded expansion of the trial counts
+            return rollExpandedItems(list, boostFunction, baseTier, machineTier)
+        }
+        val entries = list.chancedEntries
+        return when (logic)
+        {
+            ChancedOutputLogic.NONE -> null
+            ChancedOutputLogic.AND -> rollAndItems(entries, boostFunction, baseTier, machineTier)
+            ChancedOutputLogic.XOR -> rollXorItems(entries, boostFunction, baseTier, machineTier)
+            else -> rollOrItems(entries, boostFunction, baseTier, machineTier)
+        }
+    }
+
+    /** Fluid counterpart of [rollCountedItems]. */
     @JvmStatic
     fun rollCountedFluids(list: ChancedOutputList<FluidStack, ChancedFluidOutput>,
                           boostFunction: ChanceBoostFunction, baseTier: Int, machineTier: Int):
             List<ChancedFluidOutput>?
     {
-        val entries = list.chancedEntries
-        val outputs = ArrayList<ChancedFluidOutput>(entries.size)
-        val aggregated = ArrayList<FluidStack>(entries.size)
-        for (entry in entries)
+        val logic = list.chancedOutputLogic
+        if (!isKnownLogic(logic) || !isKnownBoost(boostFunction) || !isKnownFluidEntries(list.chancedEntries))
         {
-            val trials = trialsOf(entry)
-            if (trials <= 0) continue
-            val chance = ChancedOutputLogic.getChance(entry, boostFunction, baseTier, machineTier)
-            val successes = if (trials == 1)
-            {
-                if (ChancedOutputSampler.singleSuccess(chance)) 1 else 0
-            }
-            else
-            {
-                ChancedOutputSampler.binomialSuccesses(trials, chance)
-            }
-            if (successes <= 0) continue
-
-            val amount = ChancedOutputSampler.saturatedAmount(entry.ingredient.amount, successes)
-            val existing = aggregated.firstOrNull { it.fluid === entry.ingredient.fluid }
-            if (existing == null)
-            {
-                aggregated.add(entry.ingredient.copy().also { it.amount = amount })
-            }
-            else
-            {
-                existing.amount = (existing.amount.toLong() + amount.toLong())
-                        .coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
-            }
+            return rollExpandedFluids(list, boostFunction, baseTier, machineTier)
         }
-        for (stack in aggregated) outputs.add(ChancedFluidOutput(stack, 0, 0))
-        return outputs.ifEmpty { null }
+        val entries = list.chancedEntries
+        return when (logic)
+        {
+            ChancedOutputLogic.NONE -> null
+            ChancedOutputLogic.AND -> rollAndFluids(entries, boostFunction, baseTier, machineTier)
+            ChancedOutputLogic.XOR -> rollXorFluids(entries, boostFunction, baseTier, machineTier)
+            else -> rollOrFluids(entries, boostFunction, baseTier, machineTier)
+        }
     }
 
     /** Worst case amount of a counted item entry, used by the maximum output views. */
     @JvmStatic
-    fun maxItemOutput(entry: ChancedItemOutput): ItemStack =
-            entry.ingredient.copy().also {
-                it.count = ChancedOutputSampler.saturatedCount(it.count, trialsOf(entry))
-            }
+    fun maxItemOutput(entry: ChancedItemOutput): ItemStack = scale(entry.ingredient, trialsOf(entry))
 
     @JvmStatic
     fun maxFluidOutput(entry: ChancedFluidOutput): FluidStack =
             entry.ingredient.copy().also {
-                it.amount = ChancedOutputSampler.saturatedAmount(it.amount, trialsOf(entry))
+                it.amount = saturatedAmount(it.amount, trialsOf(entry))
             }
 
-    /** Whether every amount `recipe` produces, multiplied by [operations], is still representable. */
+    /** Copy of [ingredient] with its count multiplied by [trials], saturated. */
     @JvmStatic
-    fun productsFit(recipe: Recipe, operations: Int): Boolean
-    {
-        val limit = Int.MAX_VALUE.toLong() / operations
-        for (input in recipe.inputs) if (!input.isNonConsumable && input.amount.toLong() > limit) return false
-        for (input in recipe.fluidInputs) if (!input.isNonConsumable && input.amount.toLong() > limit) return false
-        for (stack in recipe.outputs) if (stack.count.toLong() > limit) return false
-        for (stack in recipe.fluidOutputs) if (stack.amount.toLong() > limit) return false
-        return true
-    }
+    fun scale(ingredient: ItemStack, trials: Int): ItemStack =
+            ingredient.copy().also { it.count = saturatedCount(it.count, trials) }
+
+    /** Copy of [stack] with its amount multiplied by [trials], saturated. */
+    @JvmStatic
+    fun scaleFluid(stack: FluidStack, trials: Int): FluidStack =
+            stack.copy().also { it.amount = saturatedAmount(it.amount, trials) }
 
     /** Saturated `count * operations` for item counts and fluid amounts. */
     @JvmStatic
-    fun saturated(count: Int, operations: Int): Int = ChancedOutputSampler.saturatedCount(count, operations)
+    fun saturated(count: Int, operations: Int): Int = saturatedCount(count, operations)
+
+    /**
+     * Weighted prefix trim: a counted entry occupies `trials` positions, so trimming keeps only the trials that
+     * still fit instead of dropping the whole entry.
+     */
+    @JvmStatic
+    fun weightedItemTrim(recipe: Recipe, limit: Int): Pair<List<ItemStack>, List<ChancedItemOutput>>
+    {
+        if (limit == -1) return Pair.of(recipe.outputs.map { it.copy() },
+                recipe.chancedOutputs.chancedEntries.map { it.copy() })
+
+        val outputs = ArrayList<ItemStack>()
+        val chanced = ArrayList<ChancedItemOutput>()
+        var remaining = limit
+        for (stack in recipe.outputs)
+        {
+            if (remaining <= 0) break
+            outputs.add(stack.copy())
+            remaining--
+        }
+        for (entry in recipe.chancedOutputs.chancedEntries)
+        {
+            if (remaining <= 0) break
+            val trials = trialsOf(entry)
+            if (trials <= remaining)
+            {
+                chanced.add(entry.copy())
+                remaining -= trials
+            }
+            else
+            {
+                chanced.add(CountedChancedItemOutput(entry.ingredient.copy(), entry.chance, entry.chanceBoost,
+                        remaining))
+                remaining = 0
+            }
+        }
+        return Pair.of(outputs, chanced)
+    }
+
+    /** Fluid counterpart of [weightedItemTrim]. */
+    @JvmStatic
+    fun weightedFluidTrim(recipe: Recipe, limit: Int): Pair<List<FluidStack>, List<ChancedFluidOutput>>
+    {
+        if (limit == -1) return Pair.of(recipe.fluidOutputs.map { it.copy() },
+                recipe.chancedFluidOutputs.chancedEntries.map { it.copy() })
+
+        val outputs = ArrayList<FluidStack>()
+        val chanced = ArrayList<ChancedFluidOutput>()
+        var remaining = limit
+        for (stack in recipe.fluidOutputs)
+        {
+            if (remaining <= 0) break
+            outputs.add(stack.copy())
+            remaining--
+        }
+        for (entry in recipe.chancedFluidOutputs.chancedEntries)
+        {
+            if (remaining <= 0) break
+            val trials = trialsOf(entry)
+            if (trials <= remaining)
+            {
+                chanced.add(entry.copy())
+                remaining -= trials
+            }
+            else
+            {
+                chanced.add(CountedChancedFluidOutput(entry.ingredient.copy(), entry.chance, entry.chanceBoost,
+                        remaining))
+                remaining = 0
+            }
+        }
+        return Pair.of(outputs, chanced)
+    }
+
+    /** Whether every multiplied input and output amount still fits into an `int`. */
+    @JvmStatic
+    fun productsFit(recipe: Recipe, operations: Int): Boolean
+    {
+        for (input in recipe.inputs)
+        {
+            if (input.isNonConsumable) continue
+            if (input.amount.toLong() * operations > Int.MAX_VALUE) return false
+        }
+        for (input in recipe.fluidInputs)
+        {
+            if (input.isNonConsumable) continue
+            if (input.amount.toLong() * operations > Int.MAX_VALUE) return false
+        }
+        for (stack in recipe.outputs)
+        {
+            if (stack.count.toLong() * operations > Int.MAX_VALUE) return false
+        }
+        for (stack in recipe.fluidOutputs)
+        {
+            if (stack.amount.toLong() * operations > Int.MAX_VALUE) return false
+        }
+        for (entry in recipe.chancedOutputs.chancedEntries)
+        {
+            if (entry.ingredient.count.toLong() * trialsOf(entry) * operations > Int.MAX_VALUE) return false
+        }
+        for (entry in recipe.chancedFluidOutputs.chancedEntries)
+        {
+            if (entry.ingredient.amount.toLong() * trialsOf(entry) * operations > Int.MAX_VALUE) return false
+        }
+        return true
+    }
 
     /**
      * Appends [recipe] to the given collections like GT does for a multiplication, but keeps every amount
@@ -194,4 +623,174 @@ object ChancedOutputBatches
             outputFluids.add(stack.copy().also { it.amount = saturated(it.amount, operations) })
         }
     }
+
+    private fun rollOrItems(entries: List<ChancedItemOutput>, boostFunction: ChanceBoostFunction,
+                            baseTier: Int, machineTier: Int): List<ChancedItemOutput>?
+    {
+        val outputs = ArrayList<ChancedItemOutput>(entries.size)
+        for (entry in entries)
+        {
+            val trials = trialsOf(entry)
+            if (trials <= 0) continue
+            val successes = successes(entry.chance, boostFunction, entry, baseTier, machineTier, trials)
+            if (successes <= 0) continue
+            outputs.add(ChancedItemOutput(scale(entry.ingredient, successes), entry.chance, entry.chanceBoost))
+        }
+        return outputs.ifEmpty { null }
+    }
+
+    private fun rollOrFluids(entries: List<ChancedFluidOutput>, boostFunction: ChanceBoostFunction,
+                             baseTier: Int, machineTier: Int): List<ChancedFluidOutput>?
+    {
+        val aggregated = ArrayList<FluidStack>(entries.size)
+        for (entry in entries)
+        {
+            val trials = trialsOf(entry)
+            if (trials <= 0) continue
+            val successes = successes(entry.chance, boostFunction, entry, baseTier, machineTier, trials)
+            if (successes <= 0) continue
+
+            val amount = saturatedAmount(entry.ingredient.amount, successes)
+            val existing = aggregated.firstOrNull { it.fluid === entry.ingredient.fluid }
+            if (existing == null)
+            {
+                aggregated.add(entry.ingredient.copy().also { it.amount = amount })
+            }
+            else
+            {
+                existing.amount = (existing.amount.toLong() + amount.toLong())
+                        .coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+            }
+        }
+        val outputs = ArrayList<ChancedFluidOutput>(aggregated.size)
+        for (stack in aggregated) outputs.add(ChancedFluidOutput(stack, 0, 0))
+        return outputs.ifEmpty { null }
+    }
+
+    /** `AND` in its `N`-fold form: every entry has to pass every trial, then each entry is produced once. */
+    private fun rollAndItems(entries: List<ChancedItemOutput>, boostFunction: ChanceBoostFunction,
+                             baseTier: Int, machineTier: Int): List<ChancedItemOutput>?
+    {
+        var probability = 1.0
+        for (entry in entries)
+        {
+            val p = probabilityOf(entry.chance, boostFunction, entry, baseTier, machineTier)
+            probability *= p.pow(trialsOf(entry).toDouble())
+            if (probability <= 0.0) return null
+        }
+        if (probability <= 0.0 || gregtech.api.GTValues.RNG.nextDouble() >= probability) return null
+        // the joint success passes every expanded trial, so GT produces the whole expanded group
+        return entries.map {
+            ChancedItemOutput(scale(it.ingredient, trialsOf(it)), it.chance, it.chanceBoost)
+        }
+    }
+
+    private fun rollAndFluids(entries: List<ChancedFluidOutput>, boostFunction: ChanceBoostFunction,
+                              baseTier: Int, machineTier: Int): List<ChancedFluidOutput>?
+    {
+        var probability = 1.0
+        for (entry in entries)
+        {
+            val p = probabilityOf(entry.chance, boostFunction, entry, baseTier, machineTier)
+            probability *= p.pow(trialsOf(entry).toDouble())
+            if (probability <= 0.0) return null
+        }
+        if (probability <= 0.0 || gregtech.api.GTValues.RNG.nextDouble() >= probability) return null
+        return entries.map {
+            ChancedFluidOutput(it.ingredient.copy().also { stack ->
+                stack.amount = saturatedAmount(stack.amount, trialsOf(it))
+            }, it.chance, it.chanceBoost)
+        }
+    }
+
+    /** `XOR` in its `N`-fold form: the first entry whose `N` trials contain a success wins. */
+    private fun rollXorItems(entries: List<ChancedItemOutput>, boostFunction: ChanceBoostFunction,
+                             baseTier: Int, machineTier: Int): List<ChancedItemOutput>?
+    {
+        val winner = pickXor(entries.map { trialsOf(it) }, entries.map {
+            probabilityOf(it.chance, boostFunction, it, baseTier, machineTier)
+        }) ?: return null
+        val entry = entries[winner]
+        return listOf(ChancedItemOutput(entry.ingredient.copy(), entry.chance, entry.chanceBoost))
+    }
+
+    private fun rollXorFluids(entries: List<ChancedFluidOutput>, boostFunction: ChanceBoostFunction,
+                              baseTier: Int, machineTier: Int): List<ChancedFluidOutput>?
+    {
+        val winner = pickXor(entries.map { trialsOf(it) }, entries.map {
+            probabilityOf(it.chance, boostFunction, it, baseTier, machineTier)
+        }) ?: return null
+        val entry = entries[winner]
+        return listOf(ChancedFluidOutput(entry.ingredient.copy(), entry.chance, entry.chanceBoost))
+    }
+
+    private fun pickXor(trials: List<Int>, probabilities: List<Double>): Int?
+    {
+        var survival = 1.0
+        val weights = DoubleArray(trials.size)
+        for (index in trials.indices)
+        {
+            val failAll = (1.0 - probabilities[index]).pow(trials[index].toDouble())
+            weights[index] = survival * (1.0 - failAll)
+            survival *= failAll
+        }
+        // the residual [sum, 1) is the "no entry wins" outcome and must stay reachable
+        var roll = gregtech.api.GTValues.RNG.nextDouble()
+        for (index in weights.indices)
+        {
+            if (roll < weights[index]) return index
+            roll -= weights[index]
+        }
+        return null
+    }
+
+    private fun successes(chance: Int, boostFunction: ChanceBoostFunction, entry: ChancedItemOutput,
+                          baseTier: Int, machineTier: Int, trials: Int): Int
+    {
+        val effective = ChancedOutputLogic.getChance(entry, boostFunction, baseTier, machineTier)
+        return if (trials == 1)
+            (if (ChancedOutputSampler.singleSuccess(effective)) 1 else 0)
+        else
+            ChancedOutputSampler.binomialSuccesses(trials, effective)
+    }
+
+    private fun successes(chance: Int, boostFunction: ChanceBoostFunction, entry: ChancedFluidOutput,
+                          baseTier: Int, machineTier: Int, trials: Int): Int
+    {
+        val effective = ChancedOutputLogic.getChance(entry, boostFunction, baseTier, machineTier)
+        return if (trials == 1)
+            (if (ChancedOutputSampler.singleSuccess(effective)) 1 else 0)
+        else
+            ChancedOutputSampler.binomialSuccesses(trials, effective)
+    }
+
+    private fun probabilityOf(chance: Int, boostFunction: ChanceBoostFunction, entry: ChancedItemOutput,
+                              baseTier: Int, machineTier: Int): Double
+    {
+        if (!isKnownBoost(boostFunction)) return effectiveProbability(
+                ChancedOutputLogic.getChance(entry, boostFunction, baseTier, machineTier))
+        return effectiveProbability(ChancedOutputLogic.getChance(entry, boostFunction, baseTier, machineTier))
+    }
+
+    private fun probabilityOf(chance: Int, boostFunction: ChanceBoostFunction, entry: ChancedFluidOutput,
+                              baseTier: Int, machineTier: Int): Double =
+            effectiveProbability(ChancedOutputLogic.getChance(entry, boostFunction, baseTier, machineTier))
+
+    private fun effectiveProbability(chance: Int): Double = when
+    {
+        chance <= 0 -> 0.0
+        chance >= 9999 -> 1.0
+        else -> (chance + 1).toDouble() / 10_000.0
+    }
+
+    private fun isKnownBoost(boostFunction: ChanceBoostFunction): Boolean =
+            boostFunction === ChanceBoostFunction.NONE || boostFunction === ChanceBoostFunction.OVERCLOCK
+
+    private fun saturatedCount(count: Int, multiplier: Int): Int
+    {
+        val total = count.toLong() * multiplier.toLong()
+        return total.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+    }
+
+    private fun saturatedAmount(amount: Int, multiplier: Int): Int = saturatedCount(amount, multiplier)
 }

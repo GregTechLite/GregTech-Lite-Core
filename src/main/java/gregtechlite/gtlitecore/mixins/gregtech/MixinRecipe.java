@@ -11,6 +11,7 @@ import gregtechlite.gtlitecore.api.recipe.ChancedOutputBatches;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 import org.spongepowered.asm.mixin.Mixin;
+import org.apache.commons.lang3.tuple.Pair;
 import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.List;
@@ -79,8 +80,12 @@ public abstract class MixinRecipe
             allow = 1)
     private Object gtlitecore$maxItemOutput(ChancedItemOutput entry, Operation<Object> original)
     {
-        if (ChancedOutputBatches.trialsOf(entry) > 1) return ChancedOutputBatches.maxItemOutput(entry);
-        return original.call(entry);
+        Object value = original.call(entry);
+        if (ChancedOutputBatches.trialsOf(entry) > 1 && value instanceof ItemStack)
+        {
+            return ChancedOutputBatches.scale((ItemStack) value, ChancedOutputBatches.trialsOf(entry));
+        }
+        return value;
     }
 
     /**
@@ -95,7 +100,46 @@ public abstract class MixinRecipe
             allow = 1)
     private Object gtlitecore$maxFluidOutput(ChancedFluidOutput entry, Operation<Object> original)
     {
-        if (ChancedOutputBatches.trialsOf(entry) > 1) return ChancedOutputBatches.maxFluidOutput(entry);
-        return original.call(entry);
+        Object value = original.call(entry);
+        if (ChancedOutputBatches.trialsOf(entry) > 1 && value instanceof FluidStack)
+        {
+            return ChancedOutputBatches.scaleFluid((FluidStack) value, ChancedOutputBatches.trialsOf(entry));
+        }
+        return value;
+    }
+
+    /**
+     * Keeps a counted entry on the trim path: the entry occupies as many positions as it has trials, so a trim
+     * keeps a prefix of its trials instead of dropping the whole entry.
+     *
+     * @author RainyYC
+     */
+    @WrapOperation(method = "trimRecipeOutputs",
+            at = @At(value = "INVOKE",
+                    target = "Lgregtech/api/recipes/Recipe;getItemAndChanceOutputs(I)Lorg/apache/commons/lang3/tuple/Pair;"),
+            require = 1,
+            allow = 1)
+    private static Pair<List<ItemStack>, List<ChancedItemOutput>> gtlitecore$trimItems(Recipe recipe, int limit,
+                                                                                  Operation<Pair<List<ItemStack>, List<ChancedItemOutput>>> original)
+    {
+        if (!ChancedOutputBatches.isCounted(recipe.getChancedOutputs())) return original.call(recipe, limit);
+        return ChancedOutputBatches.weightedItemTrim(recipe, limit);
+    }
+
+    /**
+     * Fluid counterpart of {@link #gtlitecore$trimItems}.
+     *
+     * @author RainyYC
+     */
+    @WrapOperation(method = "trimRecipeOutputs",
+            at = @At(value = "INVOKE",
+                    target = "Lgregtech/api/recipes/Recipe;getFluidAndChanceOutputs(I)Lorg/apache/commons/lang3/tuple/Pair;"),
+            require = 1,
+            allow = 1)
+    private static Pair<List<FluidStack>, List<ChancedFluidOutput>> gtlitecore$trimFluids(Recipe recipe, int limit,
+                                                                                     Operation<Pair<List<FluidStack>, List<ChancedFluidOutput>>> original)
+    {
+        if (!ChancedOutputBatches.isCountedFluids(recipe.getChancedFluidOutputs())) return original.call(recipe, limit);
+        return ChancedOutputBatches.weightedFluidTrim(recipe, limit);
     }
 }

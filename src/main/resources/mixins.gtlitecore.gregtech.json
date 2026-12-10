@@ -33,6 +33,7 @@
     "MixinMultiblockControllerBase",
     "MixinMultiblockRecipeLogic",
     "MixinRecipe",
+    "MixinParallelLogic",
     "MixinBQuDataFixer",
     "MixinMetaTileEntityPowerSubstation",
     "MixinTextFormattingUtil",
