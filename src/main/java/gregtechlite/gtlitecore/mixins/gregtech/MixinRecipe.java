@@ -81,7 +81,9 @@ public abstract class MixinRecipe
     private Object gtlitecore$maxItemOutput(ChancedItemOutput entry, Operation<Object> original)
     {
         Object value = original.call(entry);
-        if (ChancedOutputBatches.trialsOf(entry) > 1 && value instanceof ItemStack)
+        if (ChancedOutputBatches.trialsOf(entry) > 1 && value instanceof ItemStack
+                && ChancedOutputBatches.scalesWorstCaseOutput(
+                        ((Recipe) (Object) this).getChancedOutputs().getChancedOutputLogic()))
         {
             return ChancedOutputBatches.scale((ItemStack) value, ChancedOutputBatches.trialsOf(entry));
         }
@@ -101,7 +103,9 @@ public abstract class MixinRecipe
     private Object gtlitecore$maxFluidOutput(ChancedFluidOutput entry, Operation<Object> original)
     {
         Object value = original.call(entry);
-        if (ChancedOutputBatches.trialsOf(entry) > 1 && value instanceof FluidStack)
+        if (ChancedOutputBatches.trialsOf(entry) > 1 && value instanceof FluidStack
+                && ChancedOutputBatches.scalesWorstCaseOutput(
+                        ((Recipe) (Object) this).getChancedFluidOutputs().getChancedOutputLogic()))
         {
             return ChancedOutputBatches.scaleFluid((FluidStack) value, ChancedOutputBatches.trialsOf(entry));
         }

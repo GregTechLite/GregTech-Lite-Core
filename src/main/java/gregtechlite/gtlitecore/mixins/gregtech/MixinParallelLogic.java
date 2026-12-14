@@ -33,8 +33,8 @@ public abstract class MixinParallelLogic
             allow = 2)
     private static RecipeBuilder<?> gtlitecore$admitParallel(RecipeBuilder<?> builder, Recipe recipe, int operations,
                                                              boolean multiplyDuration,
-                                                             @Local(argsOnly = true) RecipeMap<?> recipeMap,
-                                                             Operation<RecipeBuilder<?>> original)
+                                                             Operation<RecipeBuilder<?>> original,
+                                                             @Local(argsOnly = true) RecipeMap<?> recipeMap)
     {
         int admitted = gtlitecore$admit(builder, recipe, operations, recipeMap);
         if (admitted <= 0) return builder;
@@ -54,8 +54,8 @@ public abstract class MixinParallelLogic
             allow = 1)
     private static RecipeBuilder<?> gtlitecore$admitIncremental(RecipeBuilder<?> builder, Recipe recipe,
                                                                 int operations, boolean multiplyDuration,
-                                                                @Local(argsOnly = true) RecipeMap<?> recipeMap,
-                                                                Operation<RecipeBuilder<?>> original)
+                                                                Operation<RecipeBuilder<?>> original,
+                                                                @Local(argsOnly = true) RecipeMap<?> recipeMap)
     {
         int admitted = gtlitecore$admit(builder, recipe, operations, recipeMap);
         if (admitted <= 0) return builder;

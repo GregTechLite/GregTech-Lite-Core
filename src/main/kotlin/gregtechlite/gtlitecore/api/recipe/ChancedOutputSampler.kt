@@ -102,13 +102,4 @@ object ChancedOutputSampler
         }
     }
 
-    /** Saturated `count * multiplier`, so an uncountable amount cannot overflow into a negative count. */
-    fun saturatedCount(count: Int, multiplier: Int): Int
-    {
-        val total = count.toLong() * multiplier.toLong()
-        return total.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
-    }
-
-    /** Saturated `amount * multiplier` for int-backed fluid amounts. */
-    fun saturatedAmount(amount: Int, multiplier: Int): Int = saturatedCount(amount, multiplier)
 }

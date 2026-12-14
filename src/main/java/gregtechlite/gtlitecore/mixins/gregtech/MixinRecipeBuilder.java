@@ -10,8 +10,6 @@ import gregtech.api.recipes.chance.output.impl.ChancedItemOutput;
 import gregtech.api.recipes.ingredients.GTRecipeInput;
 import gregtech.api.util.ValidationResult;
 import gregtechlite.gtlitecore.api.recipe.ChancedOutputBatches;
-import gregtechlite.gtlitecore.api.recipe.CountedChancedFluidOutput;
-import gregtechlite.gtlitecore.api.recipe.CountedChancedItemOutput;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -32,9 +30,6 @@ public abstract class MixinRecipeBuilder
     @Shadow
     protected ChancedOutputLogic chancedOutputLogic;
 
-    @Shadow
-    protected ChancedOutputLogic chancedFluidOutputLogic;
-
     /**
      * Minimum {@code EUt} request bound is not be implemented in CEu but only throw loggers. We added a minimum
      * bound of the {@code EUt} properties in {@link RecipeBuilder}.
@@ -53,7 +48,8 @@ public abstract class MixinRecipeBuilder
 
     /**
      * Keeps one entry per chanced output instead of one entry per parallel operation. The amount of operations
-     * is stored on the entry itself, see {@link CountedChancedItemOutput}, so the multiplied recipe no longer
+     * is stored on the entry itself, see
+     * {@link gregtechlite.gtlitecore.api.recipe.CountedChancedItemOutput}, so the multiplied recipe no longer
      * grows with the parallel count.
      *
      * @author RainyYC
@@ -139,7 +135,8 @@ public abstract class MixinRecipeBuilder
     private Object gtlitecore$maxItemOutput(ChancedItemOutput entry, Operation<Object> original)
     {
         Object value = original.call(entry);
-        if (ChancedOutputBatches.trialsOf(entry) > 1 && value instanceof ItemStack)
+        if (ChancedOutputBatches.trialsOf(entry) > 1 && value instanceof ItemStack
+                && ChancedOutputBatches.scalesWorstCaseOutput(chancedOutputLogic))
         {
             return ChancedOutputBatches.scale((ItemStack) value, ChancedOutputBatches.trialsOf(entry));
         }
@@ -147,8 +144,9 @@ public abstract class MixinRecipeBuilder
     }
 
     /**
-     * Only built-in OR batches are counted; anything else keeps GT's expansion, because {@code AND}/{@code XOR}
-     * depend on the amount and order of the expanded entries.
+     * Only entries and chance logics whose trial counts are auditable are batched. Unknown entry types and custom
+     * chance logics keep GT's own expansion so their semantics are preserved; the admission budget keeps that
+     * expansion bounded.
      */
     private boolean gtlitecore$eligible(Recipe recipe, int operations)
     {
@@ -157,15 +155,7 @@ public abstract class MixinRecipeBuilder
         // appends a merged recipe with one operation when only that group fits into the inputs.
         boolean counted = gtlitecore$hasCounted(recipe);
         if (operations == 1 && !counted) return false;
-        for (ChancedItemOutput entry : recipe.getChancedOutputs().getChancedEntries())
-        {
-            if (!gtlitecore$known(entry)) return false;
-        }
-        for (ChancedFluidOutput entry : recipe.getChancedFluidOutputs().getChancedEntries())
-        {
-            if (!gtlitecore$known(entry)) return false;
-        }
-        return true;
+        return ChancedOutputBatches.isBatchable(recipe);
     }
 
     private static boolean gtlitecore$hasCounted(Recipe recipe)
@@ -222,14 +212,4 @@ public abstract class MixinRecipeBuilder
         return scaled;
     }
 
-    /** Unknown entry subclasses may override the ingredient accessor, so they keep GT's expansion. */
-    private static boolean gtlitecore$known(ChancedItemOutput entry)
-    {
-        return entry.getClass() == ChancedItemOutput.class || entry instanceof CountedChancedItemOutput;
-    }
-
-    private static boolean gtlitecore$known(ChancedFluidOutput entry)
-    {
-        return entry.getClass() == ChancedFluidOutput.class || entry instanceof CountedChancedFluidOutput;
-    }
 }
