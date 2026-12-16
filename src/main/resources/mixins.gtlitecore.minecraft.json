@@ -8,6 +8,8 @@
   "mixins": [],
   "server": [],
   "client": [
+    "client.MixinFontRenderer",
+    "client.MixinGuiContainer",
     "client.MixinMinecraft",
     "client.MixinBlockGlass",
     "client.MixinPlayerControllerMP"
