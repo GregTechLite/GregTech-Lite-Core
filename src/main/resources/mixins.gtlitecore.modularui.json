@@ -11,5 +11,7 @@
     "MixinToggleButton"
   ],
   "server": [],
-  "client": []
+  "client": [
+    "MixinModularScreen"
+  ]
 }

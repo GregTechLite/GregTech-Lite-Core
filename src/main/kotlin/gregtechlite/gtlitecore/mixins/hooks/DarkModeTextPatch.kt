@@ -22,7 +22,18 @@ object DarkModeTextPatch
     private var depth = 0
 
     @JvmStatic
-    fun beginContainerForeground()
+    fun beginContainerForeground() = begin()
+
+    @JvmStatic
+    fun endContainerForeground() = end()
+
+    @JvmStatic
+    fun beginModularScreen() = begin()
+
+    @JvmStatic
+    fun endModularScreen() = end()
+
+    private fun begin()
     {
         if (depth++ == 0)
         {
@@ -31,8 +42,7 @@ object DarkModeTextPatch
         }
     }
 
-    @JvmStatic
-    fun endContainerForeground()
+    private fun end()
     {
         if (--depth == 0)
             active = previousActive

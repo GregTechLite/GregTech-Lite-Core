@@ -129,8 +129,8 @@ object GTLiteConfigHolder
             var baseBrightness: Double = 0.0
         }
 
-        @Comment("Lighten container GUI text when the \"GTLite-Dark-UI\" resource pack is enabled.",
-                 "Set to false to force disable this color correction.",
+        @Comment("Lighten dark text in container GUIs and Modular UI 2 screens when the \"GTLite-Dark-UI\" resource pack",
+                 "is enabled. Set to false to force disable this color correction.",
                  "Default: true")
         @Name("Text Color Fix in Dark Mode")
         @JvmField
