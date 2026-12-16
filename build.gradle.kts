@@ -5,6 +5,7 @@ import org.jetbrains.gradle.ext.compiler
 import org.jetbrains.gradle.ext.runConfigurations
 import org.jetbrains.gradle.ext.settings
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jlleitschuh.gradle.ktlint.KtlintExtension
 import kotlin.reflect.KProperty
 
 plugins {
@@ -18,6 +19,7 @@ plugins {
     alias(libs.plugins.curseGradle)
     alias(libs.plugins.dokka)
     alias(libs.plugins.shadow)
+    alias(libs.plugins.ktlint)
 }
 
 // region Gradle Properties
@@ -177,6 +179,7 @@ repositories {
             includeGroup("net.morphismmc")
         }
     }
+    mavenCentral()
 }
 
 dependencies {
@@ -344,6 +347,16 @@ tasks.withType<Jar> {
         }
         attributes(attributes)
     }
+}
+
+// endregion
+
+// region Code Style
+
+configure<KtlintExtension> {
+    version.set(libs.versions.ktlintCli.get())
+    // Do not fail the build until the project code style is finalized.
+    ignoreFailures.set(true)
 }
 
 // endregion
