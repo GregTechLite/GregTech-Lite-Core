@@ -10,6 +10,7 @@ import gregtech.api.recipes.chance.output.impl.ChancedItemOutput;
 import gregtechlite.gtlitecore.api.recipe.ChancedOutputBatches;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.apache.commons.lang3.tuple.Pair;
 import org.spongepowered.asm.mixin.injection.At;
@@ -33,12 +34,15 @@ public abstract class MixinRecipe
      */
     @WrapOperation(method = "getResultItemOutputs(IILgregtech/api/recipes/RecipeMap;)Ljava/util/List;",
             at = @At(value = "INVOKE",
-                    target = "Lgregtech/api/recipes/chance/output/ChancedOutputList;roll(Lgregtech/api/recipes/chance/boost/ChanceBoostFunction;II)Ljava/util/List;"),
+                     target = "Lgregtech/api/recipes/chance/output/ChancedOutputList;roll(Lgregtech/api/recipes/chance/boost/ChanceBoostFunction;II)Ljava/util/List;"),
             require = 1,
             allow = 1)
-    private List<ChancedItemOutput> gtlitecore$rollItems(ChancedOutputList<ItemStack, ChancedItemOutput> entries,
-                                                     ChanceBoostFunction boostFunction, int baseTier, int machineTier,
-                                                     Operation<List<ChancedItemOutput>> original)
+    private @Nullable List<ChancedItemOutput> gtlitecore$rollItems(
+            ChancedOutputList<ItemStack, ChancedItemOutput> entries,
+            ChanceBoostFunction boostFunction,
+            int baseTier,
+            int machineTier,
+            Operation<List<ChancedItemOutput>> original)
     {
         if (!ChancedOutputBatches.isCounted(entries))
         {
@@ -54,12 +58,15 @@ public abstract class MixinRecipe
      */
     @WrapOperation(method = "getResultFluidOutputs(IILgregtech/api/recipes/RecipeMap;)Ljava/util/List;",
             at = @At(value = "INVOKE",
-                    target = "Lgregtech/api/recipes/chance/output/ChancedOutputList;roll(Lgregtech/api/recipes/chance/boost/ChanceBoostFunction;II)Ljava/util/List;"),
+                     target = "Lgregtech/api/recipes/chance/output/ChancedOutputList;roll(Lgregtech/api/recipes/chance/boost/ChanceBoostFunction;II)Ljava/util/List;"),
             require = 1,
             allow = 1)
-    private List<ChancedFluidOutput> gtlitecore$rollFluids(ChancedOutputList<FluidStack, ChancedFluidOutput> entries,
-                                                       ChanceBoostFunction boostFunction, int baseTier, int machineTier,
-                                                       Operation<List<ChancedFluidOutput>> original)
+    private @Nullable List<ChancedFluidOutput> gtlitecore$rollFluids(
+            ChancedOutputList<FluidStack, ChancedFluidOutput> entries,
+            ChanceBoostFunction boostFunction,
+            int baseTier,
+            int machineTier,
+            Operation<List<ChancedFluidOutput>> original)
     {
         if (!ChancedOutputBatches.isCountedFluids(entries))
         {
@@ -75,17 +82,18 @@ public abstract class MixinRecipe
      */
     @WrapOperation(method = "getAllItemOutputs()Ljava/util/List;",
             at = @At(value = "INVOKE",
-                    target = "Lgregtech/api/recipes/chance/output/impl/ChancedItemOutput;getIngredient()Ljava/lang/Object;"),
+                     target = "Lgregtech/api/recipes/chance/output/impl/ChancedItemOutput;getIngredient()Ljava/lang/Object;"),
             require = 1,
             allow = 1)
     private Object gtlitecore$maxItemOutput(ChancedItemOutput entry, Operation<Object> original)
     {
         Object value = original.call(entry);
-        if (ChancedOutputBatches.trialsOf(entry) > 1 && value instanceof ItemStack
+        // noinspection ConstantValue
+        if (ChancedOutputBatches.trialsOf(entry) > 1 && value instanceof ItemStack stack
                 && ChancedOutputBatches.scalesWorstCaseOutput(
                         ((Recipe) (Object) this).getChancedOutputs().getChancedOutputLogic()))
         {
-            return ChancedOutputBatches.scale((ItemStack) value, ChancedOutputBatches.trialsOf(entry));
+            return ChancedOutputBatches.scale(stack, ChancedOutputBatches.trialsOf(entry));
         }
         return value;
     }
@@ -97,12 +105,13 @@ public abstract class MixinRecipe
      */
     @WrapOperation(method = "getAllFluidOutputs()Ljava/util/List;",
             at = @At(value = "INVOKE",
-                    target = "Lgregtech/api/recipes/chance/output/impl/ChancedFluidOutput;getIngredient()Ljava/lang/Object;"),
+                     target = "Lgregtech/api/recipes/chance/output/impl/ChancedFluidOutput;getIngredient()Ljava/lang/Object;"),
             require = 1,
             allow = 1)
     private Object gtlitecore$maxFluidOutput(ChancedFluidOutput entry, Operation<Object> original)
     {
         Object value = original.call(entry);
+        // noinspection ConstantValue
         if (ChancedOutputBatches.trialsOf(entry) > 1 && value instanceof FluidStack
                 && ChancedOutputBatches.scalesWorstCaseOutput(
                         ((Recipe) (Object) this).getChancedFluidOutputs().getChancedOutputLogic()))
@@ -120,13 +129,16 @@ public abstract class MixinRecipe
      */
     @WrapOperation(method = "trimRecipeOutputs",
             at = @At(value = "INVOKE",
-                    target = "Lgregtech/api/recipes/Recipe;getItemAndChanceOutputs(I)Lorg/apache/commons/lang3/tuple/Pair;"),
+                     target = "Lgregtech/api/recipes/Recipe;getItemAndChanceOutputs(I)Lorg/apache/commons/lang3/tuple/Pair;"),
             require = 1,
             allow = 1)
-    private static Pair<List<ItemStack>, List<ChancedItemOutput>> gtlitecore$trimItems(Recipe recipe, int limit,
-                                                                                  Operation<Pair<List<ItemStack>, List<ChancedItemOutput>>> original)
+    private static Pair<List<ItemStack>, List<ChancedItemOutput>> gtlitecore$trimItems(
+            Recipe recipe,
+            int limit,
+            Operation<Pair<List<ItemStack>, List<ChancedItemOutput>>> original)
     {
-        if (!ChancedOutputBatches.isCounted(recipe.getChancedOutputs())) return original.call(recipe, limit);
+        if (!ChancedOutputBatches.isCounted(recipe.getChancedOutputs()))
+            return original.call(recipe, limit);
         return ChancedOutputBatches.weightedItemTrim(recipe, limit);
     }
 
@@ -137,13 +149,16 @@ public abstract class MixinRecipe
      */
     @WrapOperation(method = "trimRecipeOutputs",
             at = @At(value = "INVOKE",
-                    target = "Lgregtech/api/recipes/Recipe;getFluidAndChanceOutputs(I)Lorg/apache/commons/lang3/tuple/Pair;"),
+                     target = "Lgregtech/api/recipes/Recipe;getFluidAndChanceOutputs(I)Lorg/apache/commons/lang3/tuple/Pair;"),
             require = 1,
             allow = 1)
-    private static Pair<List<FluidStack>, List<ChancedFluidOutput>> gtlitecore$trimFluids(Recipe recipe, int limit,
-                                                                                     Operation<Pair<List<FluidStack>, List<ChancedFluidOutput>>> original)
+    private static Pair<List<FluidStack>, List<ChancedFluidOutput>> gtlitecore$trimFluids(
+            Recipe recipe,
+            int limit,
+            Operation<Pair<List<FluidStack>, List<ChancedFluidOutput>>> original)
     {
-        if (!ChancedOutputBatches.isCountedFluids(recipe.getChancedFluidOutputs())) return original.call(recipe, limit);
+        if (!ChancedOutputBatches.isCountedFluids(recipe.getChancedFluidOutputs()))
+            return original.call(recipe, limit);
         return ChancedOutputBatches.weightedFluidTrim(recipe, limit);
     }
 }

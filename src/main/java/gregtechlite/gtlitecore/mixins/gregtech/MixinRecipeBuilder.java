@@ -14,6 +14,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -47,20 +48,22 @@ public abstract class MixinRecipeBuilder
     }
 
     /**
-     * Keeps one entry per chanced output instead of one entry per parallel operation. The amount of operations
-     * is stored on the entry itself, see
-     * {@link gregtechlite.gtlitecore.api.recipe.CountedChancedItemOutput}, so the multiplied recipe no longer
-     * grows with the parallel count.
+     * Keeps one entry per chanced output instead of one entry per parallel operation.
+     * <p>
+     * The amount of operations is stored on the entry itself, so the multiplied recipe
+     * no longer grows with the parallel count.
      *
      * @author RainyYC
+     *
+     * @see gregtechlite.gtlitecore.api.recipe.CountedChancedItemOutput
      */
     @WrapOperation(method = "append",
             at = @At(value = "INVOKE",
-                    target = "Lgregtech/api/recipes/RecipeBuilder;chancedOutputsMultiply(Lgregtech/api/recipes/Recipe;I)V"),
+                     target = "Lgregtech/api/recipes/RecipeBuilder;chancedOutputsMultiply(Lgregtech/api/recipes/Recipe;I)V"),
             require = 1,
             allow = 1)
     private void gtlitecore$chancedTrials(RecipeBuilder<?> instance, Recipe recipe, int operations,
-                                      Operation<Void> original)
+                                          Operation<Void> original)
     {
         boolean counted = gtlitecore$hasCounted(recipe);
         if (operations < 1 || (operations == 1 && !counted))
@@ -69,6 +72,7 @@ public abstract class MixinRecipeBuilder
             original.call(instance, recipe, operations);
             return;
         }
+        // noinspection ConstantValue
         if (operations == 1 && counted)
         {
             // one operation needs no expansion: the entries already carry their trial counts, and unfamiliar
@@ -102,16 +106,16 @@ public abstract class MixinRecipeBuilder
      */
     @WrapOperation(method = "append",
             at = @At(value = "INVOKE",
-                    target = "Lgregtech/api/recipes/RecipeBuilder;multiplyInputsAndOutputs(Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lgregtech/api/recipes/Recipe;I)V"),
+                     target = "Lgregtech/api/recipes/RecipeBuilder;multiplyInputsAndOutputs(Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lgregtech/api/recipes/Recipe;I)V"),
             require = 1,
             allow = 1)
     private static void gtlitecore$saturatedAmounts(List<GTRecipeInput> newRecipeInputs,
-                                                List<GTRecipeInput> newFluidInputs,
-                                                List<ItemStack> outputItems,
-                                                List<FluidStack> outputFluids,
-                                                Recipe recipe,
-                                                int operations,
-                                                Operation<Void> original)
+                                                    List<GTRecipeInput> newFluidInputs,
+                                                    List<ItemStack> outputItems,
+                                                    List<FluidStack> outputFluids,
+                                                    Recipe recipe,
+                                                    int operations,
+                                                    Operation<Void> original)
     {
         if (operations <= 1 || ChancedOutputBatches.productsFit(recipe, operations))
         {
@@ -129,7 +133,7 @@ public abstract class MixinRecipeBuilder
      */
     @WrapOperation(method = "getAllItemOutputs",
             at = @At(value = "INVOKE",
-                    target = "Lgregtech/api/recipes/chance/output/impl/ChancedItemOutput;getIngredient()Ljava/lang/Object;"),
+                     target = "Lgregtech/api/recipes/chance/output/impl/ChancedItemOutput;getIngredient()Ljava/lang/Object;"),
             require = 1,
             allow = 1)
     private Object gtlitecore$maxItemOutput(ChancedItemOutput entry, Operation<Object> original)
@@ -144,10 +148,13 @@ public abstract class MixinRecipeBuilder
     }
 
     /**
-     * Only entries and chance logics whose trial counts are auditable are batched. Unknown entry types and custom
-     * chance logics keep GT's own expansion so their semantics are preserved; the admission budget keeps that
-     * expansion bounded.
+     * Only entries and chance logics whose trial counts are auditable are batched.
+     * <p>
+     * Unknown entry types and custom chance logics keep GT's own expansion so their
+     * semantics are preserved; the admission budget keeps that expansion bounded.
      */
+    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
+    @Unique
     private boolean gtlitecore$eligible(Recipe recipe, int operations)
     {
         if (operations < 1) return false;
@@ -158,19 +165,23 @@ public abstract class MixinRecipeBuilder
         return ChancedOutputBatches.isBatchable(recipe);
     }
 
+    @Unique
     private static boolean gtlitecore$hasCounted(Recipe recipe)
     {
         for (ChancedItemOutput entry : recipe.getChancedOutputs().getChancedEntries())
         {
-            if (ChancedOutputBatches.trialsOf(entry) > 1) return true;
+            if (ChancedOutputBatches.trialsOf(entry) > 1)
+                return true;
         }
         for (ChancedFluidOutput entry : recipe.getChancedFluidOutputs().getChancedEntries())
         {
-            if (ChancedOutputBatches.trialsOf(entry) > 1) return true;
+            if (ChancedOutputBatches.trialsOf(entry) > 1)
+                return true;
         }
         return false;
     }
 
+    @Unique
     private static List<ChancedItemOutput> gtlitecore$scaledItems(Recipe recipe, int operations)
     {
         List<ChancedItemOutput> scaled = new ArrayList<>();
@@ -192,6 +203,7 @@ public abstract class MixinRecipeBuilder
         return scaled;
     }
 
+    @Unique
     private static List<ChancedFluidOutput> gtlitecore$scaledFluids(Recipe recipe, int operations)
     {
         List<ChancedFluidOutput> scaled = new ArrayList<>();
@@ -211,5 +223,4 @@ public abstract class MixinRecipeBuilder
         }
         return scaled;
     }
-
 }

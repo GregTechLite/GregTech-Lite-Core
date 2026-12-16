@@ -11,6 +11,7 @@ import gregtech.api.recipes.logic.ParallelLogic;
 import gregtechlite.gtlitecore.api.recipe.ChancedOutputBatches;
 import net.minecraftforge.fluids.FluidStack;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.ArrayList;
@@ -28,7 +29,7 @@ public abstract class MixinParallelLogic
 {
     @WrapOperation(method = "doParallelRecipes",
             at = @At(value = "INVOKE",
-                    target = "Lgregtech/api/recipes/RecipeBuilder;append(Lgregtech/api/recipes/Recipe;IZ)Lgregtech/api/recipes/RecipeBuilder;"),
+                     target = "Lgregtech/api/recipes/RecipeBuilder;append(Lgregtech/api/recipes/Recipe;IZ)Lgregtech/api/recipes/RecipeBuilder;"),
             require = 2,
             allow = 2)
     private static RecipeBuilder<?> gtlitecore$admitParallel(RecipeBuilder<?> builder, Recipe recipe, int operations,
@@ -37,7 +38,8 @@ public abstract class MixinParallelLogic
                                                              @Local(argsOnly = true) RecipeMap<?> recipeMap)
     {
         int admitted = gtlitecore$admit(builder, recipe, operations, recipeMap);
-        if (admitted <= 0) return builder;
+        if (admitted <= 0)
+            return builder;
         return original.call(builder, recipe, admitted, multiplyDuration);
     }
 
@@ -49,7 +51,7 @@ public abstract class MixinParallelLogic
      */
     @WrapOperation(method = "appendItemRecipes",
             at = @At(value = "INVOKE",
-                    target = "Lgregtech/api/recipes/RecipeBuilder;append(Lgregtech/api/recipes/Recipe;IZ)Lgregtech/api/recipes/RecipeBuilder;"),
+                     target = "Lgregtech/api/recipes/RecipeBuilder;append(Lgregtech/api/recipes/Recipe;IZ)Lgregtech/api/recipes/RecipeBuilder;"),
             require = 1,
             allow = 1)
     private static RecipeBuilder<?> gtlitecore$admitIncremental(RecipeBuilder<?> builder, Recipe recipe,
@@ -58,10 +60,12 @@ public abstract class MixinParallelLogic
                                                                 @Local(argsOnly = true) RecipeMap<?> recipeMap)
     {
         int admitted = gtlitecore$admit(builder, recipe, operations, recipeMap);
-        if (admitted <= 0) return builder;
+        if (admitted <= 0)
+            return builder;
         return original.call(builder, recipe, admitted, multiplyDuration);
     }
 
+    @Unique
     private static int gtlitecore$admit(RecipeBuilder<?> builder, Recipe recipe, int operations,
                                         RecipeMap<?> recipeMap)
     {
@@ -70,19 +74,24 @@ public abstract class MixinParallelLogic
                 gtlitecore$logicalTrials(builder));
     }
 
-    /** Fluid outputs including the worst case of the chanced fluids already on the builder. */
+    /**
+     * Fluid outputs including the worst case of the chanced fluids already on the builder.
+     */
+    @Unique
     private static List<FluidStack> gtlitecore$allFluidOutputs(RecipeBuilder<?> builder)
     {
         List<FluidStack> fluids = new ArrayList<>(builder.getFluidOutputs());
         for (ChancedFluidOutput entry : builder.getChancedFluidOutputs())
         {
-            fluids.add(ChancedOutputBatches.scaleFluid(entry.getIngredient(),
-                    ChancedOutputBatches.trialsOf(entry)));
+            fluids.add(ChancedOutputBatches.scaleFluid(entry.getIngredient(), ChancedOutputBatches.trialsOf(entry)));
         }
         return fluids;
     }
 
-    /** Logical trials already carried by the destination, so the expansion budget is shared. */
+    /**
+     * Logical trials already carried by the destination, so the expansion budget is shared.
+     */
+    @Unique
     private static int gtlitecore$logicalTrials(RecipeBuilder<?> builder)
     {
         long total = (long) ChancedOutputBatches.logicalTrials(builder.getChancedOutputs())
