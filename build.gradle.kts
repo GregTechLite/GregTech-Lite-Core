@@ -54,6 +54,7 @@ val embed = "embed"
 group = modGroup
 version = modVersion
 
+@Suppress("UnstableApiUsage")
 configurations {
     val embed = create(embed)
     implementation {
@@ -236,6 +237,8 @@ dependencies {
 
     compileOnlyApi(libs.jetbrainsAnnotations)
     annotationProcessor(libs.jetbrainsAnnotations)
+
+    ktlintRuleset("gregtechlite.gtlitecore:ktlint-rules:1.0.0")
 }
 
 fun DependencyHandler.deobf(dependencyNotation: Any): Any {
@@ -253,6 +256,7 @@ fun DependencyHandler.deobf(dependencyNotation: Any): Any {
     return rfg.deobf(depSpec)
 }
 
+@Suppress("UnstableApiUsage")
 configurations {
     compileOnly {
         // For collections, we use kotlin native or fastutil and guava but not trove4j.
@@ -355,8 +359,6 @@ tasks.withType<Jar> {
 
 configure<KtlintExtension> {
     version.set(libs.versions.ktlintCli.get())
-    // Do not fail the build until the project code style is finalized.
-    ignoreFailures.set(true)
 }
 
 // endregion
