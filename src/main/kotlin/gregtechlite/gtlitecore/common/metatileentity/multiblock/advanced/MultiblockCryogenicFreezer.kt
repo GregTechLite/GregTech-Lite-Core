@@ -131,7 +131,8 @@ class MultiblockCryogenicFreezer(id: ResourceLocation) : LargeMachineMultiblockC
             var fluidAmount = 0L
 
             fluidStack.forEach { tank ->
-                if (tank != null){
+                if (tank != null)
+                {
                     val drainedStack = tank.drain(GelidCryotheum.getFluid(Int.MAX_VALUE), false)
                     if (drainedStack != null && drainedStack.amount > 0)
                     {

@@ -98,7 +98,8 @@ class PartMachineWirelessDynamoHatch(id: ResourceLocation, tier: Int, initialAmp
         else -> 2
     }
 
-    override fun renderMetaTileEntity(renderState: CCRenderState?, translation: Matrix4?,
+    override fun renderMetaTileEntity(renderState: CCRenderState?,
+                                      translation: Matrix4?,
                                       pipeline: Array<IVertexOperation?>?)
     {
         super.renderMetaTileEntity(renderState, translation, pipeline)

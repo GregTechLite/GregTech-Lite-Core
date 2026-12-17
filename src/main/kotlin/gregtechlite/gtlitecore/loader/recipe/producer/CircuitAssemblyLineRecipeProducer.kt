@@ -475,7 +475,8 @@ internal object CircuitAssemblyLineRecipeProducer
     private fun transformWireInput(prefix: OrePrefix, material: Material, count: Int): List<GTRecipeInput>
     {
         val amount = prefix.getMaterialAmount(material)
-        if (amount <= 0) return listOf(GTRecipeOreInput(prefix, material, scaleCount(count)))
+        if (amount <= 0)
+            return listOf(GTRecipeOreInput(prefix, material, scaleCount(count)))
 
         val total = amount * count * WRAP_FACTOR
 

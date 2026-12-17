@@ -33,7 +33,9 @@ fun VariantBlockFactory.makeWireCoilBlock() : VariantActiveBlock<WireCoil>
 
         override fun computeVariants(): Collection<WireCoil> = enumValues<WireCoil>().toList()
 
-        override fun canCreatureSpawn(state: IBlockState, world: IBlockAccess, pos: BlockPos,
+        override fun canCreatureSpawn(state: IBlockState,
+                                      world: IBlockAccess,
+                                      pos: BlockPos,
                                       type: EntityLiving.SpawnPlacementType): Boolean = false
 
         override fun getRenderLayer(): BlockRenderLayer = BlockRenderLayer.SOLID

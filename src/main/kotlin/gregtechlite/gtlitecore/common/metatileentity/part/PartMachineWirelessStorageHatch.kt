@@ -67,7 +67,13 @@ class PartMachineWirelessStorageHatch(id: ResourceLocation, tier: Int, initialAm
             override fun changeEnergy(energyToAdd: Long): Long
             {
                 val holder = wirelessHolder ?: return 0L
-                return if (energyToAdd >= 0) { holder.addEnergy(energyToAdd) } else { -holder.removeEnergy(-energyToAdd) }
+                return if (energyToAdd >= 0)
+                {
+                    holder.addEnergy(energyToAdd)
+                } else
+                {
+                    -holder.removeEnergy(-energyToAdd)
+                }
             }
 
             private fun isPushMode(): Boolean
@@ -105,7 +111,8 @@ class PartMachineWirelessStorageHatch(id: ResourceLocation, tier: Int, initialAm
         else -> 2
     }
 
-    override fun renderMetaTileEntity(renderState: CCRenderState?, translation: Matrix4?,
+    override fun renderMetaTileEntity(renderState: CCRenderState?,
+                                      translation: Matrix4?,
                                       pipeline: Array<IVertexOperation?>?)
     {
         super.renderMetaTileEntity(renderState, translation, pipeline)

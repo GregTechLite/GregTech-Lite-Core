@@ -25,7 +25,10 @@ interface FlowHandler<T> : StateFlow<T>
 
     operator fun getValue(thisRef: Any?, property: KProperty<*>): T = value
 
-    operator fun setValue(thisRef: Any?, property: KProperty<*>, value: T) { set(value) }
+    operator fun setValue(thisRef: Any?, property: KProperty<*>, value: T)
+    {
+        set(value)
+    }
 }
 
 fun <T> handlerOf(initial: T, strategy: CheckStrategy<T> = CheckStrategy.Equals): FlowHandler<T>

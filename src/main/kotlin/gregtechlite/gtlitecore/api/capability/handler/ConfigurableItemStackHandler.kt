@@ -25,11 +25,13 @@ open class ConfigurableItemStackHandler(mte: MetaTileEntity?,
 
     override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack
     {
-        if (amount == 0) return ItemStack.EMPTY
+        if (amount == 0)
+            return ItemStack.EMPTY
         validateSlotIndex(slot)
 
         val existedStack = stacks[slot]
-        if (existedStack.isEmpty) return ItemStack.EMPTY
+        if (existedStack.isEmpty)
+            return ItemStack.EMPTY
         if (existedStack.count <= amount)
         {
             if (!simulate)

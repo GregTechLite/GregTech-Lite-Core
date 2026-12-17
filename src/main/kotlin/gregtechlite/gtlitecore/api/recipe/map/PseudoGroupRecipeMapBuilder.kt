@@ -34,17 +34,20 @@ class PseudoGroupRecipeMapBuilder<B : RecipeBuilder<B>>(private val unlocalizedN
         var actualRecipeMap: RecipeMap<B>? = null
         when (recipeMaps.size)
         {
-            2 -> {
+            2 ->
+            {
                 actualRecipeMap = PseudoPairRecipeMap(unlocalizedName, defaultRecipeBuilder, ::buildUI,
                                                       itemInputs, itemOutputs, fluidInputs, fluidOutputs,
                                                       recipeMaps[0], recipeMaps[1])
             }
-            3 -> {
+            3 ->
+            {
                 actualRecipeMap = PseudoTripleRecipeMap(unlocalizedName, defaultRecipeBuilder, ::buildUI,
                                                         itemInputs, itemOutputs, fluidInputs, fluidOutputs,
                                                         recipeMaps[0], recipeMaps[1], recipeMaps[2])
             }
-            4 -> {
+            4 ->
+            {
                 actualRecipeMap = PseudoQuadrupleRecipeMap(unlocalizedName, defaultRecipeBuilder, ::buildUI,
                                                            itemInputs, itemOutputs, fluidInputs, fluidOutputs,
                                                            recipeMaps[0], recipeMaps[1], recipeMaps[2], recipeMaps[3])

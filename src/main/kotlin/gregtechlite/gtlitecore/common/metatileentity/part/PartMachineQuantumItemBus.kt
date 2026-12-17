@@ -416,7 +416,8 @@ class PartMachineQuantumItemBus(id: ResourceLocation, tier: Int)
     }
 
     @SideOnly(Side.CLIENT)
-    override fun renderMetaTileEntity(renderState: CCRenderState, translation: Matrix4,
+    override fun renderMetaTileEntity(renderState: CCRenderState,
+                                      translation: Matrix4,
                                       pipeline: Array<IVertexOperation>)
     {
         val coloredPipeline = pipeline.add(ColourMultiplier(convertRGBtoOpaqueRGBA_CL(paintingColorForRendering)))

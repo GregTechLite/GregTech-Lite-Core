@@ -123,7 +123,8 @@ class AdvancedAssemblyLineRecipeLogic(private val controller: MultiblockAdvanced
             }
             val perRun = output.count.coerceAtLeast(1).toLong()
             capacity = minOf(capacity, (space / perRun).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
-            if (capacity <= 0) return 0
+            if (capacity <= 0)
+                return 0
         }
         return capacity
     }
@@ -237,9 +238,7 @@ class AdvancedAssemblyLineRecipeLogic(private val controller: MultiblockAdvanced
         return false
     }
 
-    private fun researchAvailable(recipe: Recipe,
-                                  dataHatches: List<IDataAccessHatch>,
-                                  checkResearch: Boolean): Boolean
+    private fun researchAvailable(recipe: Recipe, dataHatches: List<IDataAccessHatch>, checkResearch: Boolean): Boolean
     {
         if (!checkResearch || !recipe.hasProperty(ResearchProperty.getInstance()))
             return true
@@ -253,9 +252,7 @@ class AdvancedAssemblyLineRecipeLogic(private val controller: MultiblockAdvanced
         return false
     }
 
-    private fun fitsOrderedBuses(recipe: Recipe,
-                                 buses: List<IItemHandlerModifiable>,
-                                 tanks: List<IFluidTank>): Boolean
+    private fun fitsOrderedBuses(recipe: Recipe, buses: List<IItemHandlerModifiable>, tanks: List<IFluidTank>): Boolean
     {
         val itemInputs = recipe.inputs
         if (itemInputs.isEmpty() || buses.size < itemInputs.size)
@@ -303,8 +300,10 @@ class AdvancedAssemblyLineRecipeLogic(private val controller: MultiblockAdvanced
     }
 
     // Cheap fingerprint of the input state a lock depends on.
-    private fun inputSignature(buses: List<IItemHandlerModifiable>, tanks: List<IFluidTank>,
-                               dataHatches: List<IDataAccessHatch>, voltage: Long): Int
+    private fun inputSignature(buses: List<IItemHandlerModifiable>,
+                               tanks: List<IFluidTank>,
+                               dataHatches: List<IDataAccessHatch>,
+                               voltage: Long): Int
     {
         var hash = 1
         for (bus in buses)
@@ -605,7 +604,8 @@ class AdvancedAssemblyLineRecipeLogic(private val controller: MultiblockAdvanced
                 return false
 
             val recipe = currentRecipe ?: return false
-            if (id >= inputCount) return false
+            if (id >= inputCount)
+                return false
 
             val bus = controller.getAbilities(MultiblockAbility.IMPORT_ITEMS).getOrNull(id) ?: return false
             val input = recipe.inputs[id]
@@ -620,7 +620,8 @@ class AdvancedAssemblyLineRecipeLogic(private val controller: MultiblockAdvanced
                     break
                 }
             }
-            if (slot < 0) return false
+            if (slot < 0)
+                return false
 
             val stack = bus.getStackInSlot(slot)
             val residual = stack.copy()

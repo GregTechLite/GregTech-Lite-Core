@@ -120,8 +120,16 @@ object AntimatterForgeCoreRenderer
         }
     }
 
-    fun renderProtomatterBeam(buffer: BufferBuilder, cx: Double, cy: Double, cz: Double, scale: Float,
-                              spiralRadius: Float, rotAngleDeg: Float, rotX: Float, rotY: Float, rotZ: Float,
+    fun renderProtomatterBeam(buffer: BufferBuilder,
+                              cx: Double,
+                              cy: Double,
+                              cz: Double,
+                              scale: Float,
+                              spiralRadius: Float,
+                              rotAngleDeg: Float,
+                              rotX: Float,
+                              rotY: Float,
+                              rotZ: Float,
                               timeTicks: Float)
     {
         if (scale <= 0f) return
@@ -177,8 +185,16 @@ object AntimatterForgeCoreRenderer
         }
     }
 
-    fun renderGlowRing(buffer: BufferBuilder, cx: Double, cy: Double, cz: Double, radius: Double,
-                       tubeRadius: Double, rotAngleDeg: Float, rotX: Float, rotY: Float, rotZ: Float)
+    fun renderGlowRing(buffer: BufferBuilder,
+                       cx: Double,
+                       cy: Double,
+                       cz: Double,
+                       radius: Double,
+                       tubeRadius: Double,
+                       rotAngleDeg: Float,
+                       rotX: Float,
+                       rotY: Float,
+                       rotZ: Float)
     {
         val sides = 20
         val segments = 36

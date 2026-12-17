@@ -226,10 +226,7 @@ object GTLiteConfigHolder
         }
     }
 
-    class RecipeOptions
-    {
-
-    }
+    class RecipeOptions {}
 
     class ToolOptions
     {

@@ -70,9 +70,6 @@ class WorldGeneratorTreeApricot : WorldGeneratorTreeBase("apricot", 3)
 
     override fun getItemColor(stack: ItemStack?, tintIndex: Int) = 0x87A92C
 
-    override fun getBlockColor(blockState: IBlockState?,
-                               worldIn: IBlockAccess?,
-                               blockPos: BlockPos?,
-                               tintIndex: Int) = 0x87A92C
+    override fun getBlockColor(blockState: IBlockState?, worldIn: IBlockAccess?, blockPos: BlockPos?, tintIndex: Int) = 0x87A92C
 
 }

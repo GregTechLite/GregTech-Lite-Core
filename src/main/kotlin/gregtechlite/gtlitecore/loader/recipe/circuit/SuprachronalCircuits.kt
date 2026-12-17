@@ -4,9 +4,7 @@ internal object SuprachronalCircuits
 {
     // @formatter:off
 
-    fun init()
-    {
-    }
+    fun init() {}
 
     // @formatter:on
 }

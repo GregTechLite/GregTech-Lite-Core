@@ -338,9 +338,12 @@ internal object AlloyBlastSmelterRecipes
         }
     }
 
-    private fun registerBinaryAlloy(input1: Material, input1Amount: Int,
-                                    input2: Material, input2Amount: Int,
-                                    output: Material, outputAmount: Int,
+    private fun registerBinaryAlloy(input1: Material,
+                                    input1Amount: Int,
+                                    input2: Material,
+                                    input2Amount: Int,
+                                    output: Material,
+                                    outputAmount: Int,
                                     duration: Int)
     {
         ALLOY_BLAST_RECIPES.addRecipe {
@@ -354,10 +357,14 @@ internal object AlloyBlastSmelterRecipes
         }
     }
 
-    private fun registerTrinaryAlloy(input1: Material, input1Amount: Int,
-                                     input2: Material, input2Amount: Int,
-                                     input3: Material, input3Amount: Int,
-                                     output: Material, outputAmount: Int,
+    private fun registerTrinaryAlloy(input1: Material,
+                                     input1Amount: Int,
+                                     input2: Material,
+                                     input2Amount: Int,
+                                     input3: Material,
+                                     input3Amount: Int,
+                                     output: Material,
+                                     outputAmount: Int,
                                      duration: Int)
     {
         ALLOY_BLAST_RECIPES.addRecipe {

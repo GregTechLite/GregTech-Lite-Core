@@ -66,7 +66,8 @@ class WorldGenModule : BaseModule()
             val sampleURI = sampleURL.toURI()
             when (sampleURI.scheme)
             {
-                "jar", "zip" -> {
+                "jar", "zip" ->
+                {
                     FileSystems.newFileSystem(sampleURI, emptyMap<String, Any?>()).use {
                         it.getPath(resource).extractTo(targetPath, replace)
                     }

@@ -96,8 +96,10 @@ class WorldGeneratorTreeOlive : WorldGeneratorTreeBase("olive", 6)
 
     override fun getMooreRadiusAtHeight(height: Int, trunkHeight: Int): Int
     {
-        if (height < trunkHeight - 3) return 0
-        if (height < trunkHeight) return 4 - (trunkHeight - height)
+        if (height < trunkHeight - 3)
+            return 0
+        if (height < trunkHeight)
+            return 4 - (trunkHeight - height)
         return 0
     }
 

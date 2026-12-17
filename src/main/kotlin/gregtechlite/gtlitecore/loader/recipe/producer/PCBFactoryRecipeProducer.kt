@@ -490,7 +490,8 @@ internal object PCBFactoryRecipeProducer
             var boardAmount = ceil(8 * sqrt(2.0.pow(tier - 4))).toInt()
             val boards: MutableList<ItemStack> = ArrayList()
             var i = boardAmount
-            while (i > 64) {
+            while (i > 64)
+            {
                 boards.add(WETWARE_CIRCUIT_BOARD.getStackForm(64))
                 boardAmount -= 64
                 i -= 64

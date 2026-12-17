@@ -8,8 +8,7 @@ import net.minecraft.item.ItemStack
 class CircuitPatternBehavior : IItemBehaviour
 {
 
-    override fun addInformation(stack: ItemStack,
-                                lines: MutableList<String>)
+    override fun addInformation(stack: ItemStack, lines: MutableList<String>)
     {
         if (stack.hasTagCompound())
         {

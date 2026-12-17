@@ -28,9 +28,13 @@ class FlintAndSteelToolBehavior: IToolBehavior
         val INSTANCE: FlintAndSteelToolBehavior = FlintAndSteelToolBehavior()
     }
 
-    override fun onItemUseFirst(player: EntityPlayer, world: World, pos: BlockPos,
+    override fun onItemUseFirst(player: EntityPlayer,
+                                world: World,
+                                pos: BlockPos,
                                 facing: EnumFacing,
-                                hitX: Float, hitY: Float, hitZ: Float,
+                                hitX: Float,
+                                hitY: Float,
+                                hitZ: Float,
                                 hand: EnumHand): EnumActionResult
     {
         val stack = player.getHeldItem(hand)
@@ -41,22 +45,28 @@ class FlintAndSteelToolBehavior: IToolBehavior
 
         val blockState = world.getBlockState(pos)
         val block = blockState.block
-        when  {
-            block is BlockTNT -> {
+        when
+        {
+            block is BlockTNT ->
+            {
                 block.explode(world, pos, blockState.withProperty(BlockTNT.EXPLODE, true), player)
                 world.setBlockState(pos, Blocks.AIR.defaultState, 11)
             }
-            block is BlockGTExplosive -> {
+            block is BlockGTExplosive ->
+            {
                 block.explode(world, pos, player as EntityLivingBase)
                 world.setBlockState(pos, Blocks.AIR.defaultState, 11)
             }
-            Mods.AppliedEnergistics2.isLoaded && block is BlockTinyTNT -> {
+            Mods.AppliedEnergistics2.isLoaded && block is BlockTinyTNT ->
+            {
                 block.startFuse(world, pos, player as EntityLivingBase)
                 world.setBlockState(pos, Blocks.AIR.defaultState, 11)
             }
-            else -> {
+            else ->
+            {
                 val offset = pos.offset(facing)
-                if (world.isAirBlock(offset)) {
+                if (world.isAirBlock(offset))
+                {
                     world.setBlockState(offset, Blocks.FIRE.defaultState, 11)
                     if (!world.isRemote) CriteriaTriggers.PLACED_BLOCK.trigger(player as EntityPlayerMP, offset, stack)
                 }

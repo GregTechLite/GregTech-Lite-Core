@@ -18,8 +18,11 @@ internal class LargeMixerUI<R : RecipeMap<*>>(recipeMap: R) : RecipeMapUI<R>(rec
         setItemSlotOverlay(GuiTextures.DUST_OVERLAY, true)
     }
 
-    override fun createJeiUITemplate(importItems: IItemHandlerModifiable, exportItems: IItemHandlerModifiable,
-                                     importFluids: FluidTankList, exportFluids: FluidTankList, yOffset: Int): ModularUI.Builder
+    override fun createJeiUITemplate(importItems: IItemHandlerModifiable,
+                                     exportItems: IItemHandlerModifiable,
+                                     importFluids: FluidTankList,
+                                     exportFluids: FluidTankList,
+                                     yOffset: Int): ModularUI.Builder
     {
         val builder = ModularUI.builder(GuiTextures.BACKGROUND, 176, 203)
             .widget(RecipeProgressWidget(200, 74, 45, 22, 22, progressBarTexture(), progressBarMoveType(), recipeMap()))
@@ -29,8 +32,10 @@ internal class LargeMixerUI<R : RecipeMap<*>>(recipeMap: R) : RecipeMapUI<R>(rec
     }
 
     override fun addInventorySlotGroup(builder: ModularUI.Builder,
-                                       itemHandler: IItemHandlerModifiable, fluidHandler: FluidTankList,
-                                       isOutputs: Boolean, yOffset: Int)
+                                       itemHandler: IItemHandlerModifiable,
+                                       fluidHandler: FluidTankList,
+                                       isOutputs: Boolean,
+                                       yOffset: Int)
     {
         val startInputsX = 14
         val startInputsY1 = 9

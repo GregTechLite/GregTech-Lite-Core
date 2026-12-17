@@ -11,7 +11,8 @@ class MultiblockTooltipBuilder(private val metaTileEntity: MultiblockWithDisplay
 {
     companion object
     {
-        fun MultiblockWithDisplayBase.addTooltip(tooltip: MutableList<String>, builder: MultiblockTooltipBuilder.() -> Unit)
+        fun MultiblockWithDisplayBase.addTooltip(tooltip: MutableList<String>,
+                                                 builder: MultiblockTooltipBuilder.() -> Unit)
         {
             tooltip += MultiblockTooltipBuilder(this).apply(builder).tooltips
         }
@@ -46,7 +47,8 @@ class MultiblockTooltipBuilder(private val metaTileEntity: MultiblockWithDisplay
     }
 
     fun addParallelInfo(number: Int, vararg modes: UpgradeMode) = apply {
-        _tooltips.add(when {
+        _tooltips.add(when
+        {
             number == Int.MAX_VALUE -> statLine(Keys.PARALLEL_LABEL, "${Keys.PARALLEL_MODE}.unlimited")
             modes.isEmpty()         -> statLine(Keys.PARALLEL_LABEL, "${Keys.PARALLEL_MODE}.flat", number)
             else                    -> statLine(Keys.PARALLEL_LABEL, Keys.PARALLEL_MODE, number, joinModeNames(modes))
@@ -82,7 +84,8 @@ class MultiblockTooltipBuilder(private val metaTileEntity: MultiblockWithDisplay
 
     private fun joinModeNames(modes: Array<out UpgradeMode>): String
     {
-        if (modes.isEmpty()) return ""
+        if (modes.isEmpty())
+            return ""
         val and = I18n.format(Keys.LIST_AND)
         val comma = I18n.format(Keys.LIST_COMMA)
         val names = modes.map { I18n.format("${Keys.UPGRADE}.${it.name.lowercase()}") }

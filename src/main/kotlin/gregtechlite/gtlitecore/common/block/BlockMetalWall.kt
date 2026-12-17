@@ -56,14 +56,12 @@ abstract class BlockMetalWall private constructor() : BlockMaterialBase(Material
     override fun getHarvestTool(state: IBlockState): String
     {
         val material = getGtMaterial(state)
-        if (ModHandler.isMaterialWood(material)) return ToolClasses.AXE
+        if (ModHandler.isMaterialWood(material))
+            return ToolClasses.AXE
         return ToolClasses.WRENCH
     }
 
-    override fun getSoundType(state: IBlockState,
-                              world: World,
-                              pos: BlockPos,
-                              entity: Entity?): SoundType
+    override fun getSoundType(state: IBlockState, world: World, pos: BlockPos, entity: Entity?): SoundType
     {
         val material = getGtMaterial(state)
         if (ModHandler.isMaterialWood(material))
@@ -96,10 +94,7 @@ abstract class BlockMetalWall private constructor() : BlockMaterialBase(Material
                                   pos: BlockPos,
                                   type: EntityLiving.SpawnPlacementType) = false
 
-    override fun addInformation(stack: ItemStack,
-                                worldIn: World?,
-                                tooltip: MutableList<String?>,
-                                flagIn: ITooltipFlag)
+    override fun addInformation(stack: ItemStack, worldIn: World?, tooltip: MutableList<String?>, flagIn: ITooltipFlag)
     {
         super.addInformation(stack, worldIn, tooltip, flagIn)
         if (ConfigHolder.misc.debug)

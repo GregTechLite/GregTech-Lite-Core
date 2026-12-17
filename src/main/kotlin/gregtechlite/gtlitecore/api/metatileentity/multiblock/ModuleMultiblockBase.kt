@@ -122,8 +122,10 @@ abstract class ModuleMultiblockBase(metaTileEntityId: ResourceLocation,
 
     override fun <T : Any> getCapability(capability: Capability<T>, side: EnumFacing?): T?
     {
-        if (capability === CAPABILITY_WORKABLE) return CAPABILITY_WORKABLE.cast(this)
-        if (capability === CAPABILITY_CONTROLLABLE) return CAPABILITY_CONTROLLABLE.cast(this)
+        if (capability === CAPABILITY_WORKABLE)
+            return CAPABILITY_WORKABLE.cast(this)
+        if (capability === CAPABILITY_CONTROLLABLE)
+            return CAPABILITY_CONTROLLABLE.cast(this)
         return super.getCapability(capability, side)
     }
 

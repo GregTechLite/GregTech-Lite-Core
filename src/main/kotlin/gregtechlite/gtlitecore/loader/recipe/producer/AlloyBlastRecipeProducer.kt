@@ -92,9 +92,11 @@ open class AlloyBlastRecipeProducer
         return outputAmount
     }
 
-    open fun buildRecipes(property: BlastProperty, output: Fluid,
-                             outputAmount: Int, componentAmount: Int,
-                             builder: RecipeBuilder<BlastRecipeBuilder>)
+    open fun buildRecipes(property: BlastProperty,
+                          output: Fluid,
+                          outputAmount: Int,
+                          componentAmount: Int,
+                          builder: RecipeBuilder<BlastRecipeBuilder>)
     {
         // Add the fluid output with the correct amount.
         builder.fluidOutputs(FluidStack(output, L * outputAmount))

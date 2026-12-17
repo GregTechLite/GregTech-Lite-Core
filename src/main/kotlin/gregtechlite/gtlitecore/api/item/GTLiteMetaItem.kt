@@ -14,7 +14,10 @@ class GTLiteMetaItem() : StandardMetaItem(0)
     override fun createItemModelPath(metaValueItem: MetaItem<*>.MetaValueItem, postfix: String): ResourceLocation
         = GTLiteMod.id(formatModelPath(metaValueItem) + postfix)
 
-    override fun getHarvestLevel(stack: ItemStack, toolClass: String, player: EntityPlayer?, blockState: IBlockState?): Int
+    override fun getHarvestLevel(stack: ItemStack,
+                                 toolClass: String,
+                                 player: EntityPlayer?,
+                                 blockState: IBlockState?): Int
     {
         val valueItem = (stack.item as MetaItem<*>).getItem(stack)
         return if (valueItem?.unlocalizedName == GTLiteMetaItems.LASER_DESTROYER.unlocalizedName) Int.MAX_VALUE

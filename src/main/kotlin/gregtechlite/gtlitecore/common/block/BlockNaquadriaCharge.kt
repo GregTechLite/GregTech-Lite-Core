@@ -30,10 +30,7 @@ class BlockNaquadriaCharge : BlockGTExplosive(Material.TNT, true, true, 10.s)
         return EntityNaquadriaCharge(world, x.toDouble(), y.toDouble(), z.toDouble(), exploder)
     }
 
-    override fun addInformation(stack: ItemStack,
-                                world: World?,
-                                tooltip: MutableList<String?>,
-                                flag: ITooltipFlag)
+    override fun addInformation(stack: ItemStack, world: World?, tooltip: MutableList<String?>, flag: ITooltipFlag)
     {
         super.addInformation(stack, world, tooltip, flag)
         tooltip.add(I18n.format("tile.gtlitecore.naquadria_charge.tooltip.1"))

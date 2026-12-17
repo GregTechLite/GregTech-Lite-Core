@@ -20,8 +20,11 @@ internal class SpaceAssemblerUI<R: RecipeMap<*>>(recipeMap: R) : RecipeMapUI<R>(
         setProgressBarTexture(GuiTextures.PROGRESS_BAR_ASSEMBLY_LINE)
     }
 
-    override fun createJeiUITemplate(importItems: IItemHandlerModifiable, exportItems: IItemHandlerModifiable,
-                                     importFluids: FluidTankList, exportFluids: FluidTankList, yOffset: Int): ModularUI.Builder
+    override fun createJeiUITemplate(importItems: IItemHandlerModifiable,
+                                     exportItems: IItemHandlerModifiable,
+                                     importFluids: FluidTankList,
+                                     exportFluids: FluidTankList,
+                                     yOffset: Int): ModularUI.Builder
     {
         val builder = ModularUI.builder(GuiTextures.BACKGROUND, 176, 176)
             .widget(RecipeProgressWidget(200, 80, 1, 54, 72, progressBarTexture(), progressBarMoveType(), recipeMap()))
@@ -32,8 +35,10 @@ internal class SpaceAssemblerUI<R: RecipeMap<*>>(recipeMap: R) : RecipeMapUI<R>(
     }
 
     override fun addInventorySlotGroup(builder: ModularUI.Builder,
-                                       itemHandler: IItemHandlerModifiable, fluidHandler: FluidTankList,
-                                       isOutputs: Boolean, yOffset: Int)
+                                       itemHandler: IItemHandlerModifiable,
+                                       fluidHandler: FluidTankList,
+                                       isOutputs: Boolean,
+                                       yOffset: Int)
     {
         var itemInputsCount = itemHandler.slots
         var fluidInputsCount = fluidHandler.tanks

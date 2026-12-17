@@ -68,20 +68,30 @@ class GTLiteStoneVariantBlock(val stoneVariant: StoneVariant) : VariantBlock<GTL
         val material: GTMaterial
             get()
             {
-                if (this == LIMESTONE) return GTLiteMaterials.Limestone
-                if (this == KOMATIITE) return GTLiteMaterials.Komatiite
-                if (this == GREEN_SCHIST) return GTLiteMaterials.GreenSchist
-                if (this == BLUE_SCHIST) return GTLiteMaterials.BlueSchist
-                if (this == KIMBERLITE) return GTLiteMaterials.Kimberlite
-                if (this == QUARTZITE) return Materials.Quartzite
-                if (this == SLATE) return GTLiteMaterials.Slate
-                if (this == SHALE) return GTLiteMaterials.Shale
+                if (this == LIMESTONE)
+                    return GTLiteMaterials.Limestone
+                if (this == KOMATIITE)
+                    return GTLiteMaterials.Komatiite
+                if (this == GREEN_SCHIST)
+                    return GTLiteMaterials.GreenSchist
+                if (this == BLUE_SCHIST)
+                    return GTLiteMaterials.BlueSchist
+                if (this == KIMBERLITE)
+                    return GTLiteMaterials.Kimberlite
+                if (this == QUARTZITE)
+                    return Materials.Quartzite
+                if (this == SLATE)
+                    return GTLiteMaterials.Slate
+                if (this == SHALE)
+                    return GTLiteMaterials.Shale
                 return Materials.Stone
             }
 
         override fun getName(): String = serialName
 
-        override fun canCreatureSpawn(state: IBlockState, world: IBlockAccess, pos: BlockPos,
+        override fun canCreatureSpawn(state: IBlockState,
+                                      world: IBlockAccess,
+                                      pos: BlockPos,
                                       type: EntityLiving.SpawnPlacementType): Boolean = allowSpawn
 
     }

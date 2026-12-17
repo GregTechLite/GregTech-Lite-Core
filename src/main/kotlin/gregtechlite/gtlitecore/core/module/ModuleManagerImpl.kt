@@ -411,7 +411,8 @@ class ModuleManagerImpl private constructor() : ModuleManager
         for (module in modules)
         {
             val annotation = module.javaClass.getAnnotation(Module::class.java)
-            if (annotation.isCore) return module
+            if (annotation.isCore)
+                return module
         }
         return null
     }

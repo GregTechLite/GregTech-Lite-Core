@@ -118,7 +118,9 @@ class GTLiteLeaveBlock(private val offset: Int) : BlockLeaves(), TranslatableBlo
     }
 
     @Deprecated("Deprecated in Java")
-    override fun shouldSideBeRendered(blockState: IBlockState, blockAccess: IBlockAccess, blockPos: BlockPos,
+    override fun shouldSideBeRendered(blockState: IBlockState,
+                                      blockAccess: IBlockAccess,
+                                      blockPos: BlockPos,
                                       side: EnumFacing): Boolean
     {
         if (!isFancyGraphics())

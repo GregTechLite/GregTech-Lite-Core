@@ -43,7 +43,8 @@ class ExtenderRenderer(private val basePath: String) : IconRegistrar
     fun render(renderState: CCRenderState?,
                translation: Matrix4?,
                pipeline: Array<IVertexOperation?>?,
-               outFace: EnumFacing?, inFace: EnumFacing?)
+               outFace: EnumFacing?,
+               inFace: EnumFacing?)
     {
         for (renderSide in EnumFacing.VALUES)
         {

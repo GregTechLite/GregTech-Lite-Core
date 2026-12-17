@@ -9,8 +9,7 @@ class CustomAlloyBlastRecipeProducer(private val circuitNumber: Int,
                                      private val outputAmount: Int) : AlloyBlastRecipeProducer()
 {
 
-    override fun addInputs(material: Material,
-                           builder: RecipeBuilder<BlastRecipeBuilder>): Int
+    override fun addInputs(material: Material, builder: RecipeBuilder<BlastRecipeBuilder>): Int
     {
         val amount = super.addInputs(material, builder)
         return if (this.outputAmount < 0) amount else this.outputAmount

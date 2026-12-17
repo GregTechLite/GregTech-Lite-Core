@@ -31,7 +31,9 @@ class SpacePumpRecipeCategory(guiHelper: IGuiHelper) : BasicRecipeCategory<Space
         .setTextureSize(18, 18)
         .build()
 
-    override fun setRecipe(recipeLayout: IRecipeLayout, recipeWrapper: SpacePumpRecipeWrapper, ingredients: IIngredients)
+    override fun setRecipe(recipeLayout: IRecipeLayout,
+                           recipeWrapper: SpacePumpRecipeWrapper,
+                           ingredients: IIngredients)
     {
         val fluidStackGroup = recipeLayout.fluidStacks
         fluidStackGroup.init(0, true, SLOT_CENTER, 19, 16, 16, 1, false, null)

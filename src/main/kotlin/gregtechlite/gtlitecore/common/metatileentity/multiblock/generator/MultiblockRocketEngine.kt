@@ -150,16 +150,19 @@ class MultiblockRocketEngine(id: ResourceLocation?)
     override fun getProgressBarCount(): Int = 4
 
     @Suppress("UnstableApiUsage")
-    override fun registerBars(templateBars: MutableList<UnaryOperator<TemplateBarBuilder>>, guiSyncManager: PanelSyncManager)
+    override fun registerBars(templateBars: MutableList<UnaryOperator<TemplateBarBuilder>>,
+                              guiSyncManager: PanelSyncManager)
     {
         val fuelValue = FixedIntArraySyncValue(::getFuelAmount, null)
         guiSyncManager.syncValue("fuel_amount", fuelValue)
 
         val fuelNameValue = StringSyncValue {
             val stack = (recipeMapWorkable as MultiblockFuelRecipeLogic).inputFluidStack
-            if (stack == null) return@StringSyncValue null
+            if (stack == null)
+                return@StringSyncValue null
             val fluid = stack.fluid
-            if (fluid == null) return@StringSyncValue null
+            if (fluid == null)
+                return@StringSyncValue null
             return@StringSyncValue fluid.name
         }
         guiSyncManager.syncValue("fuel_name", fuelNameValue)
@@ -175,8 +178,10 @@ class MultiblockRocketEngine(id: ResourceLocation?)
 
         templateBars.add { templateBar -> templateBar
             .progress {
-                if (fuelValue.getValue(1) == 0) return@progress 0.0
-                else return@progress 1.0 * fuelValue.getValue(0) / fuelValue.getValue(1)
+                if (fuelValue.getValue(1) == 0)
+                    return@progress 0.0
+                else
+                    return@progress 1.0 * fuelValue.getValue(0) / fuelValue.getValue(1)
             }
             .texture(GTGuiTextures.PROGRESS_BAR_LCE_FUEL)
             .tooltipBuilder { tooltip ->
@@ -186,8 +191,10 @@ class MultiblockRocketEngine(id: ResourceLocation?)
 
         templateBars.add { templateBar -> templateBar
             .progress {
-                if (hydrogenValue.getValue(1) == 0) return@progress 0.0
-                else return@progress 1.0 * hydrogenValue.getValue(0) / hydrogenValue.getValue(1)
+                if (hydrogenValue.getValue(1) == 0)
+                    return@progress 0.0
+                else
+                    return@progress 1.0 * hydrogenValue.getValue(0) / hydrogenValue.getValue(1)
             }
             .texture(GTLiteMuiTextures.PROGRESS_BAR_LRE_HYDROGEN)
             .tooltipBuilder { tooltip ->
@@ -212,8 +219,10 @@ class MultiblockRocketEngine(id: ResourceLocation?)
 
         templateBars.add { templateBar -> templateBar
             .progress {
-                if (liquidAirValue.getValue(1) == 0) return@progress 0.0
-                else return@progress 1.0 * liquidAirValue.getValue(0) / liquidAirValue.getValue(1)
+                if (liquidAirValue.getValue(1) == 0)
+                    return@progress 0.0
+                else
+                    return@progress 1.0 * liquidAirValue.getValue(0) / liquidAirValue.getValue(1)
             }
             .texture(GTLiteMuiTextures.PROGRESS_BAR_LRE_LIQUID_AIR)
             .tooltipBuilder { tooltip ->
@@ -235,8 +244,10 @@ class MultiblockRocketEngine(id: ResourceLocation?)
 
         templateBars.add { templateBar -> templateBar
             .progress {
-                if (carbonDioxideValue.getValue(1) == 0) return@progress 0.0
-                else return@progress 1.0 * carbonDioxideValue.getValue(0) / carbonDioxideValue.getValue(1)
+                if (carbonDioxideValue.getValue(1) == 0)
+                    return@progress 0.0
+                else
+                    return@progress 1.0 * carbonDioxideValue.getValue(0) / carbonDioxideValue.getValue(1)
             }
             .texture(GTLiteMuiTextures.PROGRESS_BAR_LRE_CARBON_DIOXIDE)
             .tooltipBuilder { tooltip ->

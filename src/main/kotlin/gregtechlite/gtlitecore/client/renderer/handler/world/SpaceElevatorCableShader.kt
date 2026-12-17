@@ -39,8 +39,13 @@ object SpaceElevatorCableShader
             return program != 0
         }
 
-    fun use(cableBaseY: Double, waveTime: Float, cableHeight: Double,
-            minU: Float, maxU: Float, minV: Float, maxV: Float)
+    fun use(cableBaseY: Double,
+            waveTime: Float,
+            cableHeight: Double,
+            minU: Float,
+            maxU: Float,
+            minV: Float,
+            maxV: Float)
     {
         if (!available) return
 
@@ -84,10 +89,12 @@ object SpaceElevatorCableShader
     {
         val vertexShader = createShader(PREFIX + vertexFile, VERTEX_SHADER)
         val fragmentShader = createShader(PREFIX + fragmentFile, FRAGMENT_SHADER)
-        if (vertexShader == 0 || fragmentShader == 0) return 0
+        if (vertexShader == 0 || fragmentShader == 0)
+            return 0
 
         val program = ARBShaderObjects.glCreateProgramObjectARB()
-        if (program == 0) return 0
+        if (program == 0)
+            return 0
 
         ARBShaderObjects.glAttachObjectARB(program, vertexShader)
         ARBShaderObjects.glAttachObjectARB(program, fragmentShader)

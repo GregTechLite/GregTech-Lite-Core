@@ -22,7 +22,8 @@ open class NoEnergyMultiblockRecipeLogic(metaTileEntity: RecipeMapMultiblockCont
 
     override fun getMaximumOverclockVoltage(): Long = GTValues.V[GTValues.LV]
 
-    override fun runOverclockingLogic(ocParams: OCParams, ocResult: OCResult,
+    override fun runOverclockingLogic(ocParams: OCParams,
+                                      ocResult: OCResult,
                                       propertyStorage: RecipePropertyStorage,
                                       maxVoltage: Long)
     {

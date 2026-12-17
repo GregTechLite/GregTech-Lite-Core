@@ -35,7 +35,8 @@ object StructureWriterBehavior : IItemBehaviour, ItemUIFactory
 {
     fun isItemStructureWriter(stack: ItemStack?): Boolean
     {
-        if (stack!!.isEmpty) return false
+        if (stack!!.isEmpty)
+            return false
         val item = stack.item
         if (item is MetaItem<*>)
         {
@@ -105,8 +106,14 @@ object StructureWriterBehavior : IItemBehaviour, ItemUIFactory
                                     .onMouseTapped { exportLog(guiData) })))
     }
 
-    override fun onItemUseFirst(player: EntityPlayer, world: World?, pos: BlockPos, side: EnumFacing?,
-                                hitX: Float, hitY: Float, hitZ: Float, hand: EnumHand, ): EnumActionResult?
+    override fun onItemUseFirst(player: EntityPlayer,
+                                world: World?,
+                                pos: BlockPos,
+                                side: EnumFacing?,
+                                hitX: Float,
+                                hitY: Float,
+                                hitZ: Float,
+                                hand: EnumHand,): EnumActionResult?
     {
         val stack = player.getHeldItem(hand)
         if (!player.isSneaking)
@@ -200,7 +207,8 @@ object StructureWriterBehavior : IItemBehaviour, ItemUIFactory
     fun getPos(stack: ItemStack?): Array<BlockPos>?
     {
         val tag = stack!!.getOrCreateSubCompound("blueprint")
-        if (!tag.hasKey("minX")) return null
+        if (!tag.hasKey("minX"))
+            return null
         return arrayOf(
             BlockPos(tag.getInteger("minX"), tag.getInteger("minY"), tag.getInteger("minZ")),
             BlockPos(tag.getInteger("maxX"), tag.getInteger("maxY"), tag.getInteger("maxZ")))

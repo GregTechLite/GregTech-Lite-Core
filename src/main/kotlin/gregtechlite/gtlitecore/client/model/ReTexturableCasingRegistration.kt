@@ -80,8 +80,7 @@ object ReTexturableCasingRegistration
             return model.retexture(immutableMapOf(*tierTextures.map { it.key to it.value }.toTypedArray()))
         }
 
-        override fun reTextured(state: IBlockState?, side: EnumFacing?,
-                                model: ResourceLocation): Map<String, String>?
+        override fun reTextured(state: IBlockState?, side: EnumFacing?, model: ResourceLocation): Map<String, String>?
         {
             if (model != casing.casingModel)
                 return null
@@ -92,8 +91,10 @@ object ReTexturableCasingRegistration
             return mapOf("0" to texture)
         }
 
-        override fun shouldRenderInLayer(state: IBlockState?, side: EnumFacing?,
-                                         model: ResourceLocation, layer: BlockRenderLayer): Boolean
+        override fun shouldRenderInLayer(state: IBlockState?,
+                                         side: EnumFacing?,
+                                         model: ResourceLocation,
+                                         layer: BlockRenderLayer): Boolean
             = if (model == glassModel) layer == BlockRenderLayer.TRANSLUCENT
               else layer == BlockRenderLayer.CUTOUT
 

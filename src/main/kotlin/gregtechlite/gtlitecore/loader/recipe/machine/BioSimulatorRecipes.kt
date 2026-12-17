@@ -372,16 +372,10 @@ internal object BioSimulatorRecipes
                           eut: Int)
         = addRecipe(memoryCard.stackForm, circuitMeta, outputs.stackForm, eut)
 
-    private fun addRecipe(memoryCard: MetaItem<*>.MetaValueItem,
-                          circuitMeta: Int,
-                          outputs: ItemStack,
-                          eut: Int)
+    private fun addRecipe(memoryCard: MetaItem<*>.MetaValueItem, circuitMeta: Int, outputs: ItemStack, eut: Int)
         = addRecipe(memoryCard.stackForm, circuitMeta, outputs, eut)
 
-    private fun addRecipe(memoryCard: ItemStack,
-                          circuitMeta: Int,
-                          outputs: ItemStack,
-                          eut: Int)
+    private fun addRecipe(memoryCard: ItemStack, circuitMeta: Int, outputs: ItemStack, eut: Int)
     {
         BIO_SIMULATOR_RECIPES.addRecipe {
             circuitMeta(circuitMeta)

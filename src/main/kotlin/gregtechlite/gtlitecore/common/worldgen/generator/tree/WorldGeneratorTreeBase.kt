@@ -87,7 +87,7 @@ abstract class WorldGeneratorTreeBase(val name: String, private val seed: Int) :
                                       blockPos: BlockPos.MutableBlockPos,
                                       height: Int,
                                       rand: Random,
-                                      notifier: (World?, BlockPos?, IBlockState?) -> Unit, )
+                                      notifier: (World?, BlockPos?, IBlockState?) -> Unit,)
     {
         for (foliageY in blockPos.y - 3 + height .. blockPos.y + height)
         {

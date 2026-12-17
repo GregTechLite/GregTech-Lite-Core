@@ -22,7 +22,9 @@ inline fun <reified T> VariantBlockFactory.makeMetalBlock() : VariantBlock<T> wh
 
         override fun computeVariants(): Collection<T> = enumValues<T>().toList()
 
-        override fun canCreatureSpawn(state: IBlockState, world: IBlockAccess, pos: BlockPos,
+        override fun canCreatureSpawn(state: IBlockState,
+                                      world: IBlockAccess,
+                                      pos: BlockPos,
                                       type: EntityLiving.SpawnPlacementType): Boolean = false
     }
 }

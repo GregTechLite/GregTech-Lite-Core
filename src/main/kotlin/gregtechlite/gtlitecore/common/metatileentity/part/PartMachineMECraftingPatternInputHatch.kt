@@ -236,14 +236,18 @@ class PartMachineMECraftingPatternInputHatch(id: ResourceLocation, tier: Int, su
     private fun postMEPatternChange(): Boolean
     {
         val proxy = proxy ?: return false
-        if (!proxy.isActive) return false
+        if (!proxy.isActive)
+            return false
         val node = proxy.node ?: return false
         return try
         {
             proxy.grid.postEvent(MENetworkCraftingPatternChange(this, node))
             true
         }
-        catch (_: GridAccessException) { false }
+        catch (_: GridAccessException)
+        {
+            false
+        }
     }
 
     override fun gridChanged()
@@ -326,7 +330,9 @@ class PartMachineMECraftingPatternInputHatch(id: ResourceLocation, tier: Int, su
         }
     }
 
-    override fun onRightClick(playerIn: EntityPlayer, hand: EnumHand, facing: EnumFacing,
+    override fun onRightClick(playerIn: EntityPlayer,
+                              hand: EnumHand,
+                              facing: EnumFacing,
                               hitResult: CuboidRayTraceResult): Boolean
     {
         if (!playerIn.isSneaking && playerIn.getHeldItem(hand).item is ToolQuartzCuttingKnife)
@@ -380,8 +386,10 @@ class PartMachineMECraftingPatternInputHatch(id: ResourceLocation, tier: Int, su
 
     override fun pushPattern(patternDetails: ICraftingPatternDetails, table: InventoryCrafting): Boolean
     {
-        if (proxy?.isActive != true) return false
-        if (!workingEnabled) return false
+        if (proxy?.isActive != true)
+            return false
+        if (!workingEnabled)
+            return false
 
         if (!_supportFluids)
         {
@@ -551,7 +559,8 @@ class PartMachineMECraftingPatternInputHatch(id: ResourceLocation, tier: Int, su
     }
 
     @SideOnly(Side.CLIENT)
-    override fun renderMetaTileEntity(renderState: CCRenderState?, translation: Matrix4?,
+    override fun renderMetaTileEntity(renderState: CCRenderState?,
+                                      translation: Matrix4?,
                                       pipeline: Array<out IVertexOperation?>?)
     {
         super.renderMetaTileEntity(renderState, translation, pipeline)

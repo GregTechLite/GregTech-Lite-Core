@@ -17,7 +17,8 @@ fun BigInteger.formatting(): String
 
     fun Int.toSuperscript(): String = toString().map { superscripts[it] ?: it }.joinToString("")
 
-    if (signum() == 0) return "0"
+    if (signum() == 0)
+        return "0"
 
     val decimal = toBigDecimal()
     val exp = decimal.precision() - decimal.scale() - 1

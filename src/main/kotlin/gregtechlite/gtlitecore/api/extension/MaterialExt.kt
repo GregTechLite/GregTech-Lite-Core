@@ -83,12 +83,17 @@ fun Material.Builder.plasma(builder: FluidBuilder.() -> Unit): Material.Builder 
     plasma(FluidBuilder().apply(builder))
 }
 
-fun Material.Builder.toolProp(harvestSpeed: Float, attackDamage: Float, durability: Int,
+fun Material.Builder.toolProp(harvestSpeed: Float,
+                              attackDamage: Float,
+                              durability: Int,
                               harvestLevel: Int): Material.Builder = apply {
     toolStats(MaterialToolProperty.Builder.of(harvestSpeed, attackDamage, durability, harvestLevel).build())
 }
 
-fun Material.Builder.toolProp(harvestSpeed: Float, attackDamage: Float, durability: Int, harvestLevel: Int,
+fun Material.Builder.toolProp(harvestSpeed: Float,
+                              attackDamage: Float,
+                              durability: Int,
+                              harvestLevel: Int,
                               builder: MaterialToolProperty.Builder.() -> Unit): Material.Builder = apply {
     toolStats(MaterialToolProperty.Builder.of(harvestSpeed, attackDamage, durability, harvestLevel).apply(builder).build())
 }
@@ -97,13 +102,18 @@ fun Material.Builder.blastProp(temperature: Int, gasTier: BlastProperty.GasTier)
     blast { it.temp(temperature, gasTier) }
 }
 
-fun Material.Builder.blastProp(temperature: Int, gasTier: BlastProperty.GasTier, blastEUtOverride: Int,
+fun Material.Builder.blastProp(temperature: Int,
+                               gasTier: BlastProperty.GasTier,
+                               blastEUtOverride: Int,
                                blastDurationOverride: Int): Material.Builder = apply {
     blast { it.temp(temperature, gasTier).blastStats(blastEUtOverride, blastDurationOverride) }
 }
 
-fun Material.Builder.blastProp(temperature: Int, gasTier: BlastProperty.GasTier, blastEUtOverride: Int,
-                               blastDurationOverride: Int, freezeEUtOverride: Int,
+fun Material.Builder.blastProp(temperature: Int,
+                               gasTier: BlastProperty.GasTier,
+                               blastEUtOverride: Int,
+                               blastDurationOverride: Int,
+                               freezeEUtOverride: Int,
                                freezeDurationOverride: Int): Material.Builder = apply {
     blast {
         it.temp(temperature, gasTier)
@@ -118,9 +128,12 @@ fun Material.Builder.cableProp(vol: Long, amp: Int, loss: Int, isSuperconductor:
 fun Material.Builder.itemPipeProp(priority: Int, transferRate: Float): Material.Builder
     = apply { itemPipeProperties(priority, transferRate) }
 
-fun Material.Builder.fluidPipeProp(maxTemperature: Int, transferRate: Int,
-                                   gasProof: Boolean = false, acidProof: Boolean = false,
-                                   cryoProof: Boolean = false, plasmaProof: Boolean = false): Material.Builder
+fun Material.Builder.fluidPipeProp(maxTemperature: Int,
+                                   transferRate: Int,
+                                   gasProof: Boolean = false,
+                                   acidProof: Boolean = false,
+                                   cryoProof: Boolean = false,
+                                   plasmaProof: Boolean = false): Material.Builder
     = apply { fluidPipeProperties(maxTemperature, transferRate, gasProof, acidProof, cryoProof, plasmaProof) }
 
 fun Material.Builder.rotorProp(speed: Float, damage: Float, durability: Int): Material.Builder = apply {

@@ -97,7 +97,8 @@ class CandidateResolver(private val player: EntityPlayer,
 
     private fun isPlaceHatch(infos: Array<BlockInfo>): Boolean
     {
-        if (!setting.isNoHatchMode) return true
+        if (!setting.isNoHatchMode)
+            return true
         return infos.none { MultiblockAutoBuilder.getMetaTileEntity(it) is IMultiblockPart }
     }
 
@@ -140,11 +141,10 @@ class CandidateResolver(private val player: EntityPlayer,
         return infos.filter { it.blockState == chosen }
     }
 
-    private fun autoTier(registry: BlockAttributeRegistry<*>,
-                         infos: List<BlockInfo>,
-                         present: List<IBlockState>): Int
+    private fun autoTier(registry: BlockAttributeRegistry<*>, infos: List<BlockInfo>, present: List<IBlockState>): Int
     {
-        if (player.isCreative) return registry.ascendingBlocks.indexOf(present.last()) + 1
+        if (player.isCreative)
+            return registry.ascendingBlocks.indexOf(present.last()) + 1
 
         for (state in present)
         {

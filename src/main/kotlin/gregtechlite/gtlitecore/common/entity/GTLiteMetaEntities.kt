@@ -49,7 +49,9 @@ object GTLiteMetaEntities
  * @param updateFrequency      The frequency of tracking updates.
  * @param sendsVelocityUpdates Whether to send velocity information packets as well.
  */
-private fun registerEntity(id: Int, registryName: String, entityName: String,
+private fun registerEntity(id: Int,
+                           registryName: String,
+                           entityName: String,
                            entityContainer: KClass<out Entity>,
                            trackingRange: Int = 64,
                            updateFrequency: Int = 3,

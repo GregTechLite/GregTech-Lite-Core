@@ -19,8 +19,12 @@ class WorldGeneratorManager : IWorldGenerator
         }
     }
 
-    override fun generate(random: Random, chunkX: Int, chunkZ: Int,
-                          world: World?, chunkGenerator: IChunkGenerator?, chunkProvider: IChunkProvider?)
+    override fun generate(random: Random,
+                          chunkX: Int,
+                          chunkZ: Int,
+                          world: World?,
+                          chunkGenerator: IChunkGenerator?,
+                          chunkProvider: IChunkProvider?)
     {
         if (chunkGenerator !is ChunkGeneratorFlat)
         {

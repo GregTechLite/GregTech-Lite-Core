@@ -106,7 +106,7 @@ class MultiblockAdvancedPrimitiveBlastFurnace(id: ResourceLocation)
     @SideOnly(Side.CLIENT)
     override fun renderMetaTileEntity(renderState: CCRenderState?,
                                       translation: Matrix4?,
-                                      pipeline: Array<out IVertexOperation>?, )
+                                      pipeline: Array<out IVertexOperation>?,)
     {
         super.renderMetaTileEntity(renderState, translation, pipeline)
         frontOverlay.renderOrientedState(renderState, translation, pipeline, frontFacing,

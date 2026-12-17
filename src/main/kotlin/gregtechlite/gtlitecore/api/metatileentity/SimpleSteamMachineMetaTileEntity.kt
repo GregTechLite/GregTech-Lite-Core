@@ -69,7 +69,8 @@ open class SimpleSteamMachineMetaTileEntity(metaTileEntityId: ResourceLocation,
     {
         protected fun determineSlotsGrid(itemInputCount: Int): IntArray
         {
-            if (itemInputCount == 3) return intArrayOf(3, 1)
+            if (itemInputCount == 3)
+                return intArrayOf(3, 1)
             val slotsLeft = ceil(sqrt(itemInputCount.toDouble())).toInt()
             val slotsDown = ceil(itemInputCount / slotsLeft.toDouble()).toInt()
             return intArrayOf(slotsLeft, slotsDown)
@@ -98,20 +99,23 @@ open class SimpleSteamMachineMetaTileEntity(metaTileEntityId: ResourceLocation,
 
     override fun createImportItemHandler(): IItemHandlerModifiable
     {
-        if (workableHandler == null) return ItemStackHandler(0)
+        if (workableHandler == null)
+            return ItemStackHandler(0)
         return NotifiableItemStackHandler(this, workableHandler.recipeMap!!.maxInputs, this, false)
     }
 
     override fun createExportItemHandler(): IItemHandlerModifiable
     {
-        if (workableHandler == null) return ItemStackHandler(0)
+        if (workableHandler == null)
+            return ItemStackHandler(0)
         return NotifiableItemStackHandler(this, workableHandler.recipeMap!!.maxOutputs, this, true)
     }
 
     override fun createImportFluidHandler(): FluidTankList
     {
         super.createImportFluidHandler()
-        if (workableHandler == null) return FluidTankList(false, steamFluidTank)
+        if (workableHandler == null)
+            return FluidTankList(false, steamFluidTank)
         val importFluids = arrayOfNulls<IFluidTank>(workableHandler.recipeMap!!.maxFluidInputs + 1)
         importFluids[0] = steamFluidTank
         for (i in 1 until importFluids.size)
@@ -123,7 +127,8 @@ open class SimpleSteamMachineMetaTileEntity(metaTileEntityId: ResourceLocation,
 
     override fun createExportFluidHandler(): FluidTankList
     {
-        if (workableHandler == null) return FluidTankList(false)
+        if (workableHandler == null)
+            return FluidTankList(false)
         val exportFluids = arrayOfNulls<FluidTank>(workableHandler.recipeMap!!.maxFluidOutputs)
         for (i in exportFluids.indices)
         {
@@ -290,10 +295,13 @@ open class SimpleSteamMachineMetaTileEntity(metaTileEntityId: ResourceLocation,
     }
 
     protected fun addSlot(builder: ModularUI.Builder,
-                          x: Int, y: Int, slotIndex: Int,
+                          x: Int,
+                          y: Int,
+                          slotIndex: Int,
                           itemHandler: IItemHandlerModifiable?,
                           fluidHandler: FluidTankList,
-                          isFluid: Boolean, isOutputs: Boolean)
+                          isFluid: Boolean,
+                          isOutputs: Boolean)
     {
         var slotIndex = slotIndex
         if (!isOutputs && isFluid) slotIndex++ // Skip steam slot.

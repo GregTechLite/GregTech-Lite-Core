@@ -87,7 +87,8 @@ class QuantumStorageHandler<T>(maxDistinct: Int,
 
     fun extract(type: T, amount: BigInteger): BigInteger
     {
-        if (amount.signum() <= 0) return BigInteger.ZERO
+        if (amount.signum() <= 0)
+            return BigInteger.ZERO
 
         val key = HashKey(type, strategy)
         val currentAmount = contents[key] ?: return BigInteger.ZERO

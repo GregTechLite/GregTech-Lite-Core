@@ -185,8 +185,7 @@ class MultiblockComponentAssemblyLine(id: ResourceLocation) : RecipeMapMultibloc
 
     override fun canBeDistinct() = true
 
-    override fun checkRecipe(recipe: Recipe,
-                             consumeIfSuccess: Boolean): Boolean
+    override fun checkRecipe(recipe: Recipe, consumeIfSuccess: Boolean): Boolean
     {
         return (super.checkRecipe(recipe, consumeIfSuccess)
                 && recipe.getProperty(GTLiteRecipeProperties.COMPONENT_ASSEMBLY_LINE_TIER, 0)!! <= casingTier)

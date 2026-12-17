@@ -44,7 +44,9 @@ class SteamMachineSapCollector(id: ResourceLocation, isHighPressure: Boolean)
     }
 
     @SideOnly(Side.CLIENT)
-    override fun renderMetaTileEntity(renderState: CCRenderState?, translation: Matrix4?, pipeline: Array<IVertexOperation?>?)
+    override fun renderMetaTileEntity(renderState: CCRenderState?,
+                                      translation: Matrix4?,
+                                      pipeline: Array<IVertexOperation?>?)
     {
         super.renderMetaTileEntity(renderState, translation, pipeline)
         GTLiteOverlays.SAP_COLLECTOR_OVERLAY.renderOrientedState(renderState, translation, pipeline,
@@ -67,13 +69,17 @@ class SteamMachineSapCollector(id: ResourceLocation, isHighPressure: Boolean)
         }
     }
 
-    override fun onWrenchClick(playerIn: EntityPlayer, hand: EnumHand, facing: EnumFacing,
+    override fun onWrenchClick(playerIn: EntityPlayer,
+                               hand: EnumHand,
+                               facing: EnumFacing,
                                hitResult: CuboidRayTraceResult): Boolean
     {
         if (!playerIn.isSneaking)
         {
-            if (workableHandler.ventingSide == facing) return false
-            else if (hasFrontFacing() && facing == frontFacing || facing == frontFacing.opposite) return false
+            if (workableHandler.ventingSide == facing)
+                return false
+            else if (hasFrontFacing() && facing == frontFacing || facing == frontFacing.opposite)
+                return false
             else
             {
                 if (!world.isRemote) workableHandler.ventingSide = facing

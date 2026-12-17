@@ -81,8 +81,10 @@ class GradientAnimation(val step: @Range(from = 0, to = Int.MAX_VALUE.toLong()) 
         return GradientAnimation(step, delay, *newFormats)
     }
 
-    operator fun invoke(text: String, vararg args: Any): String {
-        if (text.isBlank() || formats.isEmpty()) return text
+    operator fun invoke(text: String, vararg args: Any): String
+    {
+        if (text.isBlank() || formats.isEmpty())
+            return text
         val translated = I18nUtil.format(text, *args)
         val offset = ((System.currentTimeMillis() / delay) % formats.size).toInt()
         return translated.mapIndexed { i, c ->

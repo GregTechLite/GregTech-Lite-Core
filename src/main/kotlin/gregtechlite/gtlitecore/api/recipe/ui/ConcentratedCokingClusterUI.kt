@@ -21,8 +21,11 @@ internal class ConcentratedCokingClusterUI<R : RecipeMap<*>>(recipeMap: R) : Rec
         setFluidSlotOverlay(GuiTextures.FURNACE_OVERLAY_2, true)
     }
 
-    override fun createJeiUITemplate(importItems: IItemHandlerModifiable, exportItems: IItemHandlerModifiable,
-                                     importFluids: FluidTankList, exportFluids: FluidTankList, yOffset: Int): ModularUI.Builder
+    override fun createJeiUITemplate(importItems: IItemHandlerModifiable,
+                                     exportItems: IItemHandlerModifiable,
+                                     importFluids: FluidTankList,
+                                     exportFluids: FluidTankList,
+                                     yOffset: Int): ModularUI.Builder
     {
         val builder = ModularUI.defaultBuilder(yOffset)
         builder.widget(ProgressWidget(200, 48 + 18, yOffset + 35, 20, 20, GTLiteGuiTextures.PROGRESS_BAR_COMPLEX_PYROLYSIS, MoveType.HORIZONTAL))
@@ -31,8 +34,11 @@ internal class ConcentratedCokingClusterUI<R : RecipeMap<*>>(recipeMap: R) : Rec
         return builder
     }
 
-    override fun addInventorySlotGroup(builder: ModularUI.Builder, itemHandler: IItemHandlerModifiable,
-                                       fluidHandler: FluidTankList, isOutputs: Boolean, yOffset: Int)
+    override fun addInventorySlotGroup(builder: ModularUI.Builder,
+                                       itemHandler: IItemHandlerModifiable,
+                                       fluidHandler: FluidTankList,
+                                       isOutputs: Boolean,
+                                       yOffset: Int)
     {
         val startInputsX = 22
         val startInputsY = yOffset + 18

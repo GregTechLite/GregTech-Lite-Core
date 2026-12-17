@@ -69,9 +69,6 @@ class WorldGeneratorTreeLemon : WorldGeneratorTreeBase("lemon", 4)
 
     override fun getItemColor(stack: ItemStack?, tintIndex: Int) = 0x87A92C
 
-    override fun getBlockColor(blockState: IBlockState?,
-                               worldIn: IBlockAccess?,
-                               blockPos: BlockPos?,
-                               tintIndex: Int) = 0x87A92C
+    override fun getBlockColor(blockState: IBlockState?, worldIn: IBlockAccess?, blockPos: BlockPos?, tintIndex: Int) = 0x87A92C
 
 }

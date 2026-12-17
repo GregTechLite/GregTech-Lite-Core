@@ -204,9 +204,13 @@ class MultiblockQuantumForceTransformer(id: ResourceLocation)
             addDurationInfo(1200, UpgradeMode.MANIPULATOR)
             addLaserHatchInfo()
             addDescriptionLine("gtlitecore.machine.quantum_force_transformer.tooltip.8")
-            addDescriptionLine(if (TooltipHelper.isCtrlDown()) {
+            addDescriptionLine(if (TooltipHelper.isCtrlDown())
+            {
                 "gtlitecore.machine.quantum_force_transformer.tooltip.9"
-            } else { "gregtech.tooltip.hold_ctrl" })
+            } else
+            {
+                "gregtech.tooltip.hold_ctrl"
+            })
         }
     }
 
@@ -316,9 +320,19 @@ class MultiblockQuantumForceTransformer(id: ResourceLocation)
         = isActive && context.camera().isBoundingBoxInFrustum(getRenderBoundingBox())
 
     @SideOnly(Side.CLIENT)
-    private fun renderForceField(buffer: BufferBuilder, cx: Double, cy: Double, cz: Double, side: Int,
-                                 minU: Double, maxU: Double, minV: Double, maxV: Double,
-                                 fx: Double, fz: Double, rx: Double, rz: Double)
+    private fun renderForceField(buffer: BufferBuilder,
+                                 cx: Double,
+                                 cy: Double,
+                                 cz: Double,
+                                 side: Int,
+                                 minU: Double,
+                                 maxU: Double,
+                                 minV: Double,
+                                 maxV: Double,
+                                 fx: Double,
+                                 fz: Double,
+                                 rx: Double,
+                                 rz: Double)
     {
         fun vertex(lx: Double, ly: Double, lz: Double, u: Double, v: Double)
         {
@@ -399,7 +413,8 @@ class MultiblockQuantumForceTransformer(id: ResourceLocation)
 
     override fun isGlobalRenderer(): Boolean = true
 
-    override fun writeToNBT(data: NBTTagCompound): NBTTagCompound {
+    override fun writeToNBT(data: NBTTagCompound): NBTTagCompound
+    {
         super.writeToNBT(data)
         val stack = installedMachine.getStackInSlot(0)
         if (!stack.isEmpty)
@@ -409,7 +424,8 @@ class MultiblockQuantumForceTransformer(id: ResourceLocation)
         return data
     }
 
-    override fun readFromNBT(data: NBTTagCompound) {
+    override fun readFromNBT(data: NBTTagCompound)
+    {
         super.readFromNBT(data)
         installedMachine.setStackInSlot(0, ItemStack.EMPTY)
         if (data.hasKey("InstalledMachine"))
@@ -484,7 +500,9 @@ class MultiblockQuantumForceTransformer(id: ResourceLocation)
                 return !installedMachine.getStackInSlot(0).isEmpty
             }
 
-        override fun findRecipe(maxVoltage: Long, inputs: IItemHandlerModifiable?, fluidInputs: IMultipleTankHandler?): Recipe?
+        override fun findRecipe(maxVoltage: Long,
+                                inputs: IItemHandlerModifiable?,
+                                fluidInputs: IMultipleTankHandler?): Recipe?
         {
             workableRecipeMaps().forEach { map ->
                 val result = map.findRecipe(maxVoltage, inputs, fluidInputs)

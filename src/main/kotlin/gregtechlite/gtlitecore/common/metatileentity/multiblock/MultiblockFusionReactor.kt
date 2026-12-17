@@ -364,7 +364,8 @@ class MultiblockFusionReactor(id: ResourceLocation, private val tier: Int)
     override fun getProgressBarCount(): Int = 2
 
     @Suppress("UnstableApiUsage")
-    override fun registerBars(templateBars: MutableList<UnaryOperator<TemplateBarBuilder>>, syncManager: PanelSyncManager)
+    override fun registerBars(templateBars: MutableList<UnaryOperator<TemplateBarBuilder>>,
+                              syncManager: PanelSyncManager)
     {
         val capacity = LongSyncValue(energyContainer::getEnergyCapacity)
         syncManager.syncValue("capacity", capacity)
@@ -492,17 +493,21 @@ class MultiblockFusionReactor(id: ResourceLocation, private val tier: Int)
 
         override fun checkRecipe(recipe: Recipe): Boolean
         {
-            if (!super.checkRecipe(recipe)) return false
+            if (!super.checkRecipe(recipe))
+                return false
 
             // If the reactor is not able to hold enough energy for it, do not run the recipe.
-            if (recipe.getProperty(FusionEUToStartProperty.getInstance(), 0)!! > energyContainer.energyCapacity) return false
+            if (recipe.getProperty(FusionEUToStartProperty.getInstance(), 0)!! > energyContainer.energyCapacity)
+                return false
 
             val heatDiff = recipe.getProperty(FusionEUToStartProperty.getInstance(), 0L)!! - heat
             // If the stored heat is >= required energy, recipe is okay to run.
-            if (heatDiff <= 0) return true
+            if (heatDiff <= 0)
+                return true
 
             // If the remaining energy needed is more than stored, do not run.
-            if (energyContainer.energyStored < heatDiff) return false
+            if (energyContainer.energyStored < heatDiff)
+                return false
 
             // Remove the energy needed.
             energyContainer.removeEnergy(heatDiff)
@@ -521,7 +526,8 @@ class MultiblockFusionReactor(id: ResourceLocation, private val tier: Int)
             ocParams.setOcAmount(min(fusionTier, ocParams.ocAmount()))
         }
 
-        override fun serializeNBT(): NBTTagCompound {
+        override fun serializeNBT(): NBTTagCompound
+        {
             val tag = super.serializeNBT()
             tag.setLong("Heat", heat)
             return tag

@@ -17,7 +17,8 @@ class DynamicItemHandlerList(vararg handlers: IItemHandler) : IItemHandlerModifi
 
     private fun handlerFor(slot: Int): Pair<IItemHandler, Int>?
     {
-        if (slot < 0) return null
+        if (slot < 0)
+            return null
         var remaining = slot
         for (handler in handlers)
         {

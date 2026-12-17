@@ -87,8 +87,10 @@ open class LargeMachineRecipeLogic(override val machine: LargeMachineMultiblockC
     override fun getOverclockingDurationFactor(): Double
         = overclockingDurationFactor(efficiency.overclockMode, maxVoltage)
 
-    override fun runOverclockingLogic(ocParams: OCParams, ocResult: OCResult,
-                                      propertyStorage: RecipePropertyStorage, maxVoltage: Long)
+    override fun runOverclockingLogic(ocParams: OCParams,
+                                      ocResult: OCResult,
+                                      propertyStorage: RecipePropertyStorage,
+                                      maxVoltage: Long)
     {
         if (machine.isSubTickOverclockingEnabled)
         {
@@ -124,8 +126,10 @@ open class LargeMachineHeatingCoilRecipeLogic(override val machine: LargeMachine
     override fun getOverclockingDurationFactor(): Double
         = LargeMachineRecipeLogic.overclockingDurationFactor(efficiency.overclockMode, maxVoltage)
 
-    override fun runOverclockingLogic(ocParams: OCParams, ocResult: OCResult,
-                                      propertyStorage: RecipePropertyStorage, maxVoltage: Long)
+    override fun runOverclockingLogic(ocParams: OCParams,
+                                      ocResult: OCResult,
+                                      propertyStorage: RecipePropertyStorage,
+                                      maxVoltage: Long)
     {
         if (machine.isSubTickOverclockingEnabled)
         {

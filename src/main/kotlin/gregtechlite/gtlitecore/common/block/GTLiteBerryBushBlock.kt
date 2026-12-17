@@ -53,7 +53,10 @@ open class GTLiteBerryBushBlock protected constructor(name: String) : GTLiteCrop
     override fun canSustainBush(state: IBlockState): Boolean
         = state.getBlock() === Blocks.DIRT || super.canSustainBush(state)
 
-    override fun getDrops(drops: NonNullList<ItemStack>, worldIn: IBlockAccess, pos: BlockPos, state: IBlockState,
+    override fun getDrops(drops: NonNullList<ItemStack>,
+                          worldIn: IBlockAccess,
+                          pos: BlockPos,
+                          state: IBlockState,
                           fortune: Int)
     {
         super.getDrops(drops, worldIn, pos, state, fortune)
@@ -119,7 +122,8 @@ open class GTLiteBerryBushBlock protected constructor(name: String) : GTLiteCrop
 
     fun getGrowthSlowdown(world: World, pos: BlockPos, state: IBlockState): Int
     {
-        if (getAge(state) == 0) return 4 // Usual value for growing crops
+        if (getAge(state) == 0)
+            return 4 // Usual value for growing crops
 
         var growthSlowdown = 320 shl getEfficiency(state)
         if (!world.isDaytime) growthSlowdown *= 2
@@ -153,8 +157,15 @@ open class GTLiteBerryBushBlock protected constructor(name: String) : GTLiteCrop
 
     override fun getMaxAge() = 2
 
-    override fun onBlockActivated(worldIn: World, pos: BlockPos, state: IBlockState, playerIn: EntityPlayer,
-                                  hand: EnumHand, facing: EnumFacing, hitX: Float, hitY: Float, hitZ: Float): Boolean
+    override fun onBlockActivated(worldIn: World,
+                                  pos: BlockPos,
+                                  state: IBlockState,
+                                  playerIn: EntityPlayer,
+                                  hand: EnumHand,
+                                  facing: EnumFacing,
+                                  hitX: Float,
+                                  hitY: Float,
+                                  hitZ: Float): Boolean
     {
         if (isMaxAge(state))
         {

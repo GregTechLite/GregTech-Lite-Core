@@ -50,16 +50,20 @@ abstract class MetaTileEntityDelegator(metaTileEntityId: ResourceLocation,
 
     protected fun <T> getDelegatedCapability(capability: Capability<T?>?, side: EnumFacing?): T?
     {
-        if (capability == null || !capabilityFilter(capability) || side == null) return null
+        if (capability == null || !capabilityFilter(capability) || side == null)
+            return null
         val delegatingFacing = getDelegatingFacing(side)
-        if (delegatingFacing == null) return null
+        if (delegatingFacing == null)
+            return null
         val te = world.getTileEntity(pos.offset(delegatingFacing))
-        if (te == null || (te is MetaTileEntityHolder && te.metaTileEntity is Delegator)) return null
+        if (te == null || (te is MetaTileEntityHolder && te.metaTileEntity is Delegator))
+            return null
         return te.getCapability(capability, delegatingFacing.opposite)
     }
 
     @SideOnly(Side.CLIENT)
-    override fun renderMetaTileEntity(renderState: CCRenderState?, translation: Matrix4?,
+    override fun renderMetaTileEntity(renderState: CCRenderState?,
+                                      translation: Matrix4?,
                                       pipeline: Array<IVertexOperation?>?)
     {
         val colouredPipeline = pipeline?.add(ColourMultiplier(

@@ -161,7 +161,9 @@ class MetaTileEntityPlasticCan(id: ResourceLocation, private val fluidFilter: IP
 
     override fun hasFrontFacing(): Boolean = false
 
-    override fun onRightClick(playerIn: EntityPlayer, hand: EnumHand, facing: EnumFacing?,
+    override fun onRightClick(playerIn: EntityPlayer,
+                              hand: EnumHand,
+                              facing: EnumFacing?,
                               hitResult: CuboidRayTraceResult?): Boolean
     {
         return if (!playerIn.getHeldItem(hand).hasCapability(
@@ -176,7 +178,9 @@ class MetaTileEntityPlasticCan(id: ResourceLocation, private val fluidFilter: IP
         }
     }
 
-    override fun onScrewdriverClick(playerIn: EntityPlayer, hand: EnumHand?, wrenchSide: EnumFacing?,
+    override fun onScrewdriverClick(playerIn: EntityPlayer,
+                                    hand: EnumHand?,
+                                    wrenchSide: EnumFacing?,
                                     hitResult: CuboidRayTraceResult?): Boolean
     {
         if (!playerIn.isSneaking)
@@ -210,7 +214,8 @@ class MetaTileEntityPlasticCan(id: ResourceLocation, private val fluidFilter: IP
     }
 
     @SideOnly(Side.CLIENT)
-    override fun renderMetaTileEntity(renderState: CCRenderState?, translation: Matrix4?,
+    override fun renderMetaTileEntity(renderState: CCRenderState?,
+                                      translation: Matrix4?,
                                       pipeline: Array<IVertexOperation?>?)
     {
         val multiplier = ColourMultiplier(ColourRGBA.multiply(

@@ -184,7 +184,10 @@ internal object BlackholeFormerRecipeProducer
         }
     }
 
-    private fun addRecipe(recipe: Recipe, shapeField: ItemStack, inputs: List<GTRecipeInput>, outputs: List<ItemStack>,
+    private fun addRecipe(recipe: Recipe,
+                          shapeField: ItemStack,
+                          inputs: List<GTRecipeInput>,
+                          outputs: List<ItemStack>,
                           category: GTRecipeCategory = GTLiteRecipeCategories.BLACKHOLE_SHAPING)
     {
         GTLiteRecipeMaps.BLACKHOLE_FORMING_RECIPES.addRecipe {

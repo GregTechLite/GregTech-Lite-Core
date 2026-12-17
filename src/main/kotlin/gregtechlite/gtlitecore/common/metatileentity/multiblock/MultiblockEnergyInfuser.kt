@@ -301,13 +301,15 @@ class MultiblockEnergyInfuser(id: ResourceLocation) : MultiblockWithDisplayBase(
         if (stack.hasCapability(CAPABILITY_ELECTRIC_ITEM, null))  // GTEU
         {
             val item = stack.getCapability(CAPABILITY_ELECTRIC_ITEM, null)
-            if (item == null) return 0
+            if (item == null)
+                return 0
             return item.charge(energyAvailable, getFloorTierByVoltage(this.energyContainer!!.inputVoltage).toInt(), true, false)
         }
         else if (stack.hasCapability(ENERGY, null))  // FE/EU/RF
         {
             val storage = stack.getCapability(ENERGY, null)
-            if (storage == null) return 0
+            if (storage == null)
+                return 0
             return insertEu(storage, energyAvailable)
         }
         return 0
@@ -318,12 +320,14 @@ class MultiblockEnergyInfuser(id: ResourceLocation) : MultiblockWithDisplayBase(
         if (stack.hasCapability(CAPABILITY_ELECTRIC_ITEM, null))  // GTEU
         {
             val item: IElectricItem? = stack.getCapability(CAPABILITY_ELECTRIC_ITEM, null)
-            if (item == null || !item.chargeable()) return true
+            if (item == null || !item.chargeable())
+                return true
             return item.charge >= item.maxCharge
         } else if (stack.hasCapability(ENERGY, null))  // FE/EU/RF
         {
             val storage = stack.getCapability(ENERGY, null)
-            if (storage == null || !storage.canReceive()) return true
+            if (storage == null || !storage.canReceive())
+                return true
             return storage.getEnergyStored() >= storage.getMaxEnergyStored()
         }
         return true

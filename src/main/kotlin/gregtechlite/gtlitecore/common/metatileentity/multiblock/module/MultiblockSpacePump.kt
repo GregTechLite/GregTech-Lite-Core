@@ -199,7 +199,8 @@ class MultiblockSpacePump(id: ResourceLocation, tier: Int, moduleTier: Int, minC
         val curOutput = FluidDisplaySyncHandler {
             if (SpacePumpRecipeFrontend.containsKey(Pair(planets[index], fluids[index])))
                 return@FluidDisplaySyncHandler SpacePumpRecipeFrontend[Pair(planets[index], fluids[index])]
-            else return@FluidDisplaySyncHandler null
+            else
+                return@FluidDisplaySyncHandler null
         }
 
         syncManager.syncValue("Output_${index}", curOutput)

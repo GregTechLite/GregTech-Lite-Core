@@ -58,7 +58,8 @@ class ItemStackMap<T>(private val nbtSensitive: Boolean = false) : AbstractMutab
 
     override fun put(key: ItemStack, value: T): T?
     {
-        if (key.isEmpty || value == null) return null
+        if (key.isEmpty || value == null)
+            return null
         val detailMap = itemMap.computeIfAbsent(key.item) { DetailMap(nbtSensitive) }
         val oldValue = detailMap.put(key, value)
         if (oldValue == null) size++
@@ -81,7 +82,8 @@ class ItemStackMap<T>(private val nbtSensitive: Boolean = false) : AbstractMutab
 
     fun computeIfAbsent(key: ItemStack, mapper: (ItemStack) -> T): T?
     {
-        if (key.isEmpty) return null
+        if (key.isEmpty)
+            return null
         val detailMap = itemMap.computeIfAbsent(key.item) { DetailMap(nbtSensitive) }
         val oldSize = size
         val result = detailMap.computeIfAbsent(key, mapper)
@@ -92,7 +94,8 @@ class ItemStackMap<T>(private val nbtSensitive: Boolean = false) : AbstractMutab
     @Suppress("UNCHECKED_CAST")
     fun merge(key: ItemStack, value: T, remapper: (T, T) -> T): T?
     {
-        if (key.isEmpty || value == null) return null
+        if (key.isEmpty || value == null)
+            return null
         val detailMap = itemMap.computeIfAbsent(key.item) { DetailMap(nbtSensitive) }
         val oldSize = size
         val result = detailMap.merge(key, value, remapper) as T?
@@ -117,36 +120,44 @@ class ItemStackMap<T>(private val nbtSensitive: Boolean = false) : AbstractMutab
 
         fun get(key: ItemStack): T?
         {
-            if (wildcard != null) return wildcard
+            if (wildcard != null)
+                return wildcard
             damageMap?.get(actualDamage(key))?.let { return it }
             tagMap?.get(key.tagCompound)?.let { return it }
             return metaMap?.get(StackMetaKey(key))
         }
 
-        fun put(key: ItemStack, value: T): T? {
-            when (getKeyType(actualDamage(key), key.tagCompound)) {
-                KeyType.NotWildcard -> {
+        fun put(key: ItemStack, value: T): T?
+        {
+            when (getKeyType(actualDamage(key), key.tagCompound))
+            {
+                KeyType.NotWildcard ->
+                {
                     if (metaMap == null) metaMap = HashMap()
                     val oldValue = metaMap!!.put(StackMetaKey(key), value)
                     if (oldValue == null) size++
                     return oldValue
                 }
-                KeyType.WildcardMeta -> {
+                KeyType.WildcardMeta ->
+                {
                     if (tagMap == null) tagMap = HashMap()
                     val oldValue = key.tagCompound?.let { tagMap!!.put(it, value) }
                     if (oldValue == null) size++
                     return oldValue
                 }
-                KeyType.WildcardTag -> {
+                KeyType.WildcardTag ->
+                {
                     if (damageMap == null) damageMap = HashMap()
                     val oldValue = damageMap!!.put(actualDamage(key), value)
                     if (oldValue == null) size++
                     return oldValue
                 }
-                KeyType.WildcardAll -> {
+                KeyType.WildcardAll ->
+                {
                     val oldValue = wildcard
                     wildcard = value
-                    if (!hasWildcard) {
+                    if (!hasWildcard)
+                    {
                         hasWildcard = true
                         size++
                     }
@@ -159,25 +170,30 @@ class ItemStackMap<T>(private val nbtSensitive: Boolean = false) : AbstractMutab
         {
             when (getKeyType(actualDamage(key), key.tagCompound))
             {
-                KeyType.NotWildcard -> {
+                KeyType.NotWildcard ->
+                {
                     val oldValue = metaMap?.remove(StackMetaKey(key))
                     if (oldValue != null) size--
                     return oldValue
                 }
-                KeyType.WildcardMeta -> {
+                KeyType.WildcardMeta ->
+                {
                     val oldValue = tagMap?.remove(key.tagCompound)
                     if (oldValue != null) size--
                     return oldValue
                 }
-                KeyType.WildcardTag -> {
+                KeyType.WildcardTag ->
+                {
                     val oldValue = damageMap?.remove(actualDamage(key))
                     if (oldValue != null) size--
                     return oldValue
                 }
-                KeyType.WildcardAll -> {
+                KeyType.WildcardAll ->
+                {
                     val oldValue = wildcard
                     wildcard = null
-                    if (hasWildcard) {
+                    if (hasWildcard)
+                    {
                         hasWildcard = false
                         size--
                     }
@@ -186,22 +202,25 @@ class ItemStackMap<T>(private val nbtSensitive: Boolean = false) : AbstractMutab
             }
         }
 
-        fun computeIfAbsent(key: ItemStack,
-                            mapper: (ItemStack) -> T) = when (getKeyType(actualDamage(key), key.tagCompound))
+        fun computeIfAbsent(key: ItemStack, mapper: (ItemStack) -> T) = when (getKeyType(actualDamage(key), key.tagCompound))
         {
-            KeyType.NotWildcard -> {
+            KeyType.NotWildcard ->
+            {
                 if (metaMap == null) metaMap = HashMap()
                 metaMap!!.computeIfAbsent(StackMetaKey(key)) { mapper(key) }
             }
-            KeyType.WildcardMeta -> {
+            KeyType.WildcardMeta ->
+            {
                 if (tagMap == null) tagMap = HashMap()
                 key.tagCompound?.let { tagMap!!.computeIfAbsent(it) { mapper(key) } }
             }
-            KeyType.WildcardTag -> {
+            KeyType.WildcardTag ->
+            {
                 if (damageMap == null) damageMap = HashMap()
                 damageMap!!.computeIfAbsent(actualDamage(key)) { mapper(key) }
             }
-            KeyType.WildcardAll -> {
+            KeyType.WildcardAll ->
+            {
                 wildcard ?: mapper(key).also {
                     wildcard = it
                     hasWildcard = true
@@ -209,23 +228,26 @@ class ItemStackMap<T>(private val nbtSensitive: Boolean = false) : AbstractMutab
             }
         }
 
-        fun merge(key: ItemStack, value: T,
-                  remapper: (T, T) -> T) = when (getKeyType(actualDamage(key), key.tagCompound))
+        fun merge(key: ItemStack, value: T, remapper: (T, T) -> T) = when (getKeyType(actualDamage(key), key.tagCompound))
         {
-            KeyType.NotWildcard -> {
+            KeyType.NotWildcard ->
+            {
                 if (metaMap == null) metaMap = HashMap()
                 value?.let { metaMap!!.merge(StackMetaKey(key), it, remapper) }
             }
-            KeyType.WildcardMeta -> {
+            KeyType.WildcardMeta ->
+            {
                 if (tagMap == null) tagMap = HashMap()
                 key.tagCompound?.let { value?.let { it1 ->
                     tagMap!!.merge(it, it1, remapper) } }
             }
-            KeyType.WildcardTag -> {
+            KeyType.WildcardTag ->
+            {
                 if (damageMap == null) damageMap = HashMap()
                 value?.let { damageMap!!.merge(actualDamage(key), it, remapper) }
             }
-            KeyType.WildcardAll -> {
+            KeyType.WildcardAll ->
+            {
                 if (wildcard == null)
                 {
                     wildcard = value
@@ -296,7 +318,8 @@ class ItemStackMap<T>(private val nbtSensitive: Boolean = false) : AbstractMutab
 
         private enum class State
         {
-            NOT_STARTED {
+            NOT_STARTED
+            {
                 override fun <T> get(iterator: DetailIterator<T>): MutableMap.MutableEntry<ItemStack, T>
                 {
                     throw AssertionError("Should not call get on NOT_STARTED")
@@ -306,7 +329,8 @@ class ItemStackMap<T>(private val nbtSensitive: Boolean = false) : AbstractMutab
                     throw AssertionError("Should not call remove on NOT_STARTED")
                 }
             },
-            WILDCARD {
+            WILDCARD
+            {
                 override fun <T> get(iterator: DetailIterator<T>): MutableMap.MutableEntry<ItemStack, T>
                 {
                     return object : MutableMap.MutableEntry<ItemStack, T>
@@ -331,7 +355,8 @@ class ItemStackMap<T>(private val nbtSensitive: Boolean = false) : AbstractMutab
                     iterator.backing.hasWildcard = false
                 }
             },
-            DAMAGE {
+            DAMAGE
+            {
                 override fun <T> get(iterator: DetailIterator<T>): MutableMap.MutableEntry<ItemStack, T>
                 {
                     val entry = checkNotNull(iterator.damageIterator).next()
@@ -344,7 +369,8 @@ class ItemStackMap<T>(private val nbtSensitive: Boolean = false) : AbstractMutab
                     checkNotNull(iterator.damageIterator).remove()
                 }
             },
-            TAG {
+            TAG
+            {
                 override fun <T> get(iterator: DetailIterator<T>): MutableMap.MutableEntry<ItemStack, T>
                 {
                     val entry = checkNotNull(iterator.tagIterator).next()
@@ -356,7 +382,8 @@ class ItemStackMap<T>(private val nbtSensitive: Boolean = false) : AbstractMutab
                     checkNotNull(iterator.tagIterator).remove()
                 }
             },
-            META {
+            META
+            {
                 override fun <T> get(iterator: DetailIterator<T>): MutableMap.MutableEntry<ItemStack, T>
                 {
                     val entry = checkNotNull(iterator.metaIterator).next()
@@ -368,7 +395,8 @@ class ItemStackMap<T>(private val nbtSensitive: Boolean = false) : AbstractMutab
                     checkNotNull(iterator.metaIterator).remove()
                 }
             },
-            DONE {
+            DONE
+            {
                 override fun <T> get(iterator: DetailIterator<T>): MutableMap.MutableEntry<ItemStack, T>
                 {
                     throw AssertionError("Should not call get on DONE")

@@ -307,7 +307,8 @@ class MultiblockQuantumTank(id: ResourceLocation) : MultiblockWithDisplayBase(id
     override fun getFrontOverlay(): ICubeRenderer = Textures.RESEARCH_STATION_OVERLAY
 
     @SideOnly(Side.CLIENT)
-    override fun renderMetaTileEntity(renderState: CCRenderState?, translation: Matrix4?,
+    override fun renderMetaTileEntity(renderState: CCRenderState?,
+                                      translation: Matrix4?,
                                       pipeline: Array<out IVertexOperation?>?)
     {
         super.renderMetaTileEntity(renderState, translation, pipeline)
@@ -315,7 +316,10 @@ class MultiblockQuantumTank(id: ResourceLocation) : MultiblockWithDisplayBase(id
     }
 
     @SideOnly(Side.CLIENT)
-    override fun addInformation(stack: net.minecraft.item.ItemStack, world: World?, tooltip: MutableList<String>, advanced: Boolean)
+    override fun addInformation(stack: net.minecraft.item.ItemStack,
+                                world: World?,
+                                tooltip: MutableList<String>,
+                                advanced: Boolean)
     {
         super.addInformation(stack, world, tooltip, advanced)
         tooltip.add(I18n.format("gtlitecore.machine.large_quantum_tank.tooltip.1"))

@@ -239,7 +239,8 @@ object SpaceElevatorRenderer
 
     private fun loadClimberModel(): ClimberModel?
     {
-        if (climberModelLoaded) return climberModel
+        if (climberModelLoaded)
+            return climberModel
         climberModelLoaded = true
 
         climberModel = runCatching {

@@ -382,7 +382,8 @@ private fun OrePrefix.addSecondaryMaterial(material: Material, amount: Long)
 private fun OrePrefix.removeSecondaryMaterial(material: Material, amount: Long)
 {
     val ms = MaterialStack(material, amount)
-    if (secondaryMaterials.contains(ms)) {
+    if (secondaryMaterials.contains(ms))
+    {
         secondaryMaterials.remove(ms)
     }
 }

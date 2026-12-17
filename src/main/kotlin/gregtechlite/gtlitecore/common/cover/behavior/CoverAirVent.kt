@@ -55,7 +55,8 @@ class CoverAirVent(definition: CoverDefinition,
                 .firstOrNull { recipe ->
                     // We check whitelist dimensions only, so if player in blacklisted dimension, then skipped.
                     val dimensions = recipe.getProperty(DimensionProperty.getInstance(), null)
-                    if (dimensions == null) return@firstOrNull false
+                    if (dimensions == null)
+                        return@firstOrNull false
 
                     dimensions.whiteListDimensions?.any { world.provider.dimension == it } ?: false
                 }

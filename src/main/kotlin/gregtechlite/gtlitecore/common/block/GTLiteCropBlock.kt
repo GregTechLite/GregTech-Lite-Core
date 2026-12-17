@@ -47,8 +47,11 @@ open class GTLiteCropBlock protected constructor(name: String) : BlockCrops()
 
     override fun getMaxAge() = 5
 
-    override fun getDrops(drops: NonNullList<ItemStack>, worldIn: IBlockAccess,
-                          pos: BlockPos, state: IBlockState, fortune: Int)
+    override fun getDrops(drops: NonNullList<ItemStack>,
+                          worldIn: IBlockAccess,
+                          pos: BlockPos,
+                          state: IBlockState,
+                          fortune: Int)
     {
         val random = if (worldIn is World) worldIn.rand else RNG
 

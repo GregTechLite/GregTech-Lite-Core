@@ -18,8 +18,14 @@ internal class BlackholeFormerUI<R : RecipeMap<*>>(recipeMap: R) : RecipeMapUI<R
         setProgressBar(GTLiteGuiTextures.PROGRESS_BAR_BLACKHOLE_FORMING, MoveType.HORIZONTAL)
     }
 
-    override fun addSlot(builder: ModularUI.Builder, x: Int, y: Int, slotIndex: Int, itemHandler: IItemHandlerModifiable?,
-                         fluidHandler: FluidTankList?, isFluid: Boolean, isOutputs: Boolean, )
+    override fun addSlot(builder: ModularUI.Builder,
+                         x: Int,
+                         y: Int,
+                         slotIndex: Int,
+                         itemHandler: IItemHandlerModifiable?,
+                         fluidHandler: FluidTankList?,
+                         isFluid: Boolean,
+                         isOutputs: Boolean,)
     {
         val slotWidget = SlotWidget(itemHandler, slotIndex, x, y, true, !isOutputs)
         if (isOutputs)

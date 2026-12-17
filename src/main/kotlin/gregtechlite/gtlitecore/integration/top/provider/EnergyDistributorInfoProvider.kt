@@ -13,8 +13,12 @@ import net.minecraft.world.World
 
 class EnergyDistributorInfoProvider : IProbeInfoProvider
 {
-    override fun addProbeInfo(mode: ProbeMode, info: IProbeInfo, player: EntityPlayer, worldIn: World,
-                              state: IBlockState, data: IProbeHitData)
+    override fun addProbeInfo(mode: ProbeMode,
+                              info: IProbeInfo,
+                              player: EntityPlayer,
+                              worldIn: World,
+                              state: IBlockState,
+                              data: IProbeHitData)
     {
         if (!state.block.hasTileEntity(state)) return
 

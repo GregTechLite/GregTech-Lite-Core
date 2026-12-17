@@ -35,8 +35,12 @@ class OreProcessorRenderer : IconRegistrar
     }
 
     @SideOnly(Side.CLIENT)
-    fun renderSided(renderState: CCRenderState?, translation: Matrix4, pipeline: Array<IVertexOperation?>?,
-                    side: EnumFacing, hasBase: Boolean, isActive: Boolean)
+    fun renderSided(renderState: CCRenderState?,
+                    translation: Matrix4,
+                    pipeline: Array<IVertexOperation?>?,
+                    side: EnumFacing,
+                    hasBase: Boolean,
+                    isActive: Boolean)
     {
         var cornerOffset: Matrix4
         when (side.axis)

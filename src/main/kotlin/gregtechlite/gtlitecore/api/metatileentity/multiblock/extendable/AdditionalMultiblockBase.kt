@@ -56,7 +56,8 @@ abstract class AdditionalMultiblockBase<T : ExtendableMultiblock<T>>(metaTileEnt
 
     protected fun isConnected(): Boolean
     {
-        if (mainController != null) return mainController!!.isWorkingEnabled()
+        if (mainController != null)
+            return mainController!!.isWorkingEnabled()
         val pendingPos = snapshotControllerPos ?: return false
         val mte = GTUtility.getMetaTileEntity(world, pendingPos)
         if (mte is ExtendableMultiblock<*>)

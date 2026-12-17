@@ -62,12 +62,8 @@ class WorldGeneratorTreeMango : WorldGeneratorTreeBase("mango", 2)
         return ItemStack.EMPTY
     }
 
-    override fun getItemColor(stack: ItemStack?,
-                              tintIndex: Int) = 0x7D921E
+    override fun getItemColor(stack: ItemStack?, tintIndex: Int) = 0x7D921E
 
-    override fun getBlockColor(blockState: IBlockState?,
-                               worldIn: IBlockAccess?,
-                               blockPos: BlockPos?,
-                               tintIndex: Int) = 0x7D921E
+    override fun getBlockColor(blockState: IBlockState?, worldIn: IBlockAccess?, blockPos: BlockPos?, tintIndex: Int) = 0x7D921E
 
 }

@@ -272,7 +272,8 @@ internal object ComponentAssemblyLineRecipeProducer
     private fun expandOreInput(variants: List<Variant>, input: GTRecipeOreInput, tier: Int): List<Variant>
     {
         val stacks = input.inputStacks
-        if (stacks.isEmpty()) return variants
+        if (stacks.isEmpty())
+            return variants
 
         val oreName = OreDictionary.getOreName(input.oreDict)
         if (oreName.startsWith("circuit"))
@@ -291,7 +292,8 @@ internal object ComponentAssemblyLineRecipeProducer
         val prefix = OreDictUnifier.getPrefix(first) ?: return variants
 
         val materials = distinctMaterials(stacks)
-        if (materials.isEmpty()) return variants
+        if (materials.isEmpty())
+            return variants
 
         return if (materials.size == 1)
         {
@@ -337,12 +339,14 @@ internal object ComponentAssemblyLineRecipeProducer
     {
         val first = inputs.firstOrNull() ?: return variants
         val stacks = first.inputStacks
-        if (stacks.isEmpty()) return variants
+        if (stacks.isEmpty())
+            return variants
 
         val prefix = OreDictUnifier.getPrefix(stacks.first()) ?: return variants
 
         val materials = distinctMaterials(stacks)
-        if (materials.isEmpty()) return variants
+        if (materials.isEmpty())
+            return variants
 
         val totalCount = inputs.sumOf { it.amount }
 
@@ -355,8 +359,12 @@ internal object ComponentAssemblyLineRecipeProducer
         }
     }
 
-    private fun addOrePart(variant: Variant, prefix: OrePrefix, material: Material,
-                           count: Int, tier: Int, forceFluid: Boolean)
+    private fun addOrePart(variant: Variant,
+                           prefix: OrePrefix,
+                           material: Material,
+                           count: Int,
+                           tier: Int,
+                           forceFluid: Boolean)
     {
         if (forceFluid)
         {
@@ -436,8 +444,7 @@ internal object ComponentAssemblyLineRecipeProducer
         }
     }
 
-    private fun addPlate(variant: Variant, material: Material, total: Long,
-                         itemAlternative: List<ItemStack>?)
+    private fun addPlate(variant: Variant, material: Material, total: Long, itemAlternative: List<ItemStack>?)
     {
         for (compressedPrefix in arrayOf(plateDense, plateDouble))
         {
@@ -455,7 +462,10 @@ internal object ComponentAssemblyLineRecipeProducer
         addFluid(variant, material, toFluidAmount(total), itemAlternative)
     }
 
-    private fun compressToHex(variant: Variant, material: Material, total: Long, hexPrefix: OrePrefix,
+    private fun compressToHex(variant: Variant,
+                              material: Material,
+                              total: Long,
+                              hexPrefix: OrePrefix,
                               itemAlternative: List<ItemStack>?)
     {
         val hexAmount = hexPrefix.getMaterialAmount(material)
@@ -479,9 +489,11 @@ internal object ComponentAssemblyLineRecipeProducer
     private fun buildItemAlternative(prefix: OrePrefix, material: Material, count: Int): List<ItemStack>?
     {
         val total = prefix.getMaterialAmount(material) * count * 64L
-        if (total <= 0) return null
+        if (total <= 0)
+            return null
 
-        val candidates = when (prefix) {
+        val candidates = when (prefix)
+        {
             in PLATE_PREFIXES -> listOf(plateDense, plateDouble, prefix)
             in WIRE_PREFIXES  -> listOf(wireGtHex, prefix)
             in CABLE_PREFIXES -> listOf(cableGtHex, prefix)
@@ -499,7 +511,8 @@ internal object ComponentAssemblyLineRecipeProducer
 
             val itemStacks = mutableListOf<ItemStack>()
             addItemStack(itemStacks, stack, total / candidateAmount)
-            if (itemStacks.isNotEmpty()) return itemStacks
+            if (itemStacks.isNotEmpty())
+                return itemStacks
         }
         return null
     }
@@ -546,8 +559,7 @@ internal object ComponentAssemblyLineRecipeProducer
             variant.genericFluids.merge(fluid.fluid, amount, Long::plus)
     }
 
-    private fun addFluid(variant: Variant, material: Material, amount: Long,
-                         itemAlternative: List<ItemStack>? = null)
+    private fun addFluid(variant: Variant, material: Material, amount: Long, itemAlternative: List<ItemStack>? = null)
     {
         if (amount <= 0) return
         variant.fluids.merge(material, amount, Long::plus)

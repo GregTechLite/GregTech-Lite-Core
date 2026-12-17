@@ -36,14 +36,18 @@ interface ReTexturedModelProvider
      * Adjusts the baked quads of the model [model] before they enter the rendering
      * pipeline, e.g. tinting or dynamic UV transformations.
      */
-    fun reBakedQuad(state: IBlockState?, side: EnumFacing?, model: ResourceLocation,
+    fun reBakedQuad(state: IBlockState?,
+                    side: EnumFacing?,
+                    model: ResourceLocation,
                     base: List<BakedQuad>): List<BakedQuad> = base
 
     /**
      * Whether the model [model] should be rendered in the render [layer], allowing
      * multi-layer rendering.
      */
-    fun shouldRenderInLayer(state: IBlockState?, side: EnumFacing?, model: ResourceLocation,
+    fun shouldRenderInLayer(state: IBlockState?,
+                            side: EnumFacing?,
+                            model: ResourceLocation,
                             layer: BlockRenderLayer): Boolean
         = state != null && state.block.canRenderInLayer(state, layer)
 

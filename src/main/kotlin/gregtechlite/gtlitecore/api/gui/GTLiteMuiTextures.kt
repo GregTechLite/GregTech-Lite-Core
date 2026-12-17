@@ -161,7 +161,11 @@ object GTLiteMuiTextures
      * @param colorType The color type (theme) of the texture.
      */
     @JvmStatic
-    fun texture(path: String, width: Int, height: Int, newWidth: Int, newHeight: Int,
+    fun texture(path: String,
+                width: Int,
+                height: Int,
+                newWidth: Int,
+                newHeight: Int,
                 colorType: ColorType? = null): Array<UITexture>
     {
         require((width % newWidth == 0) || (height % newHeight == 0))

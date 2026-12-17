@@ -33,8 +33,10 @@ class WirelessEnergyHolder(val channel: Int,
 
     override fun equals(other: Any?): Boolean
     {
-        if (this === other) return true
-        if (other !is WirelessEnergyHolder) return false
+        if (this === other)
+            return true
+        if (other !is WirelessEnergyHolder)
+            return false
         return channel == other.channel && pos == other.pos
     }
 
