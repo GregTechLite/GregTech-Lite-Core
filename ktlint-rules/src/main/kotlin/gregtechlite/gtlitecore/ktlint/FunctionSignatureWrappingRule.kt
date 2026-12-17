@@ -12,6 +12,7 @@ import com.pinterest.ktlint.rule.engine.core.api.IndentConfig.Companion.DEFAULT_
 import com.pinterest.ktlint.rule.engine.core.api.Rule
 import com.pinterest.ktlint.rule.engine.core.api.RuleAutocorrectApproveHandler
 import com.pinterest.ktlint.rule.engine.core.api.RuleId
+import com.pinterest.ktlint.rule.engine.core.api.column
 import com.pinterest.ktlint.rule.engine.core.api.editorconfig.EditorConfig
 import com.pinterest.ktlint.rule.engine.core.api.editorconfig.INDENT_SIZE_PROPERTY
 import com.pinterest.ktlint.rule.engine.core.api.editorconfig.INDENT_STYLE_PROPERTY
@@ -33,17 +34,21 @@ import org.jetbrains.kotlin.psi.KtParameter
 
 class FunctionSignatureWrappingRule
     : Rule(ruleId = RuleId("$GTLITE_RULE_SET_ID:function-signature-wrapping"),
-        about = GTLITE_RULE_ABOUT,
-        usesEditorConfigProperties = setOf(MAX_LINE_LENGTH_PROPERTY, INDENT_SIZE_PROPERTY,
-                                           INDENT_STYLE_PROPERTY)), RuleAutocorrectApproveHandler
+           about = GTLITE_RULE_ABOUT,
+           usesEditorConfigProperties = setOf(MAX_LINE_LENGTH_PROPERTY, INDENT_SIZE_PROPERTY,
+                                              INDENT_STYLE_PROPERTY)), RuleAutocorrectApproveHandler
 {
     private var maxLineLength = MAX_LINE_LENGTH_PROPERTY.defaultValue
     private var indentConfig = DEFAULT_INDENT_CONFIG
 
     private companion object
     {
-        const val WRAP_MESSAGE = "Function signature exceeds max_line_length; place each parameter on an indented line"
-        const val SINGLE_LINE_MESSAGE = "Function signature fits within max_line_length; collapse parameters to a single line"
+        const val SINGLE_LINE_MESSAGE =
+            "Function signature fits within max_line_length; collapse parameters to a single line"
+        const val HANGING_MESSAGE =
+            "Function signature exceeds max_line_length; align parameters in hanging layout"
+        const val INDENTED_MESSAGE =
+            "Hanging parameter layout exceeds max_line_length; place each parameter on an indented line"
     }
 
     override fun beforeFirstNode(editorConfig: EditorConfig)
@@ -68,32 +73,50 @@ class FunctionSignatureWrappingRule
 
         val leftParenthesis = parameterList.node.findChildByType(LPAR) ?: return
         val rightParenthesis = parameterList.node.findChildByType(RPAR) ?: return
-        val projectedLength = projectedSignatureLength(node, leftParenthesis, rightParenthesis, parameters) ?: return
+        val widths = projectedSignatureWidths(node, leftParenthesis, rightParenthesis, parameters) ?: return
 
-        if (projectedLength > maxLineLength)
+        when
         {
-            val parameterIndent = node.indentWithoutNewlinePrefix + indentConfig.indent
-            if (parameters.matchesIndentedLayout(parameterIndent, rightParenthesis)) return
-            emit(node.startOffset, WRAP_MESSAGE, true).ifAutocorrectAllowed {
-                formatIndented(parameters, rightParenthesis, parameterIndent)
+            widths.singleLineLength <= maxLineLength -> {
+                if (parameters.matchesSingleLineLayout(rightParenthesis)) return
+                emit(node.startOffset, SINGLE_LINE_MESSAGE, true).ifAutocorrectAllowed {
+                    formatSingleLine(parameters, rightParenthesis)
+                }
             }
-        }
-        else
-        {
-            if (parameters.matchesSingleLineLayout(rightParenthesis)) return
-            emit(node.startOffset, SINGLE_LINE_MESSAGE, true).ifAutocorrectAllowed {
-                formatSingleLine(parameters, rightParenthesis)
+            widths.hangingMaxLineLength <= maxLineLength -> {
+                val hangingIndent = " ".repeat(leftParenthesis.column)
+                if (parameters.matchesHangingLayout(hangingIndent, rightParenthesis)) return
+                emit(node.startOffset, HANGING_MESSAGE, true).ifAutocorrectAllowed {
+                    formatHanging(parameters, rightParenthesis, hangingIndent)
+                }
+            }
+            else -> {
+                val parameterIndent = node.indentWithoutNewlinePrefix + indentConfig.indent
+                if (parameters.matchesIndentedLayout(parameterIndent, rightParenthesis)) return
+                emit(node.startOffset, INDENTED_MESSAGE, true).ifAutocorrectAllowed {
+                    formatIndented(parameters, rightParenthesis, parameterIndent)
+                }
             }
         }
     }
 
-    private fun projectedSignatureLength(functionNode: ASTNode,
+    private fun projectedSignatureWidths(functionNode: ASTNode,
                                          leftParenthesis: ASTNode,
                                          rightParenthesis: ASTNode,
-                                         parameters: List<KtParameter>): Int?
+                                         parameters: List<KtParameter>): SignatureWidths?
     {
         val functionKeyword = functionNode.findChildByType(FUN_KEYWORD) ?: return null
-        val signatureEnd = functionNode.signatureEndOffset() ?: return null
+        val boundary = functionNode.findChildByType(BLOCK) ?: functionNode.findChildByType(EQ)
+        val lastSignatureLeaf =
+            if (boundary != null)
+            {
+                boundary.prevCodeLeaf ?: return null
+            }
+            else
+            {
+                functionNode.lastChildLeafOrSelf20
+            }
+        val signatureEnd = lastSignatureLeaf.startOffset + lastSignatureLeaf.textLength
         val fileText = functionNode.rootText()
         val lineStart =
             if (functionKeyword.startOffset == 0)
@@ -109,22 +132,34 @@ class FunctionSignatureWrappingRule
         if (prefix.contains('\n') || suffix.contains('\n')) return null
 
         val parametersLength = parameters.sumOf { it.text.length } + (parameters.size - 1) * ", ".length
-        return prefix.length + "(".length + parametersLength + ")".length + suffix.length
-    }
+        val singleLineLength = prefix.length + "(".length + parametersLength + ")".length + suffix.length
 
-    private fun ASTNode.signatureEndOffset(): Int?
-    {
-        val boundary = findChildByType(BLOCK) ?: findChildByType(EQ)
-        val lastSignatureLeaf =
-            if (boundary != null)
+        val trailingExpressionLength =
+            if (boundary?.elementType == EQ)
             {
-                boundary.prevCodeLeaf ?: return null
+                val lineEnd = fileText.indexOf('\n', signatureEnd).let { if (it < 0) fileText.length else it }
+                val contentEnd =
+                    if (lineEnd > signatureEnd && fileText[lineEnd - 1] == '\r') lineEnd - 1 else lineEnd
+                fileText.substring(signatureEnd, contentEnd).length
             }
             else
             {
-                lastChildLeafOrSelf20
+                0
             }
-        return lastSignatureLeaf.startOffset + lastSignatureLeaf.textLength
+
+        val hangingIndentLength = leftParenthesis.column
+        var hangingMaxLineLength = hangingIndentLength + parameters.first().text.length + ",".length
+        for (index in 1 until parameters.lastIndex)
+        {
+            hangingMaxLineLength =
+                maxOf(hangingMaxLineLength, hangingIndentLength + parameters[index].text.length + ",".length)
+        }
+        hangingMaxLineLength =
+            maxOf(hangingMaxLineLength,
+                  hangingIndentLength + parameters.last().text.length + ")".length + suffix.length +
+                      trailingExpressionLength)
+
+        return SignatureWidths(singleLineLength, hangingMaxLineLength)
     }
 
     private fun ASTNode.rootText(): String
@@ -135,6 +170,27 @@ class FunctionSignatureWrappingRule
             root = root.parent!!
         }
         return root.text
+    }
+
+    private fun formatHanging(parameters: List<KtParameter>,
+                              rightParenthesis: ASTNode,
+                              hangingIndent: String)
+    {
+        parameters.forEachIndexed { index, parameter ->
+            if (index == 0)
+            {
+                parameter.node.firstChildLeafOrSelf20.prevLeaf
+                    ?.takeIf { it.isWhiteSpace20 }
+                    ?.remove()
+            }
+            else
+            {
+                parameter.node.upsertWhitespaceBeforeMe("\n$hangingIndent")
+            }
+        }
+        rightParenthesis.prevLeaf
+            ?.takeIf { it.isWhiteSpace20 }
+            ?.remove()
     }
 
     private fun formatIndented(parameters: List<KtParameter>,
@@ -149,7 +205,8 @@ class FunctionSignatureWrappingRule
             ?.remove()
     }
 
-    private fun formatSingleLine(parameters: List<KtParameter>, rightParenthesis: ASTNode)
+    private fun formatSingleLine(parameters: List<KtParameter>,
+                                 rightParenthesis: ASTNode)
     {
         parameters.forEachIndexed { index, parameter ->
             if (index == 0)
@@ -168,9 +225,24 @@ class FunctionSignatureWrappingRule
             ?.remove()
     }
 
+    private fun List<KtParameter>.matchesHangingLayout(hangingIndent: String,
+                                                       rightParenthesis: ASTNode): Boolean
+    {
+        if (first().node.firstChildLeafOrSelf20.prevLeaf?.elementType != LPAR)
+            return false
+        if (drop(1).any { parameter ->
+                val whiteSpace = parameter.node.prevLeaf
+                whiteSpace == null || !whiteSpace.isWhiteSpace20 || whiteSpace.text != "\n$hangingIndent"
+            })
+        {
+            return false
+        }
+        return rightParenthesis.prevLeaf?.isWhiteSpace20 != true
+    }
+
     private fun List<KtParameter>.matchesIndentedLayout(parameterIndent: String,
-                                                        rightParenthesis: ASTNode): Boolean
-        = all { parameter ->
+                                                        rightParenthesis: ASTNode): Boolean =
+        all { parameter ->
             val whiteSpace = parameter.node.firstChildLeafOrSelf20.prevLeaf
             whiteSpace != null && whiteSpace.isWhiteSpace20 && whiteSpace.text == "\n$parameterIndent"
         } && rightParenthesis.prevLeaf?.isWhiteSpace20 != true
@@ -188,4 +260,6 @@ class FunctionSignatureWrappingRule
         }
         return rightParenthesis.prevLeaf?.isWhiteSpace20 != true
     }
+
+    private data class SignatureWidths(val singleLineLength: Int, val hangingMaxLineLength: Int)
 }

@@ -10,8 +10,12 @@ class FunctionSignatureWrappingRuleTest
 
     private companion object
     {
-        const val WRAP_MESSAGE = "Function signature exceeds max_line_length; place each parameter on an indented line"
-        const val SINGLE_LINE_MESSAGE = "Function signature fits within max_line_length; collapse parameters to a single line"
+        const val SINGLE_LINE_MESSAGE =
+            "Function signature fits within max_line_length; collapse parameters to a single line"
+        const val HANGING_MESSAGE =
+            "Function signature exceeds max_line_length; align parameters in hanging layout"
+        const val INDENTED_MESSAGE =
+            "Hanging parameter layout exceeds max_line_length; place each parameter on an indented line"
     }
 
     @Test
@@ -28,7 +32,27 @@ class FunctionSignatureWrappingRuleTest
     }
 
     @Test
-    fun `signature exceeding max line length uses indented layout`()
+    fun `signature exceeding max line length uses hanging layout when hanging fits`()
+    {
+        val code =
+            """
+            fun value(first: Int, second: String, third: Boolean): Int = 0
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun value(first: Int,
+                      second: String,
+                      third: Boolean): Int = 0
+            """.trimIndent()
+
+        assertThat(code)
+            .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 50)
+            .hasLintViolation(1, 1, HANGING_MESSAGE)
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `signature uses indented layout when hanging exceeds max line length`()
     {
         val code =
             """
@@ -43,8 +67,85 @@ class FunctionSignatureWrappingRuleTest
             """.trimIndent()
 
         assertThat(code)
+            .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 29)
+            .hasLintViolation(1, 1, INDENTED_MESSAGE)
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `hanging signature within max line length is unchanged`()
+    {
+        val code =
+            """
+            fun value(first: Int,
+                      second: String,
+                      third: Boolean): Int = 0
+            """.trimIndent()
+
+        assertThat(code)
             .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 50)
-            .hasLintViolation(1, 1, WRAP_MESSAGE)
+            .hasNoLintViolations()
+    }
+
+    @Test
+    fun `indented signature within max line length is unchanged`()
+    {
+        val code =
+            """
+            fun value(
+                first: Int,
+                second: String,
+                third: Boolean): Int = 0
+            """.trimIndent()
+
+        assertThat(code)
+            .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 29)
+            .hasNoLintViolations()
+    }
+
+    @Test
+    fun `indented layout is reflowed to hanging when hanging fits`()
+    {
+        val code =
+            """
+            fun value(
+                first: Int,
+                second: String,
+                third: Boolean): Int = 0
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun value(first: Int,
+                      second: String,
+                      third: Boolean): Int = 0
+            """.trimIndent()
+
+        assertThat(code)
+            .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 50)
+            .hasLintViolation(1, 1, HANGING_MESSAGE)
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `hanging layout is reflowed to indented when hanging exceeds max`()
+    {
+        val code =
+            """
+            fun value(first: Int,
+                      second: String,
+                      third: Boolean): Int = 0
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun value(
+                first: Int,
+                second: String,
+                third: Boolean): Int = 0
+            """.trimIndent()
+
+        assertThat(code)
+            .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 29)
+            .hasLintViolation(1, 1, INDENTED_MESSAGE)
             .isFormattedAs(formattedCode)
     }
 
@@ -90,46 +191,7 @@ class FunctionSignatureWrappingRuleTest
     }
 
     @Test
-    fun `indented signature above max line length is unchanged`()
-    {
-        val code =
-            """
-            fun value(
-                first: Int,
-                second: String,
-                third: Boolean): Int = 0
-            """.trimIndent()
-
-        assertThat(code)
-            .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 50)
-            .hasNoLintViolations()
-    }
-
-    @Test
-    fun `hanging layout exceeding max line length is reflowed to indented layout`()
-    {
-        val code =
-            """
-            fun value(first: Int,
-                      second: String,
-                      third: Boolean): Int = 0
-            """.trimIndent()
-        val formattedCode =
-            """
-            fun value(
-                first: Int,
-                second: String,
-                third: Boolean): Int = 0
-            """.trimIndent()
-
-        assertThat(code)
-            .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 50)
-            .hasLintViolation(1, 1, WRAP_MESSAGE)
-            .isFormattedAs(formattedCode)
-    }
-
-    @Test
-    fun `hanging layout within max line length collapses to a single line`()
+    fun `hanging signature within max line length collapses to a single line`()
     {
         val code =
             """
@@ -167,13 +229,13 @@ class FunctionSignatureWrappingRuleTest
             """.trimIndent()
 
         assertThat(code)
-            .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 60)
-            .hasLintViolation(2, 5, WRAP_MESSAGE)
+            .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 33)
+            .hasLintViolation(2, 5, INDENTED_MESSAGE)
             .isFormattedAs(formattedCode)
     }
 
     @Test
-    fun `example function signature is wrapped because of its indentation`()
+    fun `example function signature uses hanging layout when hanging fits`()
     {
         val code =
             """
@@ -186,10 +248,9 @@ class FunctionSignatureWrappingRuleTest
         val formattedCode =
             """
             object Loader {
-                fun loadBlockModel(
-                    iconType: MaterialIconType,
-                    iconSet: MaterialIconSet,
-                    variant: String? = null): ModelResourceLocation
+                fun loadBlockModel(iconType: MaterialIconType,
+                                   iconSet: MaterialIconSet,
+                                   variant: String? = null): ModelResourceLocation
                 {
                 }
             }
@@ -197,7 +258,55 @@ class FunctionSignatureWrappingRuleTest
 
         assertThat(code)
             .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 120)
-            .hasLintViolation(2, 5, WRAP_MESSAGE)
+            .hasLintViolation(2, 5, HANGING_MESSAGE)
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `long function type parameter uses indented layout when hanging exceeds max`()
+    {
+        val code =
+            """
+            class Holder {
+                override fun beforeVisitChildNodes(node: ASTNode, emit: (offset: Int, errorMessage: String, canBeAutoCorrected: Boolean) -> AutocorrectDecision)
+                {
+                }
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            class Holder {
+                override fun beforeVisitChildNodes(
+                    node: ASTNode,
+                    emit: (offset: Int, errorMessage: String, canBeAutoCorrected: Boolean) -> AutocorrectDecision)
+                {
+                }
+            }
+            """.trimIndent()
+
+        assertThat(code)
+            .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 120)
+            .hasLintViolation(2, 5, INDENTED_MESSAGE)
+            .isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `trailing expression body counts toward hanging line width`()
+    {
+        val code =
+            """
+            fun value(first: Int, second: Int): Int = 1234567890
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun value(
+                first: Int,
+                second: Int): Int = 1234567890
+            """.trimIndent()
+
+        assertThat(code)
+            .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 35)
+            .hasLintViolation(1, 1, INDENTED_MESSAGE)
             .isFormattedAs(formattedCode)
     }
 
