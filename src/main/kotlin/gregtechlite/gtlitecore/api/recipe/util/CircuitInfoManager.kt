@@ -69,8 +69,9 @@ fun createCircuitPatternRecipeFromItemStack(circuitItem: ItemStack,
  * @param circuitItem The item which will be scanned into the circuit pattern.
  * @param dataItem    The data container for the [circuitItem].
  */
-fun CircuitAssemblyLineRecipeBuilder.circuitInfo(circuitItem: MetaItem<*>.MetaValueItem,
-                                                 dataItem: MetaItem<*>.MetaValueItem = CIRCUIT_PATTERN): CircuitAssemblyLineRecipeBuilder
+fun CircuitAssemblyLineRecipeBuilder.circuitInfo(
+    circuitItem: MetaItem<*>.MetaValueItem,
+    dataItem: MetaItem<*>.MetaValueItem = CIRCUIT_PATTERN): CircuitAssemblyLineRecipeBuilder
 {
     circuit(createDataItemWithTag(circuitItem, dataItem))
     return this
@@ -84,8 +85,9 @@ fun CircuitAssemblyLineRecipeBuilder.circuitInfo(circuitItem: MetaItem<*>.MetaVa
  * @param circuitItem The item which will be scanned into the circuit pattern.
  * @param dataItem    The data container for the [circuitItem].
  */
-fun CircuitAssemblyLineRecipeBuilder.circuitInfo(circuitItem: ItemStack,
-                                                 dataItem: MetaItem<*>.MetaValueItem = CIRCUIT_PATTERN): CircuitAssemblyLineRecipeBuilder
+fun CircuitAssemblyLineRecipeBuilder.circuitInfo(
+    circuitItem: ItemStack,
+    dataItem: MetaItem<*>.MetaValueItem = CIRCUIT_PATTERN): CircuitAssemblyLineRecipeBuilder
 {
     circuit(createDataItemWithTagFromItemStack(circuitItem, dataItem))
     return this

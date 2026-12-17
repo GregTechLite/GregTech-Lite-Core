@@ -30,11 +30,16 @@ fun VariantBlockFactory.makeCrucibleBlock() : VariantBlock<Crucible>
 
         override fun computeVariants(): Collection<Crucible> = enumValues<Crucible>().toList()
 
-        override fun canCreatureSpawn(state: IBlockState, world: IBlockAccess, pos: BlockPos,
+        override fun canCreatureSpawn(state: IBlockState,
+                                      world: IBlockAccess,
+                                      pos: BlockPos,
                                       type: EntityLiving.SpawnPlacementType): Boolean = false
 
         @SideOnly(Side.CLIENT)
-        override fun addInformation(stack: ItemStack, world: World?, tooltip: MutableList<String>, advanced: ITooltipFlag)
+        override fun addInformation(stack: ItemStack,
+                                    world: World?,
+                                    tooltip: MutableList<String>,
+                                    advanced: ITooltipFlag)
         {
             super.addInformation(stack, world, tooltip, advanced)
             tooltip.add(I18n.format("gregtech.multiblock.blast_furnace.max_temperature",

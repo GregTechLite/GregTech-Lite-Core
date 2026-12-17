@@ -34,8 +34,11 @@ object MultiblockAutoBuilder
     data class BuildResult(val placed: Int, val firstMissing: ItemStack?)
 
     @JvmStatic
-    fun build(player: EntityPlayer, controller: MultiblockControllerBase, pattern: BlockPattern,
-              setting: MultiblockBuildSetting, mirrored: Boolean): BuildResult
+    fun build(player: EntityPlayer,
+              controller: MultiblockControllerBase,
+              pattern: BlockPattern,
+              setting: MultiblockBuildSetting,
+              mirrored: Boolean): BuildResult
     {
         val blockPatternExt = pattern as? BlockPatternExtension ?: return BuildResult(0, null)
         val blockMatches = blockPatternExt.blockMatches
@@ -214,7 +217,8 @@ object MultiblockAutoBuilder
 
     private class Ingredient(val stack: ItemStack, val fromNetwork: Boolean = false)
 
-    private fun findIngredient(player: EntityPlayer, candidates: List<ItemStack>,
+    private fun findIngredient(player: EntityPlayer,
+                               candidates: List<ItemStack>,
                                setting: MultiblockBuildSetting): Ingredient?
     {
         if (player.isCreative)
@@ -272,8 +276,10 @@ object MultiblockAutoBuilder
         return itemBlock.placeBlockAt(stack, player, world, pos, EnumFacing.UP, 0.5f, 0.5f, 0.5f, state)
     }
 
-    private fun fixFrontFacings(world: World, controller: MultiblockControllerBase,
-                                newPositions: Set<BlockPos>, positions: Set<BlockPos>)
+    private fun fixFrontFacings(world: World,
+                                controller: MultiblockControllerBase,
+                                newPositions: Set<BlockPos>,
+                                positions: Set<BlockPos>)
     {
         val facings = arrayOf(controller.frontFacing) + FACINGS
         for (pos in newPositions)

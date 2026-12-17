@@ -17,8 +17,11 @@ internal class AntimatterForgeUI<R : RecipeMap<*>>(recipeMap: R) : RecipeMapUI<R
         setItemSlotOverlay(GuiTextures.INT_CIRCUIT_OVERLAY, false)
     }
 
-    override fun createJeiUITemplate(importItems: IItemHandlerModifiable, exportItems: IItemHandlerModifiable,
-                                     importFluids: FluidTankList, exportFluids: FluidTankList, yOffset: Int): ModularUI.Builder
+    override fun createJeiUITemplate(importItems: IItemHandlerModifiable,
+                                     exportItems: IItemHandlerModifiable,
+                                     importFluids: FluidTankList,
+                                     exportFluids: FluidTankList,
+                                     yOffset: Int): ModularUI.Builder
     {
         val builder = ModularUI.builder(GuiTextures.BACKGROUND, 176, 230)
             .widget(RecipeProgressWidget(200, 92, 43, 22, 22, progressBarTexture(), progressBarMoveType(), recipeMap()))
@@ -28,8 +31,10 @@ internal class AntimatterForgeUI<R : RecipeMap<*>>(recipeMap: R) : RecipeMapUI<R
     }
 
     override fun addInventorySlotGroup(builder: ModularUI.Builder,
-                                       itemHandler: IItemHandlerModifiable, fluidHandler: FluidTankList,
-                                       isOutputs: Boolean, yOffset: Int)
+                                       itemHandler: IItemHandlerModifiable,
+                                       fluidHandler: FluidTankList,
+                                       isOutputs: Boolean,
+                                       yOffset: Int)
     {
         val startInputsX = 14
         val startInputsY1 = 9

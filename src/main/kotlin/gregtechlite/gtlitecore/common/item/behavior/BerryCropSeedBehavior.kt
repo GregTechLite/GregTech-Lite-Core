@@ -20,8 +20,14 @@ class BerryCropSeedBehavior(berryBush: GTLiteBerryBushBlock, seed: ItemStack, cr
     constructor(berryBush: GTLiteBerryBushBlock, seed: MetaItem<*>.MetaValueItem, crop: MetaItem<*>.MetaValueItem)
             : this(berryBush, seed.stack(), crop.stack())
 
-    override fun onItemUse(player: EntityPlayer, worldIn: World, pos: BlockPos, hand: EnumHand, facing: EnumFacing?,
-                           hitX: Float, hitY: Float, hitZ: Float): ActionResult<ItemStack?>?
+    override fun onItemUse(player: EntityPlayer,
+                           worldIn: World,
+                           pos: BlockPos,
+                           hand: EnumHand,
+                           facing: EnumFacing?,
+                           hitX: Float,
+                           hitY: Float,
+                           hitZ: Float): ActionResult<ItemStack?>?
     {
         if (!isBlocked(worldIn, pos, player))
         {

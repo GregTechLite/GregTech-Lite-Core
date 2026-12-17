@@ -31,10 +31,7 @@ class SheetedFrameItemBlock(private val frameBlock: BlockSheetedFrame) : ItemBlo
         return GTLiteOrePrefix.sheetedFrame.getLocalNameForItem(material)
     }
 
-    override fun addInformation(stack: ItemStack,
-                                worldIn: World?,
-                                tooltip: MutableList<String?>,
-                                flagIn: ITooltipFlag)
+    override fun addInformation(stack: ItemStack, worldIn: World?, tooltip: MutableList<String?>, flagIn: ITooltipFlag)
     {
         super.addInformation(stack, worldIn, tooltip, flagIn)
         if (ConfigHolder.misc.debug)

@@ -17,7 +17,9 @@ class GTLiteWoodStairBlock(state: IBlockState) : BlockStairs(state)
         useNeighborBrightness = true
     }
 
-    override fun doesSideBlockChestOpening(blockState: IBlockState, world: IBlockAccess,
-                                           pos: BlockPos, side: EnumFacing): Boolean = false
+    override fun doesSideBlockChestOpening(blockState: IBlockState,
+                                           world: IBlockAccess,
+                                           pos: BlockPos,
+                                           side: EnumFacing): Boolean = false
 
 }

@@ -35,8 +35,7 @@ class DimensionDisplayItemRenderer(location: ModelResourceLocation) : IItemRende
         }
     }
 
-    override fun renderItem(stack: ItemStack,
-                            transformType: ItemCameraTransforms.TransformType?)
+    override fun renderItem(stack: ItemStack, transformType: ItemCameraTransforms.TransformType?)
     {
         if (stack.item is DimensionDisplayItemBlock)
         {

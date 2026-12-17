@@ -184,7 +184,11 @@ internal object NuclearFissionRecipeProducer
      * @param isHeavyElement  If the [fissionElement] is heavy element, then the hot coolant will be supercritical liquid.
      */
     @Suppress("LocalVariableName")
-    private fun createFission(fissionElement: Material, baseVoltageTier: Int, baseDuration: Int, coolantAmount: Int, isHeavyElement: Boolean = false)
+    private fun createFission(fissionElement: Material,
+                              baseVoltageTier: Int,
+                              baseDuration: Int,
+                              coolantAmount: Int,
+                              isHeavyElement: Boolean = false)
     {
 
         /**

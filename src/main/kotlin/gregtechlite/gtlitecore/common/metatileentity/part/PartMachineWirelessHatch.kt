@@ -141,10 +141,13 @@ abstract class PartMachineWirelessHatch(id: ResourceLocation, tier: Int, initial
         writeCustomData(UPDATE_WIRELESS_BUFFER_DURATION) { it.writeInt(bufferDurationSeconds) }
     }
 
-    override fun onScrewdriverClick(playerIn: EntityPlayer, hand: EnumHand, facing: EnumFacing,
+    override fun onScrewdriverClick(playerIn: EntityPlayer,
+                                    hand: EnumHand,
+                                    facing: EnumFacing,
                                     hitResult: CuboidRayTraceResult): Boolean
     {
-        if (world.isRemote) return true
+        if (world.isRemote)
+            return true
         val newAmp = if (playerIn.isSneaking) amperage / 2 else amperage * 2
         if (newAmp != amperage && newAmp in MIN_AMPERAGE..getMaxAmperage())
         {

@@ -30,8 +30,10 @@ class FluidDisplaySyncHandler(val getter: (() -> FluidStack?)?,
     fun needsSync(): Boolean
     {
         val current = getter?.invoke()
-        if (current == cache) return false
-        if (current == null || cache == null) return true
+        if (current == cache)
+            return false
+        if (current == null || cache == null)
+            return true
         return current.amount != cache!!.amount || !current.isFluidEqual(cache)
     }
 

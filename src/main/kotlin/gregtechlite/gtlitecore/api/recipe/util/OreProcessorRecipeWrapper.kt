@@ -72,8 +72,10 @@ object OreProcessorRecipeWrapper
         return compressedOutput
     }
 
-    fun <T : RecipeBuilder<T>> doRecipe(input: List<ItemStack>, recipeMap : RecipeMap<T>,
-                                        extraFluid : List<FluidStack>?, extraItem : List<ItemStack>?) : List<ItemStack>?
+    fun <T : RecipeBuilder<T>> doRecipe(input: List<ItemStack>,
+                                        recipeMap : RecipeMap<T>,
+                                        extraFluid : List<FluidStack>?,
+                                        extraItem : List<ItemStack>?) : List<ItemStack>?
     {
         val output = mutableListOf<ItemStack>()
         var hasChanged = false

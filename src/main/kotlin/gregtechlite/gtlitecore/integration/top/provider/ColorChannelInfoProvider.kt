@@ -44,8 +44,12 @@ class ColorChannelInfoProvider : IProbeInfoProvider
         )
     }
 
-    override fun addProbeInfo(mode: ProbeMode, info: IProbeInfo, player: EntityPlayer, worldIn: World,
-                              state: IBlockState, data: IProbeHitData)
+    override fun addProbeInfo(mode: ProbeMode,
+                              info: IProbeInfo,
+                              player: EntityPlayer,
+                              worldIn: World,
+                              state: IBlockState,
+                              data: IProbeHitData)
     {
         if (!state.block.hasTileEntity(state)) return
 
@@ -101,7 +105,8 @@ class ColorChannelInfoProvider : IProbeInfoProvider
 
     private fun isImportPart(part: MetaTileEntity): Boolean
     {
-        if (part !is IMultiblockAbilityPart<*>) return false
+        if (part !is IMultiblockAbilityPart<*>)
+            return false
         return part.abilities.contains(MultiblockAbility.IMPORT_ITEMS)
                 || part.abilities.contains(MultiblockAbility.IMPORT_FLUIDS)
     }

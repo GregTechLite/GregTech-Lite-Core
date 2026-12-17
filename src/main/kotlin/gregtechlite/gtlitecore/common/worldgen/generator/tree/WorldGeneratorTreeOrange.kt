@@ -79,8 +79,10 @@ class WorldGeneratorTreeOrange : WorldGeneratorTreeBase("orange", 1)
 
     override fun getMooreRadiusAtHeight(height: Int, trunkHeight: Int): Int
     {
-        if (height == 0) return 0
-        if (height < trunkHeight + 1) return 1
+        if (height == 0)
+            return 0
+        if (height < trunkHeight + 1)
+            return 1
         return 0
     }
 
@@ -93,9 +95,6 @@ class WorldGeneratorTreeOrange : WorldGeneratorTreeBase("orange", 1)
 
     override fun getItemColor(stack: ItemStack?, tintIndex: Int) = 0x76C92C
 
-    override fun getBlockColor(blockState: IBlockState?,
-                               worldIn: IBlockAccess?,
-                               blockPos: BlockPos?,
-                               tintIndex: Int) = 0x76C92C
+    override fun getBlockColor(blockState: IBlockState?, worldIn: IBlockAccess?, blockPos: BlockPos?, tintIndex: Int) = 0x76C92C
 
 }

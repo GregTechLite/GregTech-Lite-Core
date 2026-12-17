@@ -48,7 +48,8 @@ class ReTexturedModel(val resources: Array<ResourceLocation>) : IModel
     override fun getTextures(): Collection<ResourceLocation>
         = getModels().flatMap { it.textures }.distinct()
 
-    override fun bake(state: IModelState, format: VertexFormat,
+    override fun bake(state: IModelState,
+                      format: VertexFormat,
                       bakedTextureGetter: Function<ResourceLocation, TextureAtlasSprite>): IBakedModel
         = ReTexturedBakedModel(this)
 

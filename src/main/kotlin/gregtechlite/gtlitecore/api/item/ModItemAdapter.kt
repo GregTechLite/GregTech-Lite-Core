@@ -13,7 +13,11 @@ object ModItemAdapter
         return GameRegistry.makeItemStack("$modid:$name", meta, amount, nbt)
     }
 
-    fun getOrDefault(modid: String, name: String, meta: Int = 0, amount: Int = 1, nbt: String? = null,
+    fun getOrDefault(modid: String,
+                     name: String,
+                     meta: Int = 0,
+                     amount: Int = 1,
+                     nbt: String? = null,
                      fallbackStack: ItemStack): ItemStack
         = if (Loader.isModLoaded(modid)) GameRegistry.makeItemStack("$modid:$name", meta, amount, nbt) else fallbackStack
 }

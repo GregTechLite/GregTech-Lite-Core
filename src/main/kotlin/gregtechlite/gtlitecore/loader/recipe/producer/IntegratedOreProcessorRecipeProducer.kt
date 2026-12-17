@@ -131,7 +131,8 @@ internal object IntegratedOreProcessorRecipeProducer
                    listOf(TectonicPetrotheum.getFluid(100), ZephyreanAerotheum.getFluid(250)))
 
         // Macerator -> Chemical Bath -> Macerator -> Centrifuge
-        for (fluid in listOf(DistilledWater, Mercury, SodiumPersulfate)) {
+        for (fluid in listOf(DistilledWater, Mercury, SodiumPersulfate))
+        {
             initRecipe(10, listOf(
                     OreProcessorOps(MACERATOR_RECIPES),
                     OreProcessorOps(CHEMICAL_BATH_RECIPES, listOf(fluid.getFluid(Int.MAX_VALUE))),

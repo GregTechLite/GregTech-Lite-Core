@@ -17,7 +17,11 @@ import net.minecraft.world.World
 object MultiblockBuilderHooks
 {
     @JvmStatic
-    fun onItemUseFirst(player: EntityPlayer, world: World, pos: BlockPos, side: EnumFacing, hand: EnumHand): EnumActionResult?
+    fun onItemUseFirst(player: EntityPlayer,
+                       world: World,
+                       pos: BlockPos,
+                       side: EnumFacing,
+                       hand: EnumHand): EnumActionResult?
     {
         if (!player.isSneaking)
             return null

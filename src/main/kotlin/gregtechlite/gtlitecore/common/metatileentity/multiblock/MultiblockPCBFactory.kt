@@ -194,7 +194,8 @@ class MultiblockPCBFactory<T : MultiblockPCBFactory<T>>(id: ResourceLocation)
         {
             if (structOC.checkStructure())
             {
-                if (structOC2.checkStructure()) return PERFECT_DURATION_FACTOR // 4/4
+                if (structOC2.checkStructure())
+                    return PERFECT_DURATION_FACTOR // 4/4
                 return STD_DURATION_FACTOR // 4/2
             }
             return 1.0 // 1/1
@@ -243,7 +244,8 @@ class MultiblockPCBFactory<T : MultiblockPCBFactory<T>>(id: ResourceLocation)
 
         private fun hasCoolingWater(): Boolean
         {
-            if (!structOC.checkStructure()) return false
+            if (!structOC.checkStructure())
+                return false
             val inputTank = structOC.getStructure().getAbilities(IMPORT_FLUIDS).firstOrNull() ?: return false
             val coolant = DistilledWater.getFluid(50)
             val fluid = inputTank.fluid ?: return false

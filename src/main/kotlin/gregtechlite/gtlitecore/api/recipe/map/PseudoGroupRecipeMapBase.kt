@@ -28,14 +28,19 @@ abstract class PseudoGroupRecipeMapBase<R : RecipeBuilder<R>>(
         const val MIN_CIRCUIT_VALUE = 20
     }
 
-    protected fun getRecipe(voltage: Long, exactVoltage: Boolean,
-                            inputs: List<ItemStack?>, fluidInputs: List<FluidStack?>,
-                            inputItems: List<ItemStack>, inputFluids: List<FluidStack>,
+    protected fun getRecipe(voltage: Long,
+                            exactVoltage: Boolean,
+                            inputs: List<ItemStack?>,
+                            fluidInputs: List<FluidStack?>,
+                            inputItems: List<ItemStack>,
+                            inputFluids: List<FluidStack>,
                             recipeMap: RecipeMap<R>): Recipe?
     {
         return recipeMap.find(inputItems, inputFluids) { recipe ->
-            if (exactVoltage && recipe.eUt != voltage) return@find false
-            if (recipe.eUt > voltage) return@find false
+            if (exactVoltage && recipe.eUt != voltage)
+                return@find false
+            if (recipe.eUt > voltage)
+                return@find false
             return@find recipe.matches(false, inputs, fluidInputs)
         }
     }

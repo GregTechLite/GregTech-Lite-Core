@@ -312,7 +312,8 @@ class PartMachineDualHatch(id: ResourceLocation, tier: Int, isExportHatch: Boole
     }
 
     @SideOnly(Side.CLIENT)
-    override fun renderMetaTileEntity(renderState: CCRenderState?, translation: Matrix4?,
+    override fun renderMetaTileEntity(renderState: CCRenderState?,
+                                      translation: Matrix4?,
                                       pipeline: Array<IVertexOperation?>?)
     {
         super.renderMetaTileEntity(renderState, translation, pipeline)
@@ -382,7 +383,9 @@ class PartMachineDualHatch(id: ResourceLocation, tier: Int, isExportHatch: Boole
         }
     }
     
-    override fun onScrewdriverClick(playerIn: EntityPlayer, hand: EnumHand?, facing: EnumFacing?,
+    override fun onScrewdriverClick(playerIn: EntityPlayer,
+                                    hand: EnumHand?,
+                                    facing: EnumFacing?,
                                     hitResult: CuboidRayTraceResult?): Boolean
     {
         setAutoCollapse(!autoCollapse)

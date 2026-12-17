@@ -62,7 +62,8 @@ fun Item.stack(meta: Int = 0): ItemStack = getStack(meta = meta)
  * @param count The stack size of the [ItemStack].
  * @param meta  The metadata of the [ItemStack].
  */
-fun Item.getStack(count: Int = 1, meta: Int = 0): ItemStack {
+fun Item.getStack(count: Int = 1, meta: Int = 0): ItemStack
+{
     return ItemStack(this, count, meta)
 }
 
@@ -73,7 +74,8 @@ fun Item.getStack(count: Int = 1, meta: Int = 0): ItemStack {
  * @param meta  The metadata of the [ItemStack].
  * @param tag   The nbt data of the [ItemStack].
  */
-fun Item.getStack(count: Int = 1, meta: Int = 0, tag: NBTTagCompound?): ItemStack {
+fun Item.getStack(count: Int = 1, meta: Int = 0, tag: NBTTagCompound?): ItemStack
+{
     return ItemStack(this, count, meta).apply { tagCompound = tag }
 }
 

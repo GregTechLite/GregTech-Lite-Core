@@ -61,7 +61,8 @@ class LaserDestroyerBehavior : IItemBehaviour
         fun getMiningTicks(item: ItemStack): Int
         {
             val tiers = GTLiteConfigHolder.tool.laserDestroyer.miningTiers
-            if (tiers.isEmpty()) return 0
+            if (tiers.isEmpty())
+                return 0
             return tiers[getMiningTier(item).coerceIn(0, tiers.size - 1)]
         }
 
@@ -83,15 +84,21 @@ class LaserDestroyerBehavior : IItemBehaviour
             else "metaitem.tool.laser_destroyer.speed.name.generic"
 
         @Suppress("Deprecation")
-        fun breakBlock(item: ItemStack, player: EntityPlayer, world: World, pos: BlockPos,
-                       tool: ItemStack, energyCost: Long): Boolean
+        fun breakBlock(item: ItemStack,
+                       player: EntityPlayer,
+                       world: World,
+                       pos: BlockPos,
+                       tool: ItemStack,
+                       energyCost: Long): Boolean
         {
-            if (world.isRemote) return true
+            if (world.isRemote)
+                return true
 
             val state = world.getBlockState(pos)
             val block = state.block
 
-            if (block === Blocks.AIR) return false
+            if (block === Blocks.AIR)
+                return false
 
             val soundType = block.getSoundType(state, world, pos, player)
             world.playSound(player, pos, soundType.breakSound, SoundCategory.BLOCKS, 1.0f, 1.0f)

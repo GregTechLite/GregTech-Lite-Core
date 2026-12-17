@@ -43,8 +43,7 @@ class ReTexturedBakedModel(private val baseModel: ReTexturedModel) : IBakedModel
         return quads
     }
 
-    private fun getBakedModel(model: IModel, resource: ResourceLocation,
-                              textures: Map<String, String>?): IBakedModel
+    private fun getBakedModel(model: IModel, resource: ResourceLocation, textures: Map<String, String>?): IBakedModel
     {
         if (textures.isNullOrEmpty())
             return bakedModels.getOrPut(resource) { bake(model) }

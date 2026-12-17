@@ -18,8 +18,11 @@ internal class IntegratedOreProcessorUI<R: RecipeMap<*>>(recipeMap: R) : RecipeM
         setProgressBarTexture(GuiTextures.PROGRESS_BAR_ARROW_MULTIPLE)
     }
 
-    override fun createJeiUITemplate(importItems: IItemHandlerModifiable, exportItems: IItemHandlerModifiable,
-                                     importFluids: FluidTankList, exportFluids: FluidTankList, yOffset: Int): ModularUI.Builder
+    override fun createJeiUITemplate(importItems: IItemHandlerModifiable,
+                                     exportItems: IItemHandlerModifiable,
+                                     importFluids: FluidTankList,
+                                     exportFluids: FluidTankList,
+                                     yOffset: Int): ModularUI.Builder
     {
         val builder = ModularUI.Builder(GuiTextures.BACKGROUND, 176, 156)
             .widget(RecipeProgressWidget(200, 70, 25, 22, 22, progressBarTexture(), progressBarMoveType(), recipeMap()))
@@ -29,8 +32,10 @@ internal class IntegratedOreProcessorUI<R: RecipeMap<*>>(recipeMap: R) : RecipeM
     }
 
     override fun addInventorySlotGroup(builder: ModularUI.Builder,
-                                       itemHandler: IItemHandlerModifiable, fluidHandler: FluidTankList,
-                                       isOutputs: Boolean, yOffset: Int)
+                                       itemHandler: IItemHandlerModifiable,
+                                       fluidHandler: FluidTankList,
+                                       isOutputs: Boolean,
+                                       yOffset: Int)
     {
         val startInputsX = 27
         val startInputsY = 36

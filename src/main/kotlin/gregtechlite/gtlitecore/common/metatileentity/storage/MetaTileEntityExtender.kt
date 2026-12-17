@@ -103,7 +103,7 @@ class MetaTileEntityExtender(id: ResourceLocation,
         inputFacing = EnumFacing.VALUES[buf.readByte().toInt()]
     }
 
-    override fun receiveCustomData(dataId: Int,  buf: PacketBuffer)
+    override fun receiveCustomData(dataId: Int, buf: PacketBuffer)
     {
         super.receiveCustomData(dataId, buf)
         if (dataId == UPDATE_OUTPUT_FACING)

@@ -17,7 +17,8 @@ fun MetaTileEntity.isColorChannelPart(): Boolean
     = this is IMultiblockAbilityPart<*> && (abilities.contains(MultiblockAbility.IMPORT_ITEMS) || abilities.contains(MultiblockAbility.IMPORT_FLUIDS))
 
 @SideOnly(Side.CLIENT)
-fun MetaTileEntity.renderColorChannelOverlay(renderState: CCRenderState?, translation: Matrix4?,
+fun MetaTileEntity.renderColorChannelOverlay(renderState: CCRenderState?,
+                                             translation: Matrix4?,
                                              pipeline: Array<out IVertexOperation?>?)
 {
     if (!isPainted || !isColorChannelPart()) return

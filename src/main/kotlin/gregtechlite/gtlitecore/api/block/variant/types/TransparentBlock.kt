@@ -27,7 +27,9 @@ inline fun <reified T> VariantBlockFactory.makeTransparentBlock() : VariantBlock
 
         override fun computeVariants(): Collection<T> = enumValues<T>().toList()
 
-        override fun canCreatureSpawn(state: IBlockState, world: IBlockAccess, pos: BlockPos,
+        override fun canCreatureSpawn(state: IBlockState,
+                                      world: IBlockAccess,
+                                      pos: BlockPos,
                                       type: EntityLiving.SpawnPlacementType): Boolean = false
 
         override fun getRenderLayer() = BlockRenderLayer.CUTOUT
@@ -43,7 +45,10 @@ inline fun <reified T> VariantBlockFactory.makeTransparentBlock() : VariantBlock
 
         @Suppress("Deprecation")
         @SideOnly(Side.CLIENT)
-        override fun shouldSideBeRendered(state: IBlockState, world: IBlockAccess, pos: BlockPos, side: EnumFacing): Boolean
+        override fun shouldSideBeRendered(state: IBlockState,
+                                          world: IBlockAccess,
+                                          pos: BlockPos,
+                                          side: EnumFacing): Boolean
         {
             val sideState = world.getBlockState(pos.offset(side))
             return if (sideState.getBlock() === this) getState(sideState) != getState(state)

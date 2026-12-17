@@ -138,7 +138,10 @@ object MultiblockBuilderSettingsBehavior : IItemBehaviour, ItemUIFactory
         return panel
     }
 
-    private fun numericRow(labelKey: String, value: IntSyncValue, min: Int, max: Int,
+    private fun numericRow(labelKey: String,
+                           value: IntSyncValue,
+                           min: Int,
+                           max: Int,
                            parentWidget: Widget<*>? = null): Flow
     {
         val row = Flow.row()

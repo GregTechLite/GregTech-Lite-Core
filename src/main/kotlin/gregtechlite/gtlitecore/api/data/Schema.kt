@@ -11,7 +11,8 @@ data class Schema<T>(val name: String, val initial: T, val strategy: CheckStrate
 {
     companion object
     {
-        fun <T : DiffObservable<D>, D> diff(name: String = "", initial: T,
+        fun <T : DiffObservable<D>, D> diff(name: String = "",
+                                            initial: T,
                                             dataWriter: (PacketBuffer, T) -> Unit,
                                             dataReader: (PacketBuffer) -> T): Schema<T>
             = Schema(name, initial, CheckStrategy.AlwaysUpdate,

@@ -33,7 +33,8 @@ object IconLoader
     fun setCustomIcon(resourcePath: String?): Boolean
     {
         val resource = IconLoader::class.java.classLoader.getResourceAsStream(resourcePath)
-        if (resource == null) return false
+        if (resource == null)
+            return false
         try
         {
             val image = ImageIO.read(resource)

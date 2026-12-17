@@ -5,6 +5,7 @@ import org.jetbrains.gradle.ext.compiler
 import org.jetbrains.gradle.ext.runConfigurations
 import org.jetbrains.gradle.ext.settings
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jlleitschuh.gradle.ktlint.KtlintExtension
 import kotlin.reflect.KProperty
 
 plugins {
@@ -18,6 +19,7 @@ plugins {
     alias(libs.plugins.curseGradle)
     alias(libs.plugins.dokka)
     alias(libs.plugins.shadow)
+    alias(libs.plugins.ktlint)
 }
 
 // region Gradle Properties
@@ -52,6 +54,7 @@ val embed = "embed"
 group = modGroup
 version = modVersion
 
+@Suppress("UnstableApiUsage")
 configurations {
     val embed = create(embed)
     implementation {
@@ -177,6 +180,7 @@ repositories {
             includeGroup("net.morphismmc")
         }
     }
+    mavenCentral()
 }
 
 dependencies {
@@ -233,6 +237,8 @@ dependencies {
 
     compileOnlyApi(libs.jetbrainsAnnotations)
     annotationProcessor(libs.jetbrainsAnnotations)
+
+    ktlintRuleset("gregtechlite.gtlitecore:ktlint-rules:1.0.0")
 }
 
 fun DependencyHandler.deobf(dependencyNotation: Any): Any {
@@ -250,6 +256,7 @@ fun DependencyHandler.deobf(dependencyNotation: Any): Any {
     return rfg.deobf(depSpec)
 }
 
+@Suppress("UnstableApiUsage")
 configurations {
     compileOnly {
         // For collections, we use kotlin native or fastutil and guava but not trove4j.
@@ -344,6 +351,32 @@ tasks.withType<Jar> {
         }
         attributes(attributes)
     }
+}
+
+// endregion
+
+// region Code Style
+
+configure<KtlintExtension> {
+    version.set(libs.versions.ktlintCli.get())
+}
+
+// Format Kotlin sources before compiling them.
+tasks.named("compileKotlin") {
+    dependsOn("ktlintMainSourceSetFormat")
+}
+
+tasks.named("compileTestKotlin") {
+    dependsOn("ktlintTestSourceSetFormat")
+}
+
+// Keep checks after formatting when both are requested in one build.
+tasks.named("ktlintMainSourceSetCheck") {
+    mustRunAfter("ktlintMainSourceSetFormat")
+}
+
+tasks.named("ktlintTestSourceSetCheck") {
+    mustRunAfter("ktlintTestSourceSetFormat")
 }
 
 // endregion

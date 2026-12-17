@@ -77,8 +77,7 @@ object MultiblockCasingTextureResolver
         controllers.keys.retainAll(formedControllers)
     }
 
-    private fun resolveCasings(controller: MultiblockControllerBase,
-                               world: World): Map<BlockPos, String>?
+    private fun resolveCasings(controller: MultiblockControllerBase, world: World): Map<BlockPos, String>?
     {
         val texture = runCatching { controller.getBaseTexture(null).particleSprite.iconName }.getOrNull()
             ?: return null
@@ -87,7 +86,8 @@ object MultiblockCasingTextureResolver
             controller.structurePattern
         } ?: return null
         if (pattern.checkPatternFastAt(world, controller.pos, controller.frontFacing.opposite,
-                controller.upwardsFacing, controller.allowsFlip()) == null) return null
+                controller.upwardsFacing, controller.allowsFlip()) == null)
+            return null
 
         return pattern.cache.long2ObjectEntrySet()
             .filter { it.value.blockState.block is ReTexturableCasing }

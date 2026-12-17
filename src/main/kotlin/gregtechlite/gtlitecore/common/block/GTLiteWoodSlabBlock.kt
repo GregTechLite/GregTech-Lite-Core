@@ -104,8 +104,10 @@ abstract class GTLiteWoodSlabBlock : BlockSlab(Material.WOOD)
         override fun createBlockState(): BlockStateContainer
             = BlockStateContainer(this, HALF, VARIANT)
 
-        override fun doesSideBlockChestOpening(blockState: IBlockState, world: IBlockAccess,
-                                               pos: BlockPos, side: EnumFacing): Boolean = false
+        override fun doesSideBlockChestOpening(blockState: IBlockState,
+                                               world: IBlockAccess,
+                                               pos: BlockPos,
+                                               side: EnumFacing): Boolean = false
 
     }
 }

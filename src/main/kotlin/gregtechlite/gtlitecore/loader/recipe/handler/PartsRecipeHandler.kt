@@ -305,7 +305,8 @@ object PartsRecipeHandler
             HexagonalSiliconNitride -> OreDictUnifier.registerOre(lensStack, craftingLens, Color.Purple)
 
             // Default behaviour for determining lens color, left for CrT.
-            else -> {
+            else ->
+            {
 
                 val dyeColor = determineDyeColor(material.materialRGB)
                 val colorMaterial = Color.COLORS[dyeColor]

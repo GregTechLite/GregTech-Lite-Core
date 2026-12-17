@@ -57,7 +57,8 @@ class MachineMobSlaughter(id: ResourceLocation, tier: Int) : TieredMetaTileEntit
         {
             val maxByEnergy = (energyContainer.energyStored / energyConsumedPerKill).toInt()
             val fluid = fluidTank.fluid ?: return MOBS_PER_CYCLE.coerceAtMost(maxByEnergy)
-            if (!fluid.isFluidEqual(NitrousOxide.getFluid(1))) {
+            if (!fluid.isFluidEqual(NitrousOxide.getFluid(1)))
+            {
                 return MOBS_PER_CYCLE.coerceAtMost(maxByEnergy)
             }
             val bonus = fluid.amount.coerceAtMost(MAX_N2O_BONUS)
@@ -74,7 +75,8 @@ class MachineMobSlaughter(id: ResourceLocation, tier: Int) : TieredMetaTileEntit
 
     override fun createMetaTileEntity(te: IGregTechTileEntity) = MachineMobSlaughter(metaTileEntityId, tier)
 
-    override fun update() {
+    override fun update()
+    {
         super.update()
         if (world.isRemote) return
         val canWork = energyContainer.energyStored >= energyConsumedPerKill && isBlockRedstonePowered
@@ -156,8 +158,10 @@ class MachineMobSlaughter(id: ResourceLocation, tier: Int) : TieredMetaTileEntit
     }
 
     @SideOnly(Side.CLIENT)
-    override fun renderMetaTileEntity(renderState: CCRenderState?, translation: Matrix4?,
-                                      pipeline: Array<IVertexOperation?>?) {
+    override fun renderMetaTileEntity(renderState: CCRenderState?,
+                                      translation: Matrix4?,
+                                      pipeline: Array<IVertexOperation?>?)
+    {
         super.renderMetaTileEntity(renderState, translation, pipeline)
         GTLiteOverlays.MOB_SLAUGHTER_OVERLAY.renderOrientedState(renderState, translation, pipeline, Cuboid6.full,
              frontFacing, isWorking, true)

@@ -34,7 +34,9 @@ inline fun <reified T> VariantBlockFactory.makeMetalCutoutBlock() : VariantBlock
         @SideOnly(Side.CLIENT)
         override fun getRenderLayer(): BlockRenderLayer = BlockRenderLayer.CUTOUT
 
-        override fun canCreatureSpawn(state: IBlockState, world: IBlockAccess, pos: BlockPos,
+        override fun canCreatureSpawn(state: IBlockState,
+                                      world: IBlockAccess,
+                                      pos: BlockPos,
                                       type: EntityLiving.SpawnPlacementType): Boolean = false
     }
 }

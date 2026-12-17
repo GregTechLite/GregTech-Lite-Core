@@ -97,7 +97,8 @@ class FoodBehavior(var foodLevel: Int,
             val containedStack = stackSupplier.invoke()!!.copy()
             if (!player.capabilities.isCreativeMode)
             {
-                if (stack.isEmpty) return containedStack
+                if (stack.isEmpty)
+                    return containedStack
                     
                 if (!player.inventory.addItemStackToInventory(containedStack))
                     player.dropItem(containedStack, false, false)
@@ -112,13 +113,16 @@ class FoodBehavior(var foodLevel: Int,
         val template = "gtlitecore.tooltip.food.eating_duration"
         when (eatingDuration)
         {
-            in 1.t..19.t -> {
+            in 1.t..19.t ->
+            {
                 lines.add(I18n.format(template, eatingDuration) + I18n.format("$template.tick"))
             }
-            in 1.s.. 59.s -> { // 1 sec = 20 tick
+            in 1.s.. 59.s ->
+            { // 1 sec = 20 tick
                 lines.add(I18n.format(template, eatingDuration / 20) + I18n.format("$template.second"))
             }
-            else -> { // 1 min = 60 sec = 1200 tick
+            else ->
+            { // 1 min = 60 sec = 1200 tick
                 lines.add(I18n.format(template, eatingDuration / 1200) + I18n.format("$template.minute"))
             }
         }
@@ -136,13 +140,16 @@ class FoodBehavior(var foodLevel: Int,
                 val effectType = "gtlitecore.tooltip.food.potion_effect.type"
                 when (effect.duration)
                 {
-                    in 1.t..19.t -> {
+                    in 1.t..19.t ->
+                    {
                         lines.add(I18n.format("$effectType.tick", effectName, effectLevel, effect.duration, 100 - it.chance))
                     }
-                    in 1.s.. 59.s -> { // 1 sec = 20 tick
+                    in 1.s.. 59.s ->
+                    { // 1 sec = 20 tick
                         lines.add(I18n.format("$effectType.second", effectName, effectLevel, effect.duration / 20, 100 - it.chance))
                     }
-                    else -> { // 1 min = 60 sec = 1200 tick
+                    else ->
+                    { // 1 min = 60 sec = 1200 tick
                         lines.add(I18n.format("$effectType.minute", effectName, effectLevel, effect.duration / 1200, 100 - it.chance))
                     }
                 }

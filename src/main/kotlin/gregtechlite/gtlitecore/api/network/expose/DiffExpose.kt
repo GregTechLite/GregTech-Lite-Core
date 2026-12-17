@@ -15,7 +15,10 @@ class DiffExpose<T : DiffObservable<D>, D>(override val name: String,
 
     override fun writeValue(buf: PacketBuffer) = schema.dataWriter(buf, handler.value)
 
-    override fun readValue(buf: PacketBuffer) { handler.apply(schema.dataReader(buf)) }
+    override fun readValue(buf: PacketBuffer)
+    {
+        handler.apply(schema.dataReader(buf))
+    }
 
     override fun isDifferential(): Boolean = true
 

@@ -96,7 +96,11 @@ object GTLiteMetaOreDictItems
         MILK_POWDER = item(27, "milk", 0xFFFFFF, ROUGH, dust)
     }
 
-    private fun item(id: Int, name: String, color: Int, iconSet: MaterialIconSet, prefix: OrePrefix,
+    private fun item(id: Int,
+                     name: String,
+                     color: Int,
+                     iconSet: MaterialIconSet,
+                     prefix: OrePrefix,
                      formula: String? = null)
         = ORE_DICT_ITEMS.addOreDictItem(id, name, color, iconSet, prefix, formula)
 

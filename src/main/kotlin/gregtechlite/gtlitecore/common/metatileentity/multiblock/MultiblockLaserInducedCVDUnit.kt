@@ -97,9 +97,13 @@ class MultiblockLaserInducedCVDUnit(id: ResourceLocation) : LargeMachineMultiblo
             addParallelInfo(8, UpgradeMode.PUMP_CASING)
             addDurationInfo(400, UpgradeMode.EMITTER_CASING, UpgradeMode.SENSOR_CASING)
             addEnergyInfo(35)
-            addDescriptionLine(if (TooltipHelper.isCtrlDown()) {
+            addDescriptionLine(if (TooltipHelper.isCtrlDown())
+            {
                 "gtlitecore.machine.laser_induced_cvd_unit.tooltip.3"
-            } else { "gregtech.tooltip.hold_ctrl" })
+            } else
+            {
+                "gregtech.tooltip.hold_ctrl"
+            })
         }
     }
 

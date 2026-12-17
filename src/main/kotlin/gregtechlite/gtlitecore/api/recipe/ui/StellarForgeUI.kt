@@ -23,8 +23,11 @@ internal class StellarForgeUI<R: RecipeMap<*>>(recipeMap: R) : RecipeMapUI<R>(re
         setProgressBar(GTLiteGuiTextures.PROGRESS_BAR_NOVA_EXPLOSION, ProgressWidget.MoveType.HORIZONTAL)
     }
 
-    override fun createJeiUITemplate(importItems: IItemHandlerModifiable, exportItems: IItemHandlerModifiable,
-                                     importFluids: FluidTankList, exportFluids: FluidTankList, yOffset: Int): ModularUI.Builder
+    override fun createJeiUITemplate(importItems: IItemHandlerModifiable,
+                                     exportItems: IItemHandlerModifiable,
+                                     importFluids: FluidTankList,
+                                     exportFluids: FluidTankList,
+                                     yOffset: Int): ModularUI.Builder
     {
         val builder = ModularUI.Builder(GuiTextures.BACKGROUND, 176, 176 + 18 * 2 + 18)
             .widget(RecipeProgressWidget(200, 74, 50, 21, 21, progressBarTexture(), progressBarMoveType(), recipeMap()))
@@ -34,8 +37,10 @@ internal class StellarForgeUI<R: RecipeMap<*>>(recipeMap: R) : RecipeMapUI<R>(re
     }
 
     override fun addInventorySlotGroup(builder: ModularUI.Builder,
-                                       itemHandler: IItemHandlerModifiable, fluidHandler: FluidTankList,
-                                       isOutputs: Boolean, yOffset: Int)
+                                       itemHandler: IItemHandlerModifiable,
+                                       fluidHandler: FluidTankList,
+                                       isOutputs: Boolean,
+                                       yOffset: Int)
     {
         val startInputsX = 14
         val startInputsY1 = 9

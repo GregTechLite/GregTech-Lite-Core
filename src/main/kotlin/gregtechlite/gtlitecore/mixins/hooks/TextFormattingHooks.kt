@@ -14,7 +14,8 @@ object TextFormattingHooks
      * @param metricSuffixChars     The suffix characters, read from the target class.
      */
     @JvmStatic
-    fun formatBigIntToCompactString(value0: BigInteger, precision: Int,
+    fun formatBigIntToCompactString(value0: BigInteger,
+                                    precision: Int,
                                     metricBigSuffixValues: Array<BigInteger>,
                                     metricSuffixChars: CharArray): String
     {

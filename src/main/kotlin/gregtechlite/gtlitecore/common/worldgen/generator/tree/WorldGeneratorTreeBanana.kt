@@ -86,7 +86,8 @@ class WorldGeneratorTreeBanana : WorldGeneratorTreeBase("banana", 0)
 
     override fun generateTrunk(worldIn: World,
                                blockPos: BlockPos.MutableBlockPos,
-                               maxHeight: Int, rand: Random?,
+                               maxHeight: Int,
+                               rand: Random?,
                                notifier: (World?, BlockPos?, IBlockState?) -> Unit)
     {
         val upNBlockPos = blockPos.copy()
@@ -114,9 +115,6 @@ class WorldGeneratorTreeBanana : WorldGeneratorTreeBase("banana", 0)
 
     override fun getItemColor(stack: ItemStack?, tintIndex: Int) = 0x396A2E
 
-    override fun getBlockColor(blockState: IBlockState?,
-                               worldIn: IBlockAccess?,
-                               blockPos: BlockPos?,
-                               tintIndex: Int) = 0x396A2E
+    override fun getBlockColor(blockState: IBlockState?, worldIn: IBlockAccess?, blockPos: BlockPos?, tintIndex: Int) = 0x396A2E
 
 }

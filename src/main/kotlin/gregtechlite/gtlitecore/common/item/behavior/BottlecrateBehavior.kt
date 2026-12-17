@@ -10,7 +10,8 @@ class BottlecrateBehavior(val color: Long = 0xFFFFFFFF) : IItemBehaviour
     {
         fun canInsertInto(stack: ItemStack): Boolean
         {
-            if (stack.isEmpty) return false
+            if (stack.isEmpty)
+                return false
             val item = stack.item
             if (item is MetaItem<*>)
             {
@@ -22,7 +23,8 @@ class BottlecrateBehavior(val color: Long = 0xFFFFFFFF) : IItemBehaviour
 
         fun getColor(stack: ItemStack): Long
         {
-            if (stack.isEmpty) return 0xFFFFFFFF
+            if (stack.isEmpty)
+                return 0xFFFFFFFF
             val item = stack.item
             if (item is MetaItem<*>)
             {

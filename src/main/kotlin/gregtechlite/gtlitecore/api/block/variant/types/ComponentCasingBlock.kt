@@ -58,7 +58,9 @@ abstract class ComponentCasingBlock<T> : VariantBlock<T>(Material.IRON), ReTextu
     override fun canRenderInLayer(state: IBlockState, layer: BlockRenderLayer): Boolean
         = layer == BlockRenderLayer.CUTOUT || layer == BlockRenderLayer.TRANSLUCENT
 
-    override fun canCreatureSpawn(state: IBlockState, world: IBlockAccess, pos: BlockPos,
+    override fun canCreatureSpawn(state: IBlockState,
+                                  world: IBlockAccess,
+                                  pos: BlockPos,
                                   type: EntityLiving.SpawnPlacementType): Boolean = false
 }
 

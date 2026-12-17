@@ -51,9 +51,15 @@ class BlockBottlecrate : BlockHorizontal(Material.WOOD)
 
     override fun createBlockState(): BlockStateContainer = BlockStateContainer(this, FACING)
 
-    override fun getStateForPlacement(world: World, pos: BlockPos, facing: EnumFacing,
-                                      hitX: Float, hitY: Float, hitZ: Float, meta: Int,
-                                      placer: EntityLivingBase, hand: EnumHand): IBlockState
+    override fun getStateForPlacement(world: World,
+                                      pos: BlockPos,
+                                      facing: EnumFacing,
+                                      hitX: Float,
+                                      hitY: Float,
+                                      hitZ: Float,
+                                      meta: Int,
+                                      placer: EntityLivingBase,
+                                      hand: EnumHand): IBlockState
         = defaultState.withProperty(FACING, placer.horizontalFacing.opposite)
 
     @Deprecated("Deprecated in Java")
@@ -65,17 +71,26 @@ class BlockBottlecrate : BlockHorizontal(Material.WOOD)
 
     override fun getMetaFromState(state: IBlockState): Int = state.getValue(FACING).horizontalIndex
 
-    override fun onBlockActivated(worldIn: World, pos: BlockPos, state: IBlockState,
-                                  playerIn: EntityPlayer, hand: EnumHand, facing: EnumFacing,
-                                  hitX: Float, hitY: Float, hitZ: Float): Boolean
+    override fun onBlockActivated(worldIn: World,
+                                  pos: BlockPos,
+                                  state: IBlockState,
+                                  playerIn: EntityPlayer,
+                                  hand: EnumHand,
+                                  facing: EnumFacing,
+                                  hitX: Float,
+                                  hitY: Float,
+                                  hitZ: Float): Boolean
     {
-        if (worldIn.isRemote) return true
+        if (worldIn.isRemote)
+            return true
 
         val te = worldIn.getTileEntity(pos)
-        if (te !is TileEntityBlockcrate) return false
+        if (te !is TileEntityBlockcrate)
+            return false
 
         val bottlecrate = te as TileEntityBlockcrate?
-        if (bottlecrate == null) return false
+        if (bottlecrate == null)
+            return false
 
         val heldItem = playerIn.getHeldItem(hand)
         var hitSlot = -1
@@ -126,9 +141,13 @@ class BlockBottlecrate : BlockHorizontal(Material.WOOD)
 
     @Suppress("Deprecation")
     @Deprecated("Deprecated in Java")
-    override fun addCollisionBoxToList(state: IBlockState, worldIn: World, pos: BlockPos,
-                                       entityBox: AxisAlignedBB, collidingBoxes: MutableList<AxisAlignedBB?>,
-                                       entityIn: Entity?, isActualState: Boolean)
+    override fun addCollisionBoxToList(state: IBlockState,
+                                       worldIn: World,
+                                       pos: BlockPos,
+                                       entityBox: AxisAlignedBB,
+                                       collidingBoxes: MutableList<AxisAlignedBB?>,
+                                       entityIn: Entity?,
+                                       isActualState: Boolean)
     {
         val facing = state.getValue(FACING)
         CRATE_AABB.forEachIndexed { i, boundingBox ->
@@ -151,11 +170,15 @@ class BlockBottlecrate : BlockHorizontal(Material.WOOD)
 
     @Suppress("Deprecation")
     @Deprecated("Deprecated in Java")
-    override fun collisionRayTrace(blockState: IBlockState, worldIn: World, pos: BlockPos,
-                                   start: Vec3d, end: Vec3d): RayTraceResult?
+    override fun collisionRayTrace(blockState: IBlockState,
+                                   worldIn: World,
+                                   pos: BlockPos,
+                                   start: Vec3d,
+                                   end: Vec3d): RayTraceResult?
     {
         val te = worldIn.getTileEntity(pos)
-        if (te !is TileEntityBlockcrate) return super.collisionRayTrace(blockState, worldIn, pos, start, end)
+        if (te !is TileEntityBlockcrate)
+            return super.collisionRayTrace(blockState, worldIn, pos, start, end)
 
         val facing = blockState.getValue(FACING)
         val inventory = te.inventory
@@ -229,7 +252,8 @@ class BlockBottlecrate : BlockHorizontal(Material.WOOD)
 
     private fun canInsertIntoBlock(stack: ItemStack): Boolean
     {
-        if (stack.isEmpty) return false
+        if (stack.isEmpty)
+            return false
         val handler = FluidUtil.getFluidHandler(stack)
         return handler != null || BottlecrateBehavior.canInsertInto(stack)
     }

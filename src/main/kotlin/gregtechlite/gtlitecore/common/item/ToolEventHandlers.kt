@@ -125,13 +125,16 @@ object ToolEventHandlers
     {
         val item = GTLiteMetaItems.MAGICBOOK.stack()
         // Hand
-        if (player.heldItemMainhand.isItemEqual(item)) return true
-        if (player.heldItemOffhand.isItemEqual(item)) return true
+        if (player.heldItemMainhand.isItemEqual(item))
+            return true
+        if (player.heldItemOffhand.isItemEqual(item))
+            return true
 
         // Inventory
         for (i in 0 until player.inventory.inventoryStackLimit)
         {
-            if (player.inventory.getStackInSlot(i).isItemEqual(item)) return true
+            if (player.inventory.getStackInSlot(i).isItemEqual(item))
+                return true
         }
 
         // Bauble Inventory
@@ -140,7 +143,8 @@ object ToolEventHandlers
             val baubleInventory = BaublesApi.getBaublesHandler(player) ?: return false
             for (i in 0 until baubleInventory.slots)
             {
-                if (baubleInventory.getStackInSlot(i).isItemEqual(item)) return true
+                if (baubleInventory.getStackInSlot(i).isItemEqual(item))
+                    return true
             }
         }
 

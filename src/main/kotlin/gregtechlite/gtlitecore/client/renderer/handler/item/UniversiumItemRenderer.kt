@@ -150,7 +150,8 @@ class UniversiumItemRenderer : WrappedItemRenderer
         when (transformType)
         {
             // Ground
-            TransformType.GROUND -> {
+            TransformType.GROUND ->
+            {
                 if (entityPos != null)
                 {
                     CosmicShaderHelper.setLightFromLocation(world, entityPos!!)
@@ -162,7 +163,8 @@ class UniversiumItemRenderer : WrappedItemRenderer
             TransformType.THIRD_PERSON_RIGHT_HAND,
             TransformType.FIRST_PERSON_LEFT_HAND,
             TransformType.FIRST_PERSON_RIGHT_HAND,
-            TransformType.HEAD -> {
+            TransformType.HEAD ->
+            {
                 if (renderEntity != null)
                 {
                     CosmicShaderHelper.setLightFromLocation(world, entityPos!!)

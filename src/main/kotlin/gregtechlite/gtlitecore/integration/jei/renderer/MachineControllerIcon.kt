@@ -65,5 +65,8 @@ class MachineControllerIcon(metaTileEntity: MetaTileEntity, private val badge: I
 }
 
 @SideOnly(Side.CLIENT)
-fun MetaTileEntity.controllerIcon(badge: IDrawable? = null, width: Int = 16, height: Int = 16, badgeInset: Int = 0): MachineControllerIcon
+fun MetaTileEntity.controllerIcon(badge: IDrawable? = null,
+                                  width: Int = 16,
+                                  height: Int = 16,
+                                  badgeInset: Int = 0): MachineControllerIcon
     = MachineControllerIcon(this, badge, width, height, badgeInset)

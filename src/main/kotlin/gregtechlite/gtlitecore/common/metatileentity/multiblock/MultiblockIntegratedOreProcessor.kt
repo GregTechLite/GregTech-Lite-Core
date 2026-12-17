@@ -123,7 +123,9 @@ class MultiblockIntegratedOreProcessor(id: ResourceLocation)
     override fun getFrontOverlay(): ICubeRenderer = GTLiteOverlays.INTEGRATED_ORE_PROCESSOR_OVERLAY
 
     @SideOnly(Side.CLIENT)
-    override fun renderMetaTileEntity(renderState: CCRenderState?, translation: Matrix4, pipeline: Array<IVertexOperation?>?)
+    override fun renderMetaTileEntity(renderState: CCRenderState?,
+                                      translation: Matrix4,
+                                      pipeline: Array<IVertexOperation?>?)
     {
         super.renderMetaTileEntity(renderState, translation, pipeline)
         GTLiteTextures.ORE_PROCESSOR_CONTROLLER.renderSided(renderState, translation, pipeline, frontFacing, isStructureFormed, recipeMapWorkable.isActive)
@@ -156,7 +158,10 @@ class MultiblockIntegratedOreProcessor(id: ResourceLocation)
 
     override fun getBreakdownSound(): SoundEvent = GTSoundEvents.BREAKDOWN_ELECTRICAL
 
-    override fun onRightClick(playerIn: EntityPlayer, hand: EnumHand?, facing: EnumFacing?, hitResult: CuboidRayTraceResult?): Boolean
+    override fun onRightClick(playerIn: EntityPlayer,
+                              hand: EnumHand?,
+                              facing: EnumFacing?,
+                              hitResult: CuboidRayTraceResult?): Boolean
     {
         return onControllerInteract(playerIn) || super.onRightClick(playerIn, hand, facing, hitResult)
     }
@@ -166,12 +171,18 @@ class MultiblockIntegratedOreProcessor(id: ResourceLocation)
         onControllerInteract(player)
     }
 
-    override fun onWrenchClick(playerIn: EntityPlayer, hand: EnumHand?, wrenchSide: EnumFacing?, hitResult: CuboidRayTraceResult?): Boolean
+    override fun onWrenchClick(playerIn: EntityPlayer,
+                               hand: EnumHand?,
+                               wrenchSide: EnumFacing?,
+                               hitResult: CuboidRayTraceResult?): Boolean
     {
         return onControllerInteract(playerIn) || super.onWrenchClick(playerIn, hand, wrenchSide, hitResult)
     }
 
-    override fun onScrewdriverClick(playerIn: EntityPlayer, hand: EnumHand?, facing: EnumFacing?, hitResult: CuboidRayTraceResult?): Boolean
+    override fun onScrewdriverClick(playerIn: EntityPlayer,
+                                    hand: EnumHand?,
+                                    facing: EnumFacing?,
+                                    hitResult: CuboidRayTraceResult?): Boolean
     {
         return onControllerInteract(playerIn)
     }

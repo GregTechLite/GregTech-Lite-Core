@@ -30,7 +30,9 @@ class ItemMultiTool(domain: String, id: String, tier: Int, toolStats: IGTToolDef
         }
     }
 
-    override fun `definition$onItemRightClick`(world: World, player: EntityPlayer, hand: EnumHand): ActionResult<ItemStack?>?
+    override fun `definition$onItemRightClick`(world: World,
+                                               player: EntityPlayer,
+                                               hand: EnumHand): ActionResult<ItemStack?>?
     {
         val stack = player.getHeldItem(hand)
         if (stack.item is ItemMultiTool && player.isSneaking)

@@ -36,12 +36,15 @@ class DynamicNotifiableItemStackHandler(private val stacks: MutableList<ItemStac
         val limit = getSlotLimit(slot)
         val existedStack = stacks[slot]
 
-        if (!existedStack.isEmpty && !ItemStack.areItemsEqual(existedStack, stack)) return stack
-        if (!existedStack.isEmpty && !ItemStack.areItemStackTagsEqual(existedStack, stack)) return stack
+        if (!existedStack.isEmpty && !ItemStack.areItemsEqual(existedStack, stack))
+            return stack
+        if (!existedStack.isEmpty && !ItemStack.areItemStackTagsEqual(existedStack, stack))
+            return stack
 
         val currentAmount = if (existedStack.isEmpty) 0 else existedStack.count
         val acceptAmount = minOf(limit - currentAmount, stack.count)
-        if (acceptAmount <= 0) return stack
+        if (acceptAmount <= 0)
+            return stack
 
         if (!simulate)
         {
@@ -66,7 +69,8 @@ class DynamicNotifiableItemStackHandler(private val stacks: MutableList<ItemStac
             return ItemStack.EMPTY
 
         val existedStack = stacks[slot]
-        if (existedStack.isEmpty) return ItemStack.EMPTY
+        if (existedStack.isEmpty)
+            return ItemStack.EMPTY
 
         val extractAmount = minOf(amount, existedStack.count)
         if (!simulate)

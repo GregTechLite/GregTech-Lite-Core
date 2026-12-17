@@ -784,8 +784,7 @@ object GTLiteBlocks
     }
 
     @SideOnly(Side.CLIENT)
-    private fun registerItemModelWithOverride(block: Block,
-                                              stateOverrides: Map<IProperty<*>, Comparable<*>>)
+    private fun registerItemModelWithOverride(block: Block, stateOverrides: Map<IProperty<*>, Comparable<*>>)
     {
         for (state in block.blockState.validStates)
         {

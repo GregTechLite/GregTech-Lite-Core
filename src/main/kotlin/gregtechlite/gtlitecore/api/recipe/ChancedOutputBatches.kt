@@ -101,7 +101,8 @@ object ChancedOutputBatches
                        existingFluids: List<FluidStack> = emptyList(),
                        existingLogicalTrials: Int = 0): Int
     {
-        if (requested <= 0) return 0
+        if (requested <= 0)
+            return 0
 
         // GT multiplies each consumable input on its own, so the exact
         // bound is per input, not an all-input sum.
@@ -384,14 +385,16 @@ object ChancedOutputBatches
     }
 
     private fun rollExpandedFluids(list: ChancedOutputList<FluidStack, ChancedFluidOutput>,
-                                   boostFunction: ChanceBoostFunction, baseTier: Int,
+                                   boostFunction: ChanceBoostFunction,
+                                   baseTier: Int,
                                    machineTier: Int): List<ChancedFluidOutput>?
     {
         var total = 0L
         for (entry in list.chancedEntries) total += trialsOf(entry)
         if (total > EXPANSION_BUDGET)
         {
-            if (!isKnownLogic(list.chancedOutputLogic)) return null
+            if (!isKnownLogic(list.chancedOutputLogic))
+                return null
             return when (list.chancedOutputLogic)
             {
                 ChancedOutputLogic.NONE -> null
@@ -983,7 +986,8 @@ object ChancedOutputBatches
      */
     private fun aggregateFluidOutputs(entries: List<ChancedFluidOutput>?): List<ChancedFluidOutput>?
     {
-        if (entries == null) return null
+        if (entries == null)
+            return null
         val aggregated = ArrayList<FluidStack>(entries.size)
         for (entry in entries)
         {
@@ -1038,7 +1042,8 @@ object ChancedOutputBatches
             if (probability <= 0.0)
                 return null
         }
-        if (RNG.nextDouble() >= probability) return null
+        if (RNG.nextDouble() >= probability)
+            return null
         // the joint success passes every expanded trial, so GT produces
         // the whole expanded group
         return entries.map {
@@ -1144,14 +1149,18 @@ object ChancedOutputBatches
             ChancedOutputSampler.binomialSuccesses(trials, effective)
     }
 
-    private fun probabilityOf(boostFunction: ChanceBoostFunction, entry: ChancedItemOutput,
-                              baseTier: Int, machineTier: Int): Double
+    private fun probabilityOf(boostFunction: ChanceBoostFunction,
+                              entry: ChancedItemOutput,
+                              baseTier: Int,
+                              machineTier: Int): Double
     {
         return effectiveProbability(ChancedOutputLogic.getChance(entry, boostFunction, baseTier, machineTier))
     }
 
-    private fun probabilityOf(boostFunction: ChanceBoostFunction, entry: ChancedFluidOutput,
-                              baseTier: Int, machineTier: Int): Double =
+    private fun probabilityOf(boostFunction: ChanceBoostFunction,
+                              entry: ChancedFluidOutput,
+                              baseTier: Int,
+                              machineTier: Int): Double =
             effectiveProbability(ChancedOutputLogic.getChance(entry, boostFunction, baseTier, machineTier))
 
     private fun effectiveProbability(chance: Int): Double = when

@@ -165,16 +165,19 @@ class MultiblockNaquadahReactor(id: ResourceLocation)
     override fun getProgressBarCount(): Int = 2
 
     @Suppress("UnstableApiUsage")
-    override fun registerBars(templateBars: MutableList<UnaryOperator<TemplateBarBuilder>>, guiSyncManager: PanelSyncManager)
+    override fun registerBars(templateBars: MutableList<UnaryOperator<TemplateBarBuilder>>,
+                              guiSyncManager: PanelSyncManager)
     {
         val fuelValue = FixedIntArraySyncValue(::getFuelAmount, null)
         guiSyncManager.syncValue("fuel_amount", fuelValue)
 
         val fuelNameValue = StringSyncValue {
             val stack = (recipeMapWorkable as MultiblockFuelRecipeLogic).inputFluidStack
-            if (stack == null) return@StringSyncValue null
+            if (stack == null)
+                return@StringSyncValue null
             val fluid = stack.fluid
-            if (fluid == null) return@StringSyncValue null
+            if (fluid == null)
+                return@StringSyncValue null
             return@StringSyncValue fluid.name
         }
         guiSyncManager.syncValue("fuel_name", fuelNameValue)
@@ -184,8 +187,10 @@ class MultiblockNaquadahReactor(id: ResourceLocation)
 
         templateBars.add { templateBar -> templateBar
             .progress {
-                if (fuelValue.getValue(1) == 0) return@progress 0.0
-                else return@progress 1.0 * fuelValue.getValue(0) / fuelValue.getValue(1)
+                if (fuelValue.getValue(1) == 0)
+                    return@progress 0.0
+                else
+                    return@progress 1.0 * fuelValue.getValue(0) / fuelValue.getValue(1)
             }
             .texture(GTGuiTextures.PROGRESS_BAR_LCE_FUEL)
             .tooltipBuilder { tooltip ->
@@ -195,8 +200,10 @@ class MultiblockNaquadahReactor(id: ResourceLocation)
 
         templateBars.add { templateBar -> templateBar
             .progress {
-                if (boostedValue.getValue(1) == 0) return@progress 0.0
-                else return@progress 1.0 * boostedValue.getValue(0) / boostedValue.getValue(1)
+                if (boostedValue.getValue(1) == 0)
+                    return@progress 0.0
+                else
+                    return@progress 1.0 * boostedValue.getValue(0) / boostedValue.getValue(1)
             }
             .texture(GTLiteMuiTextures.PROGRESS_BAR_LNR_PLASMA_OXYGEN)
             .tooltipBuilder { tooltip ->

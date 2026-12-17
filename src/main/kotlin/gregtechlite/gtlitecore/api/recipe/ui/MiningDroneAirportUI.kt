@@ -19,8 +19,11 @@ internal class MiningDroneAirportUI<R: RecipeMap<*>>(recipeMap: R) : RecipeMapUI
         setProgressBarTexture(GTLiteGuiTextures.PROGRESS_BAR_MINING_DRONE)
     }
 
-    override fun createJeiUITemplate(importItems: IItemHandlerModifiable, exportItems: IItemHandlerModifiable,
-                                     importFluids: FluidTankList, exportFluids: FluidTankList, yOffset: Int): ModularUI.Builder
+    override fun createJeiUITemplate(importItems: IItemHandlerModifiable,
+                                     exportItems: IItemHandlerModifiable,
+                                     importFluids: FluidTankList,
+                                     exportFluids: FluidTankList,
+                                     yOffset: Int): ModularUI.Builder
     {
         val builder = ModularUI.Builder(GuiTextures.BACKGROUND, 176, 156)
             .widget(RecipeProgressWidget(200, 45, 4, 34, 63, progressBarTexture(), progressBarMoveType(), recipeMap()))
@@ -30,8 +33,10 @@ internal class MiningDroneAirportUI<R: RecipeMap<*>>(recipeMap: R) : RecipeMapUI
     }
 
     override fun addInventorySlotGroup(builder: ModularUI.Builder,
-                                       itemHandler: IItemHandlerModifiable, fluidHandler: FluidTankList,
-                                       isOutputs: Boolean, yOffset: Int)
+                                       itemHandler: IItemHandlerModifiable,
+                                       fluidHandler: FluidTankList,
+                                       isOutputs: Boolean,
+                                       yOffset: Int)
     {
         val startInputsX = 9
         val startInputsY = 54

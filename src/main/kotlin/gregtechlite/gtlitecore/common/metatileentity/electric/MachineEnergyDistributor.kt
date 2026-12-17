@@ -71,7 +71,9 @@ class MachineEnergyDistributor(id: ResourceLocation, tier: Int) : TieredMetaTile
 
     override fun openGUIOnRightClick() = false
 
-    override fun onSoftMalletClick(playerIn: EntityPlayer, hand: EnumHand, facing: EnumFacing,
+    override fun onSoftMalletClick(playerIn: EntityPlayer,
+                                   hand: EnumHand,
+                                   facing: EnumFacing,
                                    hitResult: CuboidRayTraceResult): Boolean
     {
         if (world.isRemote)
@@ -94,7 +96,8 @@ class MachineEnergyDistributor(id: ResourceLocation, tier: Int) : TieredMetaTile
     }
 
     @SideOnly(Side.CLIENT)
-    override fun renderMetaTileEntity(renderState: CCRenderState?, translation: Matrix4?,
+    override fun renderMetaTileEntity(renderState: CCRenderState?,
+                                      translation: Matrix4?,
                                       pipeline: Array<IVertexOperation?>?)
     {
         super.renderMetaTileEntity(renderState, translation, pipeline)

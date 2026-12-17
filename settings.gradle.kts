@@ -20,6 +20,12 @@ plugins {
 
 rootProject.name = rootProject.projectDir.name
 
+includeBuild("ktlint-rules") {
+    dependencySubstitution {
+        substitute(module("gregtechlite.gtlitecore:ktlint-rules")).using(project(":"))
+    }
+}
+
 require(JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_21)) {
     "This repository must be built with JDK 21 (current Gradle JVM: ${JavaVersion.current()})."
 }

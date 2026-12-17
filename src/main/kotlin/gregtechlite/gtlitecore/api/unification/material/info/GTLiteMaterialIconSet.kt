@@ -138,7 +138,9 @@ object GTLiteMaterialIconSet
     private fun iconSet(name: String, rendererManager: ItemRendererManager? = null): MaterialIconSet
         = rendererManager?.let { RenderedMaterialIconSet(name, null, true, it) } ?: MaterialIconSet(name, null, true)
 
-    private fun iconSet(name: String, defaultIconSet: MaterialIconSet? = null, rendererManager: ItemRendererManager? = null): MaterialIconSet
+    private fun iconSet(name: String,
+                        defaultIconSet: MaterialIconSet? = null,
+                        rendererManager: ItemRendererManager? = null): MaterialIconSet
         = rendererManager?.let { RenderedMaterialIconSet(name, defaultIconSet, false, it) } ?: MaterialIconSet(name, defaultIconSet, false)
 
     // @formatter:on

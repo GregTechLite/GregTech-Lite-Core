@@ -105,9 +105,6 @@ class WorldGeneratorTreeCoconut : WorldGeneratorTreeBase("coconut", 8)
 
     override fun getItemColor(stack: ItemStack?, tintIndex: Int) = 0x657F1C
 
-    override fun getBlockColor(blockState: IBlockState?,
-                               worldIn: IBlockAccess?,
-                               blockPos: BlockPos?,
-                               tintIndex: Int) = 0x657F1C
+    override fun getBlockColor(blockState: IBlockState?, worldIn: IBlockAccess?, blockPos: BlockPos?, tintIndex: Int) = 0x657F1C
 
 }

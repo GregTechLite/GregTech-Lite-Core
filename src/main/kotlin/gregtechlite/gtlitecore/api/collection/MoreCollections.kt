@@ -135,7 +135,8 @@ fun <K, V> Iterable<Pair<K, V>>.toBiMap(): HashBiMap<K, V> = HashBiMap.create<K,
 fun <K> intIdHashBiMapOf(initialCapacity: Int = Short.MAX_VALUE.toInt()): IntIdentityHashBiMap<K>
     = IntIdentityHashBiMap(initialCapacity)
 
-fun <K> intIdHashBiMapOf(initialCapacity: Int = Short.MAX_VALUE.toInt(), vararg pairs: Pair<K, Int>): IntIdentityHashBiMap<K>
+fun <K> intIdHashBiMapOf(initialCapacity: Int = Short.MAX_VALUE.toInt(),
+                         vararg pairs: Pair<K, Int>): IntIdentityHashBiMap<K>
     = IntIdentityHashBiMap<K>(initialCapacity).apply { pairs.forEach { put(it.first!!, it.second) } }
 
 // endregion

@@ -136,8 +136,7 @@ internal object CannerRecipes
         addShapeFieldRecipe(SHAPE_FIELD_SPRING_SMALL  , springSmall    , FieldType.Common)
     }
 
-    private fun addShapeFieldRecipe(fieldItem: MetaItem<*>.MetaValueItem, prefix: OrePrefix,
-                                     fieldType: FieldType)
+    private fun addShapeFieldRecipe(fieldItem: MetaItem<*>.MetaValueItem, prefix: OrePrefix, fieldType: FieldType)
     {
         when (fieldType)
         {
@@ -175,7 +174,10 @@ internal object CannerRecipes
 
     }
 
-    private enum class FieldType { Common, CableOrTool, Pipe }
+    private enum class FieldType
+    {
+        Common, CableOrTool, Pipe
+    }
 
     // @formatter:on
 }

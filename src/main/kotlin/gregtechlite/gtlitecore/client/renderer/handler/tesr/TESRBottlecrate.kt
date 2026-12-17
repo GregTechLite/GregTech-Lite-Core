@@ -22,8 +22,13 @@ import org.lwjgl.opengl.GL11
 @SideOnly(Side.CLIENT)
 class TESRBottlecrate : TileEntitySpecialRenderer<TileEntityBlockcrate>()
 {
-    override fun render(te: TileEntityBlockcrate, x: Double, y: Double, z: Double,
-                        partialTicks: Float, destroyStage: Int, alpha: Float)
+    override fun render(te: TileEntityBlockcrate,
+                        x: Double,
+                        y: Double,
+                        z: Double,
+                        partialTicks: Float,
+                        destroyStage: Int,
+                        alpha: Float)
     {
         val state = te.world.getBlockState(te.pos)
         val facing = state.getValue(BlockHorizontal.FACING)
@@ -74,8 +79,14 @@ class TESRBottlecrate : TileEntitySpecialRenderer<TileEntityBlockcrate>()
         drawBottle(x + bxOffset, y + byOffset, z + bzOffset)
     }
 
-    private fun drawBox(buffer: BufferBuilder, w: Double, h: Double, l: Double,
-                        uMin: Double, vMin: Double, uMax: Double, vMax: Double)
+    private fun drawBox(buffer: BufferBuilder,
+                        w: Double,
+                        h: Double,
+                        l: Double,
+                        uMin: Double,
+                        vMin: Double,
+                        uMax: Double,
+                        vMax: Double)
     {
         buffer.pos(.0, .0, .0).tex(uMin, vMin).endVertex()
         buffer.pos(w, .0, .0).tex(uMax, vMin).endVertex()
@@ -98,8 +109,14 @@ class TESRBottlecrate : TileEntitySpecialRenderer<TileEntityBlockcrate>()
         buffer.pos(w, h, .0).tex(uMin, vMax).endVertex()
     }
 
-    private fun drawBottomAndTop(buffer: BufferBuilder, w: Double, h: Double, l: Double,
-                                 uMin: Double, vMin: Double, uMax: Double, vMax: Double)
+    private fun drawBottomAndTop(buffer: BufferBuilder,
+                                 w: Double,
+                                 h: Double,
+                                 l: Double,
+                                 uMin: Double,
+                                 vMin: Double,
+                                 uMax: Double,
+                                 vMax: Double)
     {
         buffer.pos(.0, .0, .0).tex(uMin, vMin).endVertex()
         buffer.pos(.0, .0, l).tex(uMin, vMax).endVertex()

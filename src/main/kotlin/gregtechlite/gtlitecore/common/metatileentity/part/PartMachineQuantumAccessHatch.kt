@@ -292,7 +292,8 @@ class PartMachineQuantumAccessHatch(id: ResourceLocation, tier: Int)
     }
 
     @SideOnly(Side.CLIENT)
-    override fun renderMetaTileEntity(renderState: CCRenderState?, translation: Matrix4?,
+    override fun renderMetaTileEntity(renderState: CCRenderState?,
+                                      translation: Matrix4?,
                                       pipeline: Array<out IVertexOperation?>?)
     {
         super.renderMetaTileEntity(renderState, translation, pipeline)

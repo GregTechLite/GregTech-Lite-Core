@@ -58,7 +58,8 @@ object CosmicShaderProgram
         if (frag != null) fragId = createShader(PREFIX + frag, FRAG)
 
         val program = ARBShaderObjects.glCreateProgramObjectARB()
-        if (program == 0) return 0
+        if (program == 0)
+            return 0
 
         if (vert != null) ARBShaderObjects.glAttachObjectARB(program, vertId)
         if (frag != null) ARBShaderObjects.glAttachObjectARB(program, fragId)
@@ -83,7 +84,8 @@ object CosmicShaderProgram
     private fun createShader(fileName: String, shaderType: Int): Int
     {
         val shader = ARBShaderObjects.glCreateShaderObjectARB(shaderType)
-        if (shader == 0) return 0
+        if (shader == 0)
+            return 0
         return try
         {
             ARBShaderObjects.glShaderSourceARB(shader, readFileAsString(fileName))

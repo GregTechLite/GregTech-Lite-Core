@@ -25,7 +25,10 @@ class GTLiteRootCropBlock private constructor(name: String) : GTLiteCropBlock(na
         fun create(name: String) = GTLiteRootCropBlock(name)
     }
 
-    override fun getDrops(drops: NonNullList<ItemStack>, worldIn: IBlockAccess, pos: BlockPos, state: IBlockState,
+    override fun getDrops(drops: NonNullList<ItemStack>,
+                          worldIn: IBlockAccess,
+                          pos: BlockPos,
+                          state: IBlockState,
                           fortune: Int)
     {
         val random = if (worldIn is World) worldIn.rand else RNG
@@ -55,8 +58,15 @@ class GTLiteRootCropBlock private constructor(name: String) : GTLiteCropBlock(na
         }
     }
 
-    override fun onBlockActivated(worldIn: World, blockPos: BlockPos, blockState: IBlockState, player: EntityPlayer,
-                                  hand: EnumHand, facing: EnumFacing, hitX: Float, hitY: Float, hitZ: Float): Boolean
+    override fun onBlockActivated(worldIn: World,
+                                  blockPos: BlockPos,
+                                  blockState: IBlockState,
+                                  player: EntityPlayer,
+                                  hand: EnumHand,
+                                  facing: EnumFacing,
+                                  hitX: Float,
+                                  hitY: Float,
+                                  hitZ: Float): Boolean
     {
         if (getAge(blockState) >= maxAge)
         {

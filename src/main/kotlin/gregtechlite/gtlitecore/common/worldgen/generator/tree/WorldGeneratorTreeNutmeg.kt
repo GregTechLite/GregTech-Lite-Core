@@ -56,10 +56,7 @@ class WorldGeneratorTreeNutmeg : WorldGeneratorTreeBase("nutmeg", 7)
 
     override fun getItemColor(stack: ItemStack?, tintIndex: Int) = 0x6DB626
 
-    override fun getBlockColor(blockState: IBlockState?,
-                               worldIn: IBlockAccess?,
-                               blockPos: BlockPos?,
-                               tintIndex: Int) = 0x6DB626
+    override fun getBlockColor(blockState: IBlockState?, worldIn: IBlockAccess?, blockPos: BlockPos?, tintIndex: Int) = 0x6DB626
 
     override fun getFruitDrop(chance: Int): ItemStack
     {

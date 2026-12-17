@@ -50,7 +50,10 @@ open class PseudoMultiSteamMachineMetaTileEntity(metaTileEntityId: ResourceLocat
         checkAdjacentBlocks()
     }
 
-    override fun onWrenchClick(playerIn: EntityPlayer, hand: EnumHand, facing: EnumFacing, hitResult: CuboidRayTraceResult): Boolean
+    override fun onWrenchClick(playerIn: EntityPlayer,
+                               hand: EnumHand,
+                               facing: EnumFacing,
+                               hitResult: CuboidRayTraceResult): Boolean
     {
         val wrenchClickSucceeded = super.onWrenchClick(playerIn, hand, facing, hitResult)
         if (wrenchClickSucceeded)

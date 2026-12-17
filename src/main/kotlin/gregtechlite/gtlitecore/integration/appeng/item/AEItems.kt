@@ -3,7 +3,8 @@ package gregtechlite.gtlitecore.integration.appeng.item
 import com.morphismmc.morphismlib.integration.Mods
 import net.minecraft.item.ItemStack
 
-enum class AEItems(val itemName: String, val itemMeta: Int) {
+enum class AEItems(val itemName: String, val itemMeta: Int)
+{
     LOGIC_PROCESSOR("material", 22),
     CALCULATION_PROCESSOR("material", 23),
     ENGINEERING_PROCESSOR("material", 24),

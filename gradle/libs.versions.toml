@@ -29,6 +29,8 @@ retrofuturaGradle = "1.4.9"
 curseGradle       = "1.4.0"
 dokka             = "1.9.10"
 shadow            = "7.1.2"
+ktlint            = "15.0.1"
+ktlintCli         = "1.8.0"
 
 [libraries]
 # Libraries
@@ -60,3 +62,4 @@ retrofuturaGradle = { id = "com.gtnewhorizons.retrofuturagradle",  version.ref =
 curseGradle       = { id = "com.matthewprenger.cursegradle",       version.ref = "curseGradle"       }
 dokka             = { id = "org.jetbrains.dokka",                  version.ref = "dokka"             }
 shadow            = { id = "com.github.johnrengelman.shadow",      version.ref = "shadow"            }
+ktlint            = { id = "org.jlleitschuh.gradle.ktlint",        version.ref = "ktlint"            }

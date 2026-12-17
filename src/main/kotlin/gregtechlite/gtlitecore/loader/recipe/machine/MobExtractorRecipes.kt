@@ -590,7 +590,9 @@ internal object MobExtractorRecipes
 
     // @formatter:on
 
-    private fun addSlaughterRecipes(card: MetaItem<*>.MetaValueItem, bloodAmount: Int, fatAmount: Int,
+    private fun addSlaughterRecipes(card: MetaItem<*>.MetaValueItem,
+                                    bloodAmount: Int,
+                                    fatAmount: Int,
                                     builder: SimpleRecipeBuilder.(a: Int) -> Unit)
     {
         addSlaughterRecipe(card, OreDictUnifier.get(toolHeadBuzzSaw, RedSteel), 1, VA[HV], bloodAmount, fatAmount, builder)
@@ -598,8 +600,13 @@ internal object MobExtractorRecipes
         addSlaughterRecipe(card, OreDictUnifier.get(toolHeadBuzzSaw, Duranium), 16, VA[IV], bloodAmount, fatAmount, builder)
     }
 
-    private fun addSlaughterRecipe(card: MetaItem<*>.MetaValueItem, weapon: ItemStack, factor: Int, eut: Int,
-                                   bloodAmount: Int, fatAmount: Int, builder: SimpleRecipeBuilder.(a: Int) -> Unit)
+    private fun addSlaughterRecipe(card: MetaItem<*>.MetaValueItem,
+                                   weapon: ItemStack,
+                                   factor: Int,
+                                   eut: Int,
+                                   bloodAmount: Int,
+                                   fatAmount: Int,
+                                   builder: SimpleRecipeBuilder.(a: Int) -> Unit)
     {
         MOB_SLAUGHTERING_RECIPES.addRecipe {
             notConsumable(card)

@@ -172,13 +172,18 @@ class MultiblockFisher(id: ResourceLocation) : MultiblockWithDisplayBase(id), ID
     override fun getFrontOverlay(): ICubeRenderer = GTLiteOverlays.LARGE_FISHER_OVERLAY
 
     @SideOnly(Side.CLIENT)
-    override fun renderMetaTileEntity(renderState: CCRenderState, translation: Matrix4, pipeline: Array<IVertexOperation>)
+    override fun renderMetaTileEntity(renderState: CCRenderState,
+                                      translation: Matrix4,
+                                      pipeline: Array<IVertexOperation>)
     {
         super.renderMetaTileEntity(renderState, translation, pipeline)
         getFrontOverlay().renderOrientedState(renderState, translation, pipeline, frontFacing, logic.isActive, logic.isWorkingEnabled)
     }
 
-    override fun onScrewdriverClick(playerIn: EntityPlayer, hand: EnumHand, facing: EnumFacing, hitResult: CuboidRayTraceResult): Boolean
+    override fun onScrewdriverClick(playerIn: EntityPlayer,
+                                    hand: EnumHand,
+                                    facing: EnumFacing,
+                                    hitResult: CuboidRayTraceResult): Boolean
     {
         if (logic.mode < 2)
             logic.mode = logic.mode + 1

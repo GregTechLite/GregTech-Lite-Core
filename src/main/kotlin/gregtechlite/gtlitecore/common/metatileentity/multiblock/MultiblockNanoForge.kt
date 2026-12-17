@@ -151,7 +151,8 @@ class MultiblockNanoForge<T : MultiblockNanoForge<T>>(id: ResourceLocation) : Re
         {
             if (structT3.checkStructure())
             {
-                if (structT4.checkStructure()) return PERFECT_DURATION_FACTOR / 2 // 8/4
+                if (structT4.checkStructure())
+                    return PERFECT_DURATION_FACTOR / 2 // 8/4
                 return PERFECT_DURATION_FACTOR // 4/4
             }
             return STD_DURATION_FACTOR // 4/2

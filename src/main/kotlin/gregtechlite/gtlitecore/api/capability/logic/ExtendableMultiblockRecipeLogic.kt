@@ -18,7 +18,8 @@ open class ExtendableMultiblockRecipeLogic<T: RecipeMapExtendableMultiblock<T>>(
 
     private fun checkAdditionalRequirement(recipe: Recipe): Boolean
     {
-        if (!recipe.hasProperty(RequestAdditionalProperty)) return true
+        if (!recipe.hasProperty(RequestAdditionalProperty))
+            return true
         val requirement = recipe.getProperty(RequestAdditionalProperty, null) ?: return false
         return requirement.additionalStructures.all { manager.get(it).isNotEmpty() }
     }

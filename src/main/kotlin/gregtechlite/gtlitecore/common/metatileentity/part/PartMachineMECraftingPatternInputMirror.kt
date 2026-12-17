@@ -75,8 +75,10 @@ class PartMachineMECraftingPatternInputMirror(id: ResourceLocation, tier: Int)
     {
         val worldIn = world ?: return null
         val tileEntity = worldIn.getTileEntity(BlockPos(x, y, z))
-        if (tileEntity !is IGregTechTileEntity) return null
-        if (!tileEntity.isValid) return null
+        if (tileEntity !is IGregTechTileEntity)
+            return null
+        if (!tileEntity.isValid)
+            return null
         val newMaster = tileEntity.metaTileEntity as? PartMachineMECraftingPatternInputHatch ?: return null
 
         if (master !== newMaster)
@@ -103,7 +105,8 @@ class PartMachineMECraftingPatternInputMirror(id: ResourceLocation, tier: Int)
     private fun tryLinkDataStick(player: EntityPlayer, dataStick: ItemStack): Boolean
     {
         val tag = dataStick.tagCompound ?: return false
-        if (!tag.hasKey(PartMachineMECraftingPatternInputHatch.MIRROR_LINK_TAG)) return false
+        if (!tag.hasKey(PartMachineMECraftingPatternInputHatch.MIRROR_LINK_TAG))
+            return false
 
         val link = tag.getCompoundTag(PartMachineMECraftingPatternInputHatch.MIRROR_LINK_TAG)
         val linked = trySetMasterFromCoord(
@@ -245,7 +248,8 @@ class PartMachineMECraftingPatternInputMirror(id: ResourceLocation, tier: Int)
     }
 
     @SideOnly(Side.CLIENT)
-    override fun renderMetaTileEntity(renderState: CCRenderState?, translation: Matrix4?,
+    override fun renderMetaTileEntity(renderState: CCRenderState?,
+                                      translation: Matrix4?,
                                       pipeline: Array<out IVertexOperation?>?)
     {
         super.renderMetaTileEntity(renderState, translation, pipeline)

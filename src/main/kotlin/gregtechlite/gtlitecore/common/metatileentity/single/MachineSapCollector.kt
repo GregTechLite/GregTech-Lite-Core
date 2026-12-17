@@ -54,13 +54,17 @@ class MachineSapCollector(id: ResourceLocation, tier: Int) : PseudoMultiMachineM
             outputFacingItems = frontFacing.rotateY()
     }
 
-    override fun onWrenchClick(playerIn: EntityPlayer, hand: EnumHand, facing: EnumFacing,
+    override fun onWrenchClick(playerIn: EntityPlayer,
+                               hand: EnumHand,
+                               facing: EnumFacing,
                                hitResult: CuboidRayTraceResult): Boolean
     {
         if (!playerIn.isSneaking)
         {
-            if (outputFacingItems == facing) return false
-            else if (hasFrontFacing() && facing == frontFacing || facing == frontFacing.opposite) return false
+            if (outputFacingItems == facing)
+                return false
+            else if (hasFrontFacing() && facing == frontFacing || facing == frontFacing.opposite)
+                return false
             else
             {
                 if (!world.isRemote) outputFacingItems = facing
@@ -74,7 +78,8 @@ class MachineSapCollector(id: ResourceLocation, tier: Int) : PseudoMultiMachineM
     }
 
     @SideOnly(Side.CLIENT)
-    override fun renderMetaTileEntity(renderState: CCRenderState?, translation: Matrix4?,
+    override fun renderMetaTileEntity(renderState: CCRenderState?,
+                                      translation: Matrix4?,
                                       pipeline: Array<IVertexOperation?>?)
     {
         super.renderMetaTileEntity(renderState, translation, pipeline)

@@ -200,8 +200,10 @@ class MultiblockHydraulicFracker(id: ResourceLocation, private val tier: Int)
     private fun checkCanDrain(): Boolean
     {
         var canRun = true
-        if (!drainEnergy(true)) {
-            if (progressTime >= (2.t)) {
+        if (!drainEnergy(true))
+        {
+            if (progressTime >= (2.t))
+            {
                 progressTime = if (ConfigHolder.machines.recipeProgressLowEnergy)
                     1.t else max(1.t, progressTime - 2.t)
             }
@@ -210,7 +212,8 @@ class MultiblockHydraulicFracker(id: ResourceLocation, private val tier: Int)
 
         if (!drainTanks(FLUID_USE_AMOUNT, true)) canRun = false
 
-        if (isActive() && !canRun) {
+        if (isActive() && !canRun)
+        {
             setActive(false)
             wasActiveAndNeedsUpdate = true
         }
@@ -220,7 +223,8 @@ class MultiblockHydraulicFracker(id: ResourceLocation, private val tier: Int)
     fun drainEnergy(simulate: Boolean): Boolean
     {
         val energyToDrain = getCurrentMultiplier().toLong() * VA[tier]
-        if (energyToDrain <= 0) return false
+        if (energyToDrain <= 0)
+            return false
         val resultEnergy = energyContainer!!.energyStored - energyToDrain
         if (resultEnergy >= 0L && resultEnergy <= energyContainer!!.energyCapacity)
         {
@@ -266,10 +270,12 @@ class MultiblockHydraulicFracker(id: ResourceLocation, private val tier: Int)
     private fun replenishVein(simulate: Boolean, multiplier: Int = 1): Boolean
     {
         val entry = BedrockFluidVeinHandler.getFluidVeinWorldEntry(world, pos.x / 16, pos.z / 16)
-        if (entry == null) return false
+        if (entry == null)
+            return false
 
         val definition = entry.definition
-        if (definition == null) return false
+        if (definition == null)
+            return false
 
         val amount = min(
             BedrockFluidVeinHandler.MAXIMUM_VEIN_OPERATIONS,
@@ -277,7 +283,8 @@ class MultiblockHydraulicFracker(id: ResourceLocation, private val tier: Int)
         )
         if (amount > entry.operationsRemaining)
         {
-            if (simulate) return true
+            if (simulate)
+                return true
             entry.operationsRemaining = amount
         }
 
@@ -418,10 +425,8 @@ class MultiblockHydraulicFracker(id: ResourceLocation, private val tier: Int)
     override fun getProgressBarCount(): Int = 1
 
     @Suppress("unstableApiUsage")
-    override fun registerBars(
-        templateBars: MutableList<UnaryOperator<TemplateBarBuilder>>,
-        guiSyncManager: PanelSyncManager
-    )
+    override fun registerBars(templateBars: MutableList<UnaryOperator<TemplateBarBuilder>>,
+                              guiSyncManager: PanelSyncManager)
     {
         val veinValue = IntSyncValue {
             BedrockFluidVeinHandler.getOperationsRemaining(world, pos.x / 16, pos.z / 16)
@@ -435,9 +440,11 @@ class MultiblockHydraulicFracker(id: ResourceLocation, private val tier: Int)
                 }
                 .texture(GTGuiTextures.PROGRESS_BAR_FLUID_RIG_DEPLETION)
                 .tooltipBuilder { t ->
-                    if (isStructureFormed) {
+                    if (isStructureFormed)
+                    {
                         t.addLine(createVeinTooltip(veinValue))
-                    } else {
+                    } else
+                    {
                         t.addLine(IKey.lang("gregtech.multiblock.invalid_structure"))
                     }
                 }

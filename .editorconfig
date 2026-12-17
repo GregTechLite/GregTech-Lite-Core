@@ -1,0 +1,16 @@
+root = true
+
+[*.{kt,kts}]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+ktlint_code_style = ktlint_official
+max_line_length = 120
+
+# KtLint standard style conflicts with the project's custom code style.
+ktlint_standard = disabled
+
+[*.kts]
+ktlint = disabled

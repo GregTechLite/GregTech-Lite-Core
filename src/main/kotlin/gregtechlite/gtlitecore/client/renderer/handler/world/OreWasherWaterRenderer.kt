@@ -23,7 +23,10 @@ object OreWasherWaterRenderer
     private const val SURFACE_HEIGHT = 8.0 / 9.0
 
     @JvmStatic
-    fun render(renderState: CCRenderState, translation: Matrix4, world: World, origin: BlockPos,
+    fun render(renderState: CCRenderState,
+               translation: Matrix4,
+               world: World,
+               origin: BlockPos,
                offsets: List<BlockPos>)
     {
         val sprite = Games.mc().textureMapBlocks.getAtlasSprite(FluidRegistry.WATER.still.toString())

@@ -72,10 +72,7 @@ class BlockSheetedFrame(materials: Array<GTMaterial>) : Block(Material.IRON)
                                   blockPos: BlockPos,
                                   type: EntityLiving.SpawnPlacementType) = false
 
-    override fun onEntityCollision(worldIn: World,
-                                   blockPos: BlockPos,
-                                   blockState: IBlockState,
-                                   entityIn: Entity)
+    override fun onEntityCollision(worldIn: World, blockPos: BlockPos, blockState: IBlockState, entityIn: Entity)
     {
         entityIn.motionX = MathHelper.clamp(entityIn.motionX, -0.15, 0.15)
         entityIn.motionZ = MathHelper.clamp(entityIn.motionZ, -0.15, 0.15)
@@ -91,9 +88,13 @@ class BlockSheetedFrame(materials: Array<GTMaterial>) : Block(Material.IRON)
     }
 
     @Deprecated("Deprecated in Java")
-    override fun getStateForPlacement(worldIn: World, blockPos: BlockPos,
+    override fun getStateForPlacement(worldIn: World,
+                                      blockPos: BlockPos,
                                       facing: EnumFacing,
-                                      hitX: Float, hitY: Float, hitZ: Float, meta: Int,
+                                      hitX: Float,
+                                      hitY: Float,
+                                      hitZ: Float,
+                                      meta: Int,
                                       placer: EntityLivingBase): IBlockState
     {
         return this.getStateFromMeta(meta).withProperty(SHEETED_FRAME_AXIS,
@@ -163,10 +164,7 @@ class BlockSheetedFrame(materials: Array<GTMaterial>) : Block(Material.IRON)
 
     override fun getHarvestLevel(blockState: IBlockState) = 1
 
-    override fun getSoundType(blockState: IBlockState,
-                              worldIn: World,
-                              blockPos: BlockPos,
-                              entity: Entity?): SoundType
+    override fun getSoundType(blockState: IBlockState, worldIn: World, blockPos: BlockPos, entity: Entity?): SoundType
     {
         val material = blockState.getValue(this.VARIANT)
         return if (ModHandler.isMaterialWood(material)) SoundType.WOOD else SoundType.METAL
@@ -199,20 +197,18 @@ class BlockSheetedFrame(materials: Array<GTMaterial>) : Block(Material.IRON)
     override fun getPushReaction(blockState: IBlockState) = EnumPushReaction.NORMAL
 
     @Deprecated("Deprecated in Java")
-    override fun getCollisionBoundingBox(blockState: IBlockState,
-                                         worldIn: IBlockAccess,
-                                         blockPos: BlockPos): AxisAlignedBB? = when (getMetaFromState(blockState) ushr 2)
-    {
+    override fun getCollisionBoundingBox(
+        blockState: IBlockState,
+        worldIn: IBlockAccess,
+        blockPos: BlockPos): AxisAlignedBB? = when (getMetaFromState(blockState) ushr 2)
+        {
         0 -> AxisAlignedBB(0.05, 0.0, 0.00, 0.95, 1.0, 1.00)
         2 -> AxisAlignedBB(0.00, 0.0, 0.05, 1.0, 1.0, 0.95)
         else -> AxisAlignedBB(0.00, 0.0, 0.00, 1.0, 1.0, 1.0)
     }
 
     @Deprecated("Deprecated in Java")
-    override fun getBlockFaceShape(worldIn: IBlockAccess,
-                                   blockState: IBlockState,
-                                   blockPos: BlockPos,
-                                   face: EnumFacing) = BlockFaceShape.UNDEFINED
+    override fun getBlockFaceShape(worldIn: IBlockAccess, blockState: IBlockState, blockPos: BlockPos, face: EnumFacing) = BlockFaceShape.UNDEFINED
 
     @SideOnly(Side.CLIENT)
     fun onModelRegister()

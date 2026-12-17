@@ -178,7 +178,8 @@ class MultiblockTransformer(id: ResourceLocation) : MultiblockWithDisplayBase(id
 
     override fun <T : Any?> getCapability(capability: Capability<T>, side: EnumFacing?): T?
     {
-        if (capability === CAPABILITY_CONTROLLABLE) return CAPABILITY_CONTROLLABLE.cast(this)
+        if (capability === CAPABILITY_CONTROLLABLE)
+            return CAPABILITY_CONTROLLABLE.cast(this)
         return super.getCapability(capability, side)
     }
 

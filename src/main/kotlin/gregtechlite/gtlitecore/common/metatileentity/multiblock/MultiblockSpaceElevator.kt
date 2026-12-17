@@ -330,11 +330,14 @@ class MultiblockSpaceElevator(id: ResourceLocation) : MultiblockWithDisplayBase(
     private fun modulePredicate(): TraceabilityPredicate = TraceabilityPredicate { blockWorldState ->
         // Module mtes.
         val te = blockWorldState.getTileEntity()
-        if (te !is IGregTechTileEntity) return@TraceabilityPredicate false
+        if (te !is IGregTechTileEntity)
+            return@TraceabilityPredicate false
 
         val mte: MetaTileEntity? = (te as IGregTechTileEntity).metaTileEntity
-        if (mte is ModuleProvider) return@TraceabilityPredicate false
-        if (mte !is ModuleReceiver) return@TraceabilityPredicate false
+        if (mte is ModuleProvider)
+            return@TraceabilityPredicate false
+        if (mte !is ModuleReceiver)
+            return@TraceabilityPredicate false
 
         val moduleReceiver: ModuleReceiver = mte
         if (moduleReceiver.moduleProvider !== this)
@@ -610,11 +613,16 @@ class MultiblockSpaceElevator(id: ResourceLocation) : MultiblockWithDisplayBase(
     private val maxModules: Int
         get()
         {
-            if (casingTier == 1) return 6
-            if (casingTier == 2) return 12
-            if (casingTier == 3 && isExtended) return 15
-            if (casingTier == 4 && isExtended) return 18
-            if (casingTier == 5 && isExtended) return 24
+            if (casingTier == 1)
+                return 6
+            if (casingTier == 2)
+                return 12
+            if (casingTier == 3 && isExtended)
+                return 15
+            if (casingTier == 4 && isExtended)
+                return 18
+            if (casingTier == 5 && isExtended)
+                return 24
             return 12
         }
 

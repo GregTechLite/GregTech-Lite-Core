@@ -119,9 +119,11 @@ class MultiblockMegaTurbine(id: ResourceLocation,
     override fun isRotorFaceFree(): Boolean
     {
         val holders = rotorHolders ?: return false
-        if (!isStructureFormed) return false
+        if (!isStructureFormed)
+            return false
         for (rotorHolder in holders)
-            if (!rotorHolder.isFrontFaceFree) return false
+            if (!rotorHolder.isFrontFaceFree)
+                return false
         return true
     }
 

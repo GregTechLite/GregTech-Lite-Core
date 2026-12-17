@@ -30,10 +30,7 @@ class BlockLeptonicCharge : BlockGTExplosive(Material.TNT, true, true, 1.min)
         return EntityLeptonicCharge(world, x.toDouble(), y.toDouble(), z.toDouble(), exploder)
     }
 
-    override fun addInformation(stack: ItemStack,
-                                world: World?,
-                                tooltip: MutableList<String?>,
-                                flag: ITooltipFlag)
+    override fun addInformation(stack: ItemStack, world: World?, tooltip: MutableList<String?>, flag: ITooltipFlag)
     {
         super.addInformation(stack, world, tooltip, flag)
         tooltip.add(I18n.format("tile.gtlitecore.leptonic_charge.tooltip.1"))

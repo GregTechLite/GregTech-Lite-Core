@@ -53,9 +53,12 @@ class WorldGeneratorTreeRainbow : WorldGeneratorTreeBase("rainbow", 9)
 
     override fun getMooreRadiusAtHeight(height: Int, trunkHeight: Int): Int
     {
-        if (height < trunkHeight - 3) return 0
-        if (height == trunkHeight - 3) return 2
-        if (height < trunkHeight + 3) return 3
+        if (height < trunkHeight - 3)
+            return 0
+        if (height == trunkHeight - 3)
+            return 2
+        if (height < trunkHeight + 3)
+            return 3
         return 2
     }
 

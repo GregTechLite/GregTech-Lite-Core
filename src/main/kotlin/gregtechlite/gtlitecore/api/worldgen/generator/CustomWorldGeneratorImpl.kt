@@ -12,9 +12,7 @@ import kotlin.math.ceil
 abstract class CustomWorldGeneratorImpl(isNotified: Boolean,
                                         val generator: AbstractWorldGenerator) : WorldGenerator(isNotified)
 {
-    abstract fun scatter(worldIn: World?,
-                         blockPos: BlockPos.MutableBlockPos?,
-                         rand: Random?): Boolean
+    abstract fun scatter(worldIn: World?, blockPos: BlockPos.MutableBlockPos?, rand: Random?): Boolean
 
     abstract fun configure(): Boolean
 
@@ -29,12 +27,16 @@ abstract class CustomWorldGeneratorImpl(isNotified: Boolean,
     }
 
     open fun getAmountInChunk(conditions: MutableList<GenerateCondition>,
-                              chunkX: Int, chunkZ: Int, worldIn: World, blockPos: BlockPos): Int
+                              chunkX: Int,
+                              chunkZ: Int,
+                              worldIn: World,
+                              blockPos: BlockPos): Int
     {
         val biome = worldIn.getBiome(blockPos)
 
         val relevantCondition = conditions.firstOrNull { it.canGenerateIn(biome) }
-        if (relevantCondition == null) return 0
+        if (relevantCondition == null)
+            return 0
 
         val treeStrength = generator.getRandomStrength(chunkX, chunkZ)
 
@@ -64,11 +66,10 @@ abstract class CustomWorldGeneratorImpl(isNotified: Boolean,
         return 0
     }
 
-    fun generateInChunk(worldIn: World,
-                        rand: Random,
-                        chunkX: Int, chunkZ: Int): Boolean
+    fun generateInChunk(worldIn: World, rand: Random, chunkX: Int, chunkZ: Int): Boolean
     {
-        if (!configure()) return false
+        if (!configure())
+            return false
 
         val chunk = worldIn.getChunk(chunkX, chunkZ)
         val seaLevel = chunk.world.seaLevel
