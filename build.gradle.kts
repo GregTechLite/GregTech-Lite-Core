@@ -361,6 +361,24 @@ configure<KtlintExtension> {
     version.set(libs.versions.ktlintCli.get())
 }
 
+// Format Kotlin sources before compiling them.
+tasks.named("compileKotlin") {
+    dependsOn("ktlintMainSourceSetFormat")
+}
+
+tasks.named("compileTestKotlin") {
+    dependsOn("ktlintTestSourceSetFormat")
+}
+
+// Keep checks after formatting when both are requested in one build.
+tasks.named("ktlintMainSourceSetCheck") {
+    mustRunAfter("ktlintMainSourceSetFormat")
+}
+
+tasks.named("ktlintTestSourceSetCheck") {
+    mustRunAfter("ktlintTestSourceSetFormat")
+}
+
 // endregion
 
 // region IDEA & Docs & Publication
