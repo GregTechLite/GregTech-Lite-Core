@@ -4,11 +4,18 @@ import com.pinterest.ktlint.test.KtLintAssertThat.Companion.assertThatRule
 import com.pinterest.ktlint.test.LintViolation
 import org.junit.jupiter.api.Test
 
-class OpeningBraceNewlineRuleTest {
+class OpeningBraceNewlineRuleTest
+{
     private val assertThat = assertThatRule { OpeningBraceNewlineRule() }
 
+    private companion object {
+        const val MESSAGE = "Opening brace must be on a new line"
+        const val EMPTY_MESSAGE = "Empty blocks must use inline braces"
+    }
+
     @Test
-    fun `function body brace starts on a new line`() {
+    fun `function body brace starts on a new line`()
+    {
         val code =
             """
             fun foo() {
@@ -29,7 +36,8 @@ class OpeningBraceNewlineRuleTest {
     }
 
     @Test
-    fun `function body single-line block becomes multiline`() {
+    fun `function body single-line block becomes multiline`()
+    {
         val code =
             """
             fun value(input: Int): Int { return input }
@@ -48,7 +56,8 @@ class OpeningBraceNewlineRuleTest {
     }
 
     @Test
-    fun `empty multiline function body collapses to inline braces`() {
+    fun `empty multiline function body collapses to inline braces`()
+    {
         val code =
             """
             fun value(input: Int)
@@ -66,7 +75,8 @@ class OpeningBraceNewlineRuleTest {
     }
 
     @Test
-    fun `inline empty function body is unchanged`() {
+    fun `inline empty function body is unchanged`()
+    {
         val code =
             """
             fun value(input: Int) {}
@@ -76,7 +86,8 @@ class OpeningBraceNewlineRuleTest {
     }
 
     @Test
-    fun `empty catch block uses inline braces`() {
+    fun `empty catch block uses inline braces`()
+    {
         val code =
             """
             fun value()
@@ -108,7 +119,8 @@ class OpeningBraceNewlineRuleTest {
     }
 
     @Test
-    fun `empty class body uses inline braces`() {
+    fun `empty class body uses inline braces`()
+    {
         val code =
             """
             class Holder
@@ -126,7 +138,8 @@ class OpeningBraceNewlineRuleTest {
     }
 
     @Test
-    fun `block containing only a comment is not empty`() {
+    fun `block containing only a comment is not empty`()
+    {
         val code =
             """
             fun foo()
@@ -139,7 +152,8 @@ class OpeningBraceNewlineRuleTest {
     }
 
     @Test
-    fun `class body brace starts on a new line`() {
+    fun `class body brace starts on a new line`()
+    {
         val code =
             """
             class Holder {
@@ -160,7 +174,8 @@ class OpeningBraceNewlineRuleTest {
     }
 
     @Test
-    fun `function body brace is indented with its enclosing class`() {
+    fun `function body brace is indented with its enclosing class`()
+    {
         val code =
             """
             class Holder
@@ -187,7 +202,8 @@ class OpeningBraceNewlineRuleTest {
     }
 
     @Test
-    fun `if body brace starts on a new line`() {
+    fun `if body brace starts on a new line`()
+    {
         val code =
             """
             fun value(ready: Boolean)
@@ -214,7 +230,8 @@ class OpeningBraceNewlineRuleTest {
     }
 
     @Test
-    fun `when body brace starts on a new line`() {
+    fun `when body brace starts on a new line`()
+    {
         val code =
             """
             fun value(input: Int)
@@ -241,7 +258,8 @@ class OpeningBraceNewlineRuleTest {
     }
 
     @Test
-    fun `when entry body brace starts on a new line`() {
+    fun `when entry body brace starts on a new line`()
+    {
         val code =
             """
             fun value(input: Int)
@@ -276,7 +294,8 @@ class OpeningBraceNewlineRuleTest {
     }
 
     @Test
-    fun `lambda body brace stays on the same line`() {
+    fun `lambda body brace stays on the same line`()
+    {
         val code =
             """
             fun value(input: List<Int>): List<Int> {
@@ -301,7 +320,8 @@ class OpeningBraceNewlineRuleTest {
     }
 
     @Test
-    fun `block inside lambda is formatted but lambda brace is untouched`() {
+    fun `block inside lambda is formatted but lambda brace is untouched`()
+    {
         val code =
             """
             fun value(input: List<Int>): List<Int> {
@@ -339,7 +359,8 @@ class OpeningBraceNewlineRuleTest {
     }
 
     @Test
-    fun `already formatted block has no violation`() {
+    fun `already formatted block has no violation`()
+    {
         val code =
             """
             fun foo()
@@ -349,10 +370,5 @@ class OpeningBraceNewlineRuleTest {
             """.trimIndent()
 
         assertThat(code).hasNoLintViolations()
-    }
-
-    private companion object {
-        const val MESSAGE = "Opening brace must be on a new line"
-        const val EMPTY_MESSAGE = "Empty blocks must use inline braces"
     }
 }

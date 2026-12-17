@@ -4,11 +4,19 @@ import com.pinterest.ktlint.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PR
 import com.pinterest.ktlint.test.KtLintAssertThat.Companion.assertThatRule
 import org.junit.jupiter.api.Test
 
-class FunctionSignatureWrappingRuleTest {
+class FunctionSignatureWrappingRuleTest
+{
     private val assertThat = assertThatRule { FunctionSignatureWrappingRule() }
 
+    private companion object
+    {
+        const val WRAP_MESSAGE = "Function signature exceeds max_line_length; place each parameter on an indented line"
+        const val SINGLE_LINE_MESSAGE = "Function signature fits within max_line_length; collapse parameters to a single line"
+    }
+
     @Test
-    fun `signature within max line length remains on one line`() {
+    fun `signature within max line length remains on one line`()
+    {
         val code =
             """
             fun value(first: Int, second: Int): Int = first + second
@@ -20,7 +28,8 @@ class FunctionSignatureWrappingRuleTest {
     }
 
     @Test
-    fun `signature exceeding max line length uses indented layout`() {
+    fun `signature exceeding max line length uses indented layout`()
+    {
         val code =
             """
             fun value(first: Int, second: String, third: Boolean): Int = 0
@@ -40,7 +49,8 @@ class FunctionSignatureWrappingRuleTest {
     }
 
     @Test
-    fun `indented signature at max line length collapses to a single line`() {
+    fun `indented signature at max line length collapses to a single line`()
+    {
         val code =
             """
             fun value(
@@ -59,7 +69,8 @@ class FunctionSignatureWrappingRuleTest {
     }
 
     @Test
-    fun `multiline signature within max line length collapses to a single line`() {
+    fun `multiline signature within max line length collapses to a single line`()
+    {
         val code =
             """
             fun value(
@@ -79,7 +90,8 @@ class FunctionSignatureWrappingRuleTest {
     }
 
     @Test
-    fun `indented signature above max line length is unchanged`() {
+    fun `indented signature above max line length is unchanged`()
+    {
         val code =
             """
             fun value(
@@ -94,7 +106,8 @@ class FunctionSignatureWrappingRuleTest {
     }
 
     @Test
-    fun `hanging layout exceeding max line length is reflowed to indented layout`() {
+    fun `hanging layout exceeding max line length is reflowed to indented layout`()
+    {
         val code =
             """
             fun value(first: Int,
@@ -116,7 +129,8 @@ class FunctionSignatureWrappingRuleTest {
     }
 
     @Test
-    fun `hanging layout within max line length collapses to a single line`() {
+    fun `hanging layout within max line length collapses to a single line`()
+    {
         val code =
             """
             fun value(first: Int,
@@ -134,7 +148,8 @@ class FunctionSignatureWrappingRuleTest {
     }
 
     @Test
-    fun `indented layout is calculated from the indented line`() {
+    fun `indented layout is calculated from the indented line`()
+    {
         val code =
             """
             class Holder {
@@ -158,7 +173,8 @@ class FunctionSignatureWrappingRuleTest {
     }
 
     @Test
-    fun `example function signature is wrapped because of its indentation`() {
+    fun `example function signature is wrapped because of its indentation`()
+    {
         val code =
             """
             object Loader {
@@ -186,7 +202,8 @@ class FunctionSignatureWrappingRuleTest {
     }
 
     @Test
-    fun `single parameter is unchanged`() {
+    fun `single parameter is unchanged`()
+    {
         val code =
             """
             fun value(first: Int): Int = first
@@ -198,7 +215,8 @@ class FunctionSignatureWrappingRuleTest {
     }
 
     @Test
-    fun `parameter list with comments is skipped`() {
+    fun `parameter list with comments is skipped`()
+    {
         val code =
             """
             fun value(first: Int, /* comment */ second: Int): Int = first + second
@@ -207,11 +225,5 @@ class FunctionSignatureWrappingRuleTest {
         assertThat(code)
             .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to 20)
             .hasNoLintViolations()
-    }
-
-    private companion object {
-        const val WRAP_MESSAGE = "Function signature exceeds max_line_length; place each parameter on an indented line"
-        const val SINGLE_LINE_MESSAGE =
-            "Function signature fits within max_line_length; collapse parameters to a single line"
     }
 }

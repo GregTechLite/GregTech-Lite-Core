@@ -4,11 +4,18 @@ import com.pinterest.ktlint.test.KtLintAssertThat.Companion.assertThatRule
 import com.pinterest.ktlint.test.LintViolation
 import org.junit.jupiter.api.Test
 
-class ConditionalReturnNewlineRuleTest {
+class ConditionalReturnNewlineRuleTest
+{
     private val assertThat = assertThatRule { ConditionalReturnNewlineRule() }
 
+    private companion object
+    {
+        const val MESSAGE = "Return with a value in an if/else or when branch must start on a new line"
+    }
+
     @Test
-    fun `return with a value after if condition starts on a new line`() {
+    fun `return with a value after if condition starts on a new line`()
+    {
         val code =
             """
             fun value(ready: Boolean): Int {
@@ -31,7 +38,8 @@ class ConditionalReturnNewlineRuleTest {
     }
 
     @Test
-    fun `return with a value in both if branches starts on new lines`() {
+    fun `return with a value in both if branches starts on new lines`()
+    {
         val code =
             """
             fun value(ready: Boolean): Int {
@@ -54,7 +62,8 @@ class ConditionalReturnNewlineRuleTest {
     }
 
     @Test
-    fun `return with a value after when arrow starts on a new line`() {
+    fun `return with a value after when arrow starts on a new line`()
+    {
         val code =
             """
             fun value(input: Int): Int {
@@ -84,7 +93,8 @@ class ConditionalReturnNewlineRuleTest {
     }
 
     @Test
-    fun `bare return remains inline`() {
+    fun `bare return remains inline`()
+    {
         val code =
             """
             fun value(ready: Boolean) {
@@ -96,7 +106,8 @@ class ConditionalReturnNewlineRuleTest {
     }
 
     @Test
-    fun `continue and break remain inline`() {
+    fun `continue and break remain inline`()
+    {
         val code =
             """
             fun values(input: List<Int>) {
@@ -111,7 +122,8 @@ class ConditionalReturnNewlineRuleTest {
     }
 
     @Test
-    fun `return already on a new line is unchanged`() {
+    fun `return already on a new line is unchanged`()
+    {
         val code =
             """
             fun value(ready: Boolean): Int {
@@ -122,9 +134,5 @@ class ConditionalReturnNewlineRuleTest {
             """.trimIndent()
 
         assertThat(code).hasNoLintViolations()
-    }
-
-    private companion object {
-        const val MESSAGE = "Return with a value in an if/else or when branch must start on a new line"
     }
 }
