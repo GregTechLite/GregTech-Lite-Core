@@ -43,7 +43,11 @@ abstract class LargeMachineMultiblockController(
 
     private val componentTiers = obj2IntHashMapOf<UpgradeMode>()
 
-    private val nonStarterTierComponents = setOf(UpgradeMode.CLEANROOM_CASING)
+    private val nonStarterTierComponents = setOf(
+        UpgradeMode.CLEANROOM_CASING,
+        UpgradeMode.WIRE_COIL,
+        UpgradeMode.WIRE_COIL_TEMPERATURE
+    )
 
     var tier: Int = 0
         protected set
