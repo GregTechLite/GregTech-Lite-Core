@@ -1,7 +1,6 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.advanced
 
-import gregtech.api.GTValues.IV
-import gregtech.api.GTValues.ULV
+import gregtech.api.GTValues.LV
 import gregtech.api.capability.impl.EnergyContainerList
 import gregtech.api.metatileentity.MetaTileEntity
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
@@ -40,7 +39,7 @@ import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
 
 class MultiblockAdvancedFusionReactor(id: ResourceLocation) : LargeMachineMultiblockController(id,
-    arrayOf(ADVANCED_FUSION_RECIPES), IV, setOf(UpgradeMode.FUSION_CASING, UpgradeMode.FUSION_COIL, UpgradeMode.FUSION_CRYOSTAT, UpgradeMode.FUSION_DIVERTOR, UpgradeMode.FUSION_VACUUM))
+    arrayOf(ADVANCED_FUSION_RECIPES), LV, setOf(UpgradeMode.FUSION_CASING, UpgradeMode.FUSION_COIL, UpgradeMode.FUSION_CRYOSTAT, UpgradeMode.FUSION_DIVERTOR, UpgradeMode.FUSION_VACUUM))
 {
     init
     {
@@ -83,27 +82,27 @@ class MultiblockAdvancedFusionReactor(id: ResourceLocation) : LargeMachineMultib
         .aisle("               ", "       C       ", "   icvvvvvci   ", "   icvvvvvci   ", "       S       ", "               ")
         .aisle("               ", "               ", "     cECEc     ", "     cECEc     ", "               ", "               ")
         .where('S', selfPredicate())
-        .where('c', fusionCasings(ULV))
-        .where('E', fusionCasings(ULV)
+        .where('c', fusionCasings(starterTier))
+        .where('E', fusionCasings(starterTier)
             .or(abilities(INPUT_ENERGY, SUBSTATION_INPUT_ENERGY)
                     .setMaxGlobalLimited(16)
                     .setPreviewCount(16))
             .or(abilities(INPUT_LASER)
                     .setMaxGlobalLimited(1)
                     .setPreviewCount(0)))
-        .where('I', fusionCasings(ULV)
+        .where('I', fusionCasings(starterTier)
             .or(abilities(IMPORT_FLUIDS)
                     .setMinGlobalLimited(1)
                     .setPreviewCount(8)))
-        .where('i', fusionCasings(ULV)
+        .where('i', fusionCasings(starterTier)
             .or(abilities(EXPORT_FLUIDS)
                     .setMinGlobalLimited(2)
                     .setPreviewCount(8)))
-        .where('b', fusionCasings(ULV))
-        .where('X', fusionCoils(ULV))
-        .where('C', cryostats(ULV))
-        .where('d', divertors(ULV))
-        .where('v', fusionVacuums(ULV))
+        .where('b', fusionCasings(starterTier))
+        .where('X', fusionCoils(starterTier))
+        .where('C', cryostats(starterTier))
+        .where('d', divertors(starterTier))
+        .where('v', fusionVacuums(starterTier))
         .where('#', air())
         .where(' ', any())
         .build()
