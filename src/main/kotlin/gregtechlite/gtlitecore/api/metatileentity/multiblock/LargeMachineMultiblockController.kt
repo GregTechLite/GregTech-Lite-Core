@@ -43,6 +43,12 @@ abstract class LargeMachineMultiblockController(
 
     private val componentTiers = obj2IntHashMapOf<UpgradeMode>()
 
+    private val nonStarterTierComponents = setOf(
+        UpgradeMode.CLEANROOM_CASING,
+        UpgradeMode.WIRE_COIL,
+        UpgradeMode.WIRE_COIL_TEMPERATURE
+    )
+
     var tier: Int = 0
         protected set
 
@@ -75,7 +81,8 @@ abstract class LargeMachineMultiblockController(
         super.formStructure(context)
         refreshComponentTiers(context)
 
-        if (componentTiers.values.any { it < starterTier })
+        if (componentTiers.any { (component, componentTier) ->
+                component !in nonStarterTierComponents && componentTier < starterTier })
             invalidateStructure()
     }
 
@@ -87,7 +94,7 @@ abstract class LargeMachineMultiblockController(
         {
             val componentTier = componentTier(context, component)
             componentTiers[component] = componentTier
-            if (componentTier < lowestTier)
+            if (component !in nonStarterTierComponents && componentTier < lowestTier)
                 lowestTier = componentTier
         }
         tier = if (lowestTier == Int.MAX_VALUE) 0 else lowestTier
