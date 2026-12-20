@@ -14,9 +14,9 @@ import gregtechlite.gtlitecore.api.unification.material.info.GTLiteMaterialFlags
 import gregtechlite.gtlitecore.api.unification.material.info.GTLiteMaterialIconSet
 import gregtechlite.gtlitecore.api.unification.material.info.MaterialInfoCache
 import gregtechlite.gtlitecore.api.unification.material.properties.AlloyBlastPropertyAdder
+import gregtechlite.gtlitecore.api.unification.material.properties.AmorphousLensPropertyAdder
 import gregtechlite.gtlitecore.api.unification.material.properties.GTLiteMaterialProperties
 import gregtechlite.gtlitecore.api.unification.material.properties.GTLiteToolPropertyAdder
-import gregtechlite.gtlitecore.api.unification.material.properties.AmorphousLensPropertyAdder
 import gregtechlite.gtlitecore.api.unification.ore.GTLiteOrePrefix
 import gregtechlite.gtlitecore.common.item.GTLiteToolItems
 import gregtechlite.gtlitecore.loader.RecyclingDataLoader

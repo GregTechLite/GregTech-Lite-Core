@@ -9,8 +9,8 @@ import gregtech.api.pattern.FactoryBlockPattern
 import gregtech.api.recipes.RecipeMaps.AUTOCLAVE_RECIPES
 import gregtech.client.renderer.ICubeRenderer
 import gregtech.client.renderer.texture.Textures
-import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
 import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode

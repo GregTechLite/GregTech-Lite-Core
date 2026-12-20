@@ -30,17 +30,17 @@ import gregtechlite.gtlitecore.common.item.GTLiteMetaItems.WRAP_ENGRAVED_RUBY_CH
 import gregtechlite.gtlitecore.common.item.GTLiteMetaItems.WRAP_ENGRAVED_SAPPHIRE_CHIP
 import gregtechlite.gtlitecore.common.item.GTLiteMetaItems.WRAP_GOOD_CIRCUIT_BOARD
 import gregtechlite.gtlitecore.common.item.GTLiteMetaItems.WRAP_PHENOLIC_BOARD
-import gregtechlite.gtlitecore.integration.appeng.item.AEItems.LOGIC_PROCESSOR
 import gregtechlite.gtlitecore.integration.appeng.item.AEItems.CALCULATION_PROCESSOR
 import gregtechlite.gtlitecore.integration.appeng.item.AEItems.ENGINEERING_PROCESSOR
-import gregtechlite.gtlitecore.integration.appeng.item.AEItems.STORAGE_COMPONENT_1K
-import gregtechlite.gtlitecore.integration.appeng.item.AEItems.STORAGE_COMPONENT_4K
-import gregtechlite.gtlitecore.integration.appeng.item.AEItems.STORAGE_COMPONENT_16K
-import gregtechlite.gtlitecore.integration.appeng.item.AEItems.STORAGE_COMPONENT_64K
+import gregtechlite.gtlitecore.integration.appeng.item.AEItems.FLUID_STORAGE_COMPONENT_16K
 import gregtechlite.gtlitecore.integration.appeng.item.AEItems.FLUID_STORAGE_COMPONENT_1K
 import gregtechlite.gtlitecore.integration.appeng.item.AEItems.FLUID_STORAGE_COMPONENT_4K
-import gregtechlite.gtlitecore.integration.appeng.item.AEItems.FLUID_STORAGE_COMPONENT_16K
 import gregtechlite.gtlitecore.integration.appeng.item.AEItems.FLUID_STORAGE_COMPONENT_64K
+import gregtechlite.gtlitecore.integration.appeng.item.AEItems.LOGIC_PROCESSOR
+import gregtechlite.gtlitecore.integration.appeng.item.AEItems.STORAGE_COMPONENT_16K
+import gregtechlite.gtlitecore.integration.appeng.item.AEItems.STORAGE_COMPONENT_1K
+import gregtechlite.gtlitecore.integration.appeng.item.AEItems.STORAGE_COMPONENT_4K
+import gregtechlite.gtlitecore.integration.appeng.item.AEItems.STORAGE_COMPONENT_64K
 
 /**
  * @see [gregtechlite.gtlitecore.loader.recipe.producer.CircuitAssemblyLineRecipeProducer]

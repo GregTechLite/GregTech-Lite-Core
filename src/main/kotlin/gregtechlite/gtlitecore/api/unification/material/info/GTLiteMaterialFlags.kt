@@ -118,9 +118,9 @@ import gregtech.api.unification.material.Materials.RhodiumPlatedPalladium
 import gregtech.api.unification.material.Materials.RockSalt
 import gregtech.api.unification.material.Materials.Roentgenium
 import gregtech.api.unification.material.Materials.RoseGold
-import gregtech.api.unification.material.Materials.Ruridit
 import gregtech.api.unification.material.Materials.Rubidium
 import gregtech.api.unification.material.Materials.Ruby
+import gregtech.api.unification.material.Materials.Ruridit
 import gregtech.api.unification.material.Materials.Ruthenium
 import gregtech.api.unification.material.Materials.RutheniumTriniumAmericiumNeutronate
 import gregtech.api.unification.material.Materials.Rutherfordium

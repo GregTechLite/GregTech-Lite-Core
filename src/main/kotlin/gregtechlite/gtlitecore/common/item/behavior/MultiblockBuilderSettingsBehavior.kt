@@ -15,11 +15,11 @@ import com.cleanroommc.modularui.utils.MouseData
 import com.cleanroommc.modularui.value.sync.BooleanSyncValue
 import com.cleanroommc.modularui.value.sync.IntSyncValue
 import com.cleanroommc.modularui.value.sync.PanelSyncManager
+import com.cleanroommc.modularui.widget.Widget
 import com.cleanroommc.modularui.widgets.ButtonWidget
 import com.cleanroommc.modularui.widgets.ListWidget
 import com.cleanroommc.modularui.widgets.ToggleButton
 import com.cleanroommc.modularui.widgets.layout.Flow
-import com.cleanroommc.modularui.widget.Widget
 import gregtech.api.items.gui.ItemUIFactory
 import gregtech.api.items.metaitem.stats.IItemBehaviour
 import gregtech.api.mui.GTGuiTextures

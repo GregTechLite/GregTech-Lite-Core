@@ -54,11 +54,8 @@ import gregtechlite.gtlitecore.api.extension.collapseInventorySlotContents
 import gregtechlite.gtlitecore.api.extension.square
 import gregtechlite.gtlitecore.api.gui.sync.SafeIntSyncValue
 import gregtechlite.gtlitecore.api.t
-import gregtechlite.gtlitecore.client.util.renderColorChannelOverlay
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.sqrt
+import gregtechlite.gtlitecore.client.util.renderColorChannelOverlay
 import net.minecraft.client.resources.I18n
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
@@ -68,6 +65,9 @@ import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
 import net.minecraftforge.items.IItemHandlerModifiable
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sqrt
 
 class PartMachineQuantumItemBus(id: ResourceLocation, tier: Int)
     : MetaTileEntityItemBus(id, tier, false), IMultiblockAbilityPart<IItemHandlerModifiable>, IControllable,

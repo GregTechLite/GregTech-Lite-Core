@@ -7,8 +7,8 @@ import gregtech.api.block.VariantBlock
 import gregtechlite.gtlitecore.GTLiteMod
 import gregtechlite.gtlitecore.api.LOGGER
 import gregtechlite.gtlitecore.api.MOD_ID
-import gregtechlite.gtlitecore.api.block.ReTexturableCasingRegistry
 import gregtechlite.gtlitecore.api.block.ReTexturableCasing
+import gregtechlite.gtlitecore.api.block.ReTexturableCasingRegistry
 import gregtechlite.gtlitecore.api.collection.immutableMapOf
 import gregtechlite.gtlitecore.api.collection.openHashMapOf
 import gregtechlite.gtlitecore.client.model.retexture.ReTexturedModelProvider

@@ -40,7 +40,6 @@ import gregtechlite.gtlitecore.common.block.variant.science.SpacetimeCompression
 import gregtechlite.gtlitecore.common.block.variant.science.StabilizationFieldGenerator
 import gregtechlite.gtlitecore.common.block.variant.science.TimeAccelerationFieldGenerator
 import gregtechlite.gtlitecore.common.item.GTLiteMetaItems.DYSON_SWARM_PHOTOVOLTAIC_PANEL
-import gregtechlite.gtlitecore.common.item.GTLiteMetaItems.MINING_DRONE_UV
 import gregtechlite.gtlitecore.common.metatileentity.GTLiteMetaTileEntities.FUSION_REACTOR_MK4
 
 internal object EyeOfHarmonyCasingRecipes

@@ -40,7 +40,6 @@ import gregtechlite.gtlitecore.common.block.adapter.GTMultiblockCasing
 import gregtechlite.gtlitecore.common.block.variant.ActiveUniqueCasing
 import gregtechlite.gtlitecore.common.block.variant.BoilerCasing
 import gregtechlite.gtlitecore.common.block.variant.MetalCasing
-import java.util.function.UnaryOperator
 import net.minecraft.client.resources.I18n
 import net.minecraft.item.ItemStack
 import net.minecraft.util.EnumParticleTypes
@@ -51,6 +50,7 @@ import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fluids.capability.IFluidHandler
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
+import java.util.function.UnaryOperator
 
 class MultiblockNaquadahReactor(id: ResourceLocation)
     : FuelMultiblockController(id, NAQUADAH_REACTOR_FUELS, UV), ProgressBarMultiblock

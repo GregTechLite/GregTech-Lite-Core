@@ -107,7 +107,6 @@ import gregtechlite.gtlitecore.common.item.behavior.HaloRenderItemBehavior
 import net.minecraft.client.resources.I18n
 import net.minecraft.init.Items
 import net.minecraft.init.MobEffects
-import net.minecraft.item.ItemStack
 
 object GTLiteMetaItem2
 {

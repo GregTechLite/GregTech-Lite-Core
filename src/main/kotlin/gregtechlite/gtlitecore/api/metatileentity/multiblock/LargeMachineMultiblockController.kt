@@ -18,11 +18,11 @@ import gregtechlite.gtlitecore.api.collection.obj2IntHashMapOf
 import gregtechlite.gtlitecore.api.gui.widget.LargeMachineExpandableWidget
 import gregtechlite.gtlitecore.api.metatileentity.sync.MetaTileEntitySyncer
 import gregtechlite.gtlitecore.api.metatileentity.sync.SyncedMetaTileEntity
-import kotlin.math.max
-import kotlin.math.min
 import net.minecraft.util.ResourceLocation
 import net.minecraft.util.text.TextFormatting
 import org.jetbrains.annotations.Range
+import kotlin.math.max
+import kotlin.math.min
 
 /**
  * @param starterTier      The minimum tier of all tiered blocks in the machine, must be in [[LV], [MAX]].

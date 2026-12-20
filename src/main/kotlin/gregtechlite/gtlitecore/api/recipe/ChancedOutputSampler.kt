@@ -1,6 +1,5 @@
 package gregtechlite.gtlitecore.api.recipe
 
-import gregtech.api.GTValues
 import gregtech.api.GTValues.RNG
 import kotlin.math.floor
 import kotlin.math.ln

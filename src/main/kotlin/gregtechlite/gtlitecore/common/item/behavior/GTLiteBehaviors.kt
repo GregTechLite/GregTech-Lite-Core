@@ -9,7 +9,6 @@ import gregtech.integration.baubles.BaubleBehavior
 import gregtechlite.gtlitecore.common.item.GTLiteMetaItems
 import gregtechlite.gtlitecore.common.worldgen.generator.plant.WorldGeneratorBerryManager
 import gregtechlite.gtlitecore.common.worldgen.generator.plant.WorldGeneratorCropManager
-import net.minecraft.creativetab.CreativeTabs
 import net.minecraft.init.Items
 import net.minecraft.init.MobEffects
 import net.minecraft.item.ItemStack

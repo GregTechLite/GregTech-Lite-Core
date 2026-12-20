@@ -13,7 +13,6 @@ import net.minecraft.creativetab.CreativeTabs
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
-import net.minecraft.util.NonNullList
 import net.minecraftforge.oredict.OreDictionary
 
 // region Item Stack Copying

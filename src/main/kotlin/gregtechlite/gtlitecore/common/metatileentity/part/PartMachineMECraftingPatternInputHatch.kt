@@ -77,8 +77,6 @@ import gregtechlite.gtlitecore.api.collection.immutableSetOf
 import gregtechlite.gtlitecore.api.extension.copy
 import gregtechlite.gtlitecore.api.gui.GTLiteMuiTextures
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
-import java.util.EnumSet
-import java.util.Optional
 import net.minecraft.client.resources.I18n
 import net.minecraft.entity.item.EntityItem
 import net.minecraft.entity.player.EntityPlayer
@@ -98,6 +96,8 @@ import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
 import net.minecraftforge.items.IItemHandler
 import net.minecraftforge.items.IItemHandlerModifiable
+import java.util.EnumSet
+import java.util.Optional
 
 class PartMachineMECraftingPatternInputHatch(id: ResourceLocation, tier: Int, supportFluids: Boolean)
     : MetaTileEntityAEHostablePart<IAEItemStack>(id, tier, false, IItemStorageChannel::class.java),

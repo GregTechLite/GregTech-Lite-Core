@@ -14,11 +14,11 @@ import gregtechlite.gtlitecore.api.capability.ModuleProvider
 import gregtechlite.gtlitecore.api.capability.ModuleReceiver
 import gregtechlite.gtlitecore.api.gui.GTLiteMuiTextures
 import gregtechlite.gtlitecore.api.s
-import kotlin.math.min
-import kotlin.math.pow
 import net.minecraft.util.ResourceLocation
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
+import kotlin.math.min
+import kotlin.math.pow
 
 /**
  * @param tier          The voltage tier of this mte.

@@ -7,8 +7,8 @@ import codechicken.lib.util.ResourceUtils
 import codechicken.lib.util.TransformUtils
 import gregtech.api.items.metaitem.MetaItem
 import gregtechlite.gtlitecore.client.model.WrappedModelGetter
-import gregtechlite.gtlitecore.client.renderer.MaskUniversiumRenderBehavior
 import gregtechlite.gtlitecore.client.renderer.CustomItemRenderer
+import gregtechlite.gtlitecore.client.renderer.MaskUniversiumRenderBehavior
 import gregtechlite.gtlitecore.client.shader.CosmicShaderHelper
 import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.client.renderer.block.model.IBakedModel

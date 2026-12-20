@@ -39,22 +39,18 @@ import com.cleanroommc.modularui.widgets.layout.Flow
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget
 import gregtech.api.capability.GregtechDataCodes
 import gregtech.api.metatileentity.MetaTileEntity
-import gregtech.api.metatileentity.multiblock.MultiblockControllerBase
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
+import gregtech.api.metatileentity.multiblock.MultiblockControllerBase
 import gregtech.api.mui.GTGuis
 import gregtech.common.metatileentities.multi.multiblockpart.MetaTileEntityMultiblockPart
 import gregtechlite.gtlitecore.api.extension.longValue
-import gregtechlite.gtlitecore.api.s
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
 import gregtechlite.gtlitecore.common.metatileentity.multiblock.storage.MultiblockQuantumChest
 import gregtechlite.gtlitecore.common.metatileentity.multiblock.storage.MultiblockQuantumTank
-import java.math.BigInteger
-import java.util.Optional
-import java.util.EnumSet
 import net.minecraft.client.resources.I18n
+import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
-import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.network.PacketBuffer
 import net.minecraft.util.EnumFacing
 import net.minecraft.util.ResourceLocation
@@ -62,6 +58,9 @@ import net.minecraft.world.World
 import net.minecraftforge.fluids.FluidStack
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
+import java.math.BigInteger
+import java.util.EnumSet
+import java.util.Optional
 
 class PartMachineQuantumAccessHatch(id: ResourceLocation, tier: Int)
     : MetaTileEntityMultiblockPart(id, tier), IGridProxyable, IActionHost, ICellContainer

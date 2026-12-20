@@ -4,8 +4,8 @@ import com.morphismmc.morphismlib.client.Games
 import gregtech.api.metatileentity.interfaces.IGregTechTileEntity
 import gregtech.api.metatileentity.multiblock.MultiblockControllerBase
 import gregtechlite.gtlitecore.api.MOD_ID
-import gregtechlite.gtlitecore.api.block.ReTexturableCasingRegistry
 import gregtechlite.gtlitecore.api.block.ReTexturableCasing
+import gregtechlite.gtlitecore.api.block.ReTexturableCasingRegistry
 import gregtechlite.gtlitecore.api.collection.intOpenHashMapOf
 import gregtechlite.gtlitecore.api.collection.openHashMapOf
 import gregtechlite.gtlitecore.api.collection.openHashSetOf

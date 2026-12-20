@@ -2,8 +2,8 @@ package gregtechlite.gtlitecore.api.block.variant.types
 
 import gregtech.api.block.VariantBlock
 import gregtechlite.gtlitecore.GTLiteMod
-import gregtechlite.gtlitecore.api.block.ReTexturableCasingRegistry
 import gregtechlite.gtlitecore.api.block.ReTexturableCasing
+import gregtechlite.gtlitecore.api.block.ReTexturableCasingRegistry
 import gregtechlite.gtlitecore.api.block.variant.VariantBlockFactory
 import net.minecraft.block.SoundType
 import net.minecraft.block.material.Material

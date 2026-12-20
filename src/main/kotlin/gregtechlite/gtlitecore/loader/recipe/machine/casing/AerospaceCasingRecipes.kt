@@ -62,8 +62,6 @@ import gregtech.common.metatileentities.MetaTileEntities.POLARIZER
 import gregtech.common.metatileentities.MetaTileEntities.POWER_TRANSFORMER
 import gregtech.common.metatileentities.MetaTileEntities.QUANTUM_CHEST
 import gregtech.common.metatileentities.MetaTileEntities.QUANTUM_STORAGE_CONTROLLER
-import gregtech.common.metatileentities.MetaTileEntities.QUANTUM_STORAGE_EXTENDER
-import gregtech.common.metatileentities.MetaTileEntities.QUANTUM_STORAGE_PROXY
 import gregtech.common.metatileentities.MetaTileEntities.QUANTUM_TANK
 import gregtechlite.gtlitecore.api.extension.EUt
 import gregtechlite.gtlitecore.api.extension.addRecipe
