@@ -12,5 +12,9 @@ max_line_length = 120
 # KtLint standard style conflicts with the project's custom code style.
 ktlint_standard = disabled
 
+# Only enable import hygiene rules from the standard ruleset.
+ktlint_standard_import-ordering = enabled
+ktlint_standard_no-unused-imports = enabled
+
 [*.kts]
 ktlint = disabled
