@@ -299,6 +299,7 @@ tasks.register("processManuscriptalResources") {
 
     inputs.files(resources.asFileTree.matching {
         include("**/textures/**/*.sai2")
+        include("**/textures/**/*.aseprite")
     })
     outputs.dir(manuscripts)
 
