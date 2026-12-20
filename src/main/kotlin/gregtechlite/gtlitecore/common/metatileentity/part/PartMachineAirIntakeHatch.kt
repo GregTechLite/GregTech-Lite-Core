@@ -31,9 +31,6 @@ import gregtech.common.metatileentities.multi.multiblockpart.MetaTileEntityMulti
 import gregtech.common.mui.widget.GTFluidSlot
 import gregtechlite.gtlitecore.api.t
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
-import java.util.*
-import kotlin.math.cos
-import kotlin.math.sin
 import net.minecraft.client.resources.I18n
 import net.minecraft.item.ItemStack
 import net.minecraft.network.PacketBuffer
@@ -53,6 +50,9 @@ import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
 import net.minecraftforge.items.IItemHandlerModifiable
 import net.minecraftforge.items.ItemStackHandler
+import java.util.*
+import kotlin.math.cos
+import kotlin.math.sin
 
 class PartMachineAirIntakeHatch(id: ResourceLocation, tier: Int, private val capacity: Int, private val transferRate: Int)
     : MetaTileEntityMultiblockNotifiablePart(id, tier, false), IMultiblockAbilityPart<IFluidTank>

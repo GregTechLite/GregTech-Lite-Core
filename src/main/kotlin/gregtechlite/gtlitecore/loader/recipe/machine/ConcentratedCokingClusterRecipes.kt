@@ -2,7 +2,6 @@ package gregtechlite.gtlitecore.loader.recipe.machine
 
 import gregtech.api.GTValues.HV
 import gregtech.api.GTValues.VA
-import gregtech.api.unification.material.Material
 import gregtech.api.unification.material.Materials.AceticAcid
 import gregtech.api.unification.material.Materials.Acetone
 import gregtech.api.unification.material.Materials.Ammonia

@@ -7,7 +7,6 @@ import gregtech.api.GTValues.UIV
 import gregtech.api.GTValues.VA
 import gregtech.api.unification.material.MarkerMaterials.Tier
 import gregtech.api.unification.material.Materials.Bohrium
-import gregtech.api.unification.material.Materials.Copper
 import gregtech.api.unification.material.Materials.Dubnium
 import gregtech.api.unification.material.Materials.IndiumGalliumPhosphide
 import gregtech.api.unification.material.Materials.IndiumTinBariumTitaniumCuprate

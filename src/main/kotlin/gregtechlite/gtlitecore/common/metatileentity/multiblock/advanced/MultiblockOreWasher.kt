@@ -14,8 +14,8 @@ import gregtech.api.recipes.RecipeMaps.CRACKING_RECIPES
 import gregtech.api.recipes.RecipeMaps.ORE_WASHER_RECIPES
 import gregtech.api.util.RelativeDirection
 import gregtech.client.renderer.ICubeRenderer
-import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
 import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiency
+import gregtechlite.gtlitecore.api.capability.logic.LargeMachineRecipeLogic
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.LargeMachineMultiblockController
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.MultiblockTooltipBuilder.Companion.addTooltip
 import gregtechlite.gtlitecore.api.metatileentity.multiblock.OverclockMode

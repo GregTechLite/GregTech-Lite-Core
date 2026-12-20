@@ -37,7 +37,6 @@ import gregtechlite.gtlitecore.api.GTLiteAPI.CONVEYOR_CASING_TIER
 import gregtechlite.gtlitecore.api.GTLiteAPI.PROCESSOR_CASING_TIER
 import gregtechlite.gtlitecore.api.GTLiteAPI.ROBOT_ARM_CASING_TIER
 import gregtechlite.gtlitecore.api.capability.logic.AdvancedAssemblyLineRecipeLogic
-import gregtechlite.gtlitecore.api.capability.logic.LargeMachineEfficiencyProvider
 import gregtechlite.gtlitecore.api.gui.GTLiteMuiTextures
 import gregtechlite.gtlitecore.api.metatileentity.sync.MetaTileEntitySyncer
 import gregtechlite.gtlitecore.api.metatileentity.sync.SyncedMetaTileEntity

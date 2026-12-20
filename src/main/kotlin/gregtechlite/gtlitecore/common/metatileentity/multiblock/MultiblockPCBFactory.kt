@@ -46,8 +46,6 @@ import gregtechlite.gtlitecore.common.metatileentity.multiblock.module.Multibloc
 import gregtechlite.gtlitecore.common.metatileentity.multiblock.module.MultiblockNanolithographyArray
 import gregtechlite.gtlitecore.common.metatileentity.multiblock.module.MultiblockThermosinkCoolingTower
 import gregtechlite.gtlitecore.common.metatileentity.multiblock.module.MultiblockWaterCoolingTower
-import kotlin.math.max
-import kotlin.math.min
 import net.minecraft.client.resources.I18n
 import net.minecraft.item.ItemStack
 import net.minecraft.util.ResourceLocation
@@ -56,6 +54,8 @@ import net.minecraft.util.text.TextFormatting
 import net.minecraft.world.World
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
+import kotlin.math.max
+import kotlin.math.min
 
 /**
  * Additional Structures:

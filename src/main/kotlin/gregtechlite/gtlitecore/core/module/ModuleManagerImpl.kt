@@ -4,8 +4,8 @@ import com.google.common.collect.ImmutableList
 import com.morphismmc.morphismlib.util.SidedLogger
 import gregtechlite.gtlitecore.api.MOD_ID
 import gregtechlite.gtlitecore.api.collection.openLinkedSetOf
-import gregtechlite.gtlitecore.api.collection.openRefLinkedSetOf
 import gregtechlite.gtlitecore.api.collection.openRefLinkedMapOf
+import gregtechlite.gtlitecore.api.collection.openRefLinkedSetOf
 import gregtechlite.gtlitecore.api.module.CustomModule
 import gregtechlite.gtlitecore.api.module.CustomModuleContainer
 import gregtechlite.gtlitecore.api.module.Module

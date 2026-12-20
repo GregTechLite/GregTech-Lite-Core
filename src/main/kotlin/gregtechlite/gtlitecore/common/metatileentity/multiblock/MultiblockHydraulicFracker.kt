@@ -41,10 +41,6 @@ import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
 import gregtechlite.gtlitecore.common.block.adapter.GTBoilerCasing
 import gregtechlite.gtlitecore.common.block.adapter.GTMetalCasing
 import gregtechlite.gtlitecore.common.block.variant.MetalCasing
-import java.util.function.UnaryOperator
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.round
 import net.minecraft.client.resources.I18n
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
@@ -56,6 +52,10 @@ import net.minecraft.world.World
 import net.minecraftforge.common.capabilities.Capability
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
+import java.util.function.UnaryOperator
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.round
 
 class MultiblockHydraulicFracker(id: ResourceLocation, private val tier: Int)
     : MultiblockWithDisplayBase(id), IWorkable, ITieredMetaTileEntity, ProgressBarMultiblock

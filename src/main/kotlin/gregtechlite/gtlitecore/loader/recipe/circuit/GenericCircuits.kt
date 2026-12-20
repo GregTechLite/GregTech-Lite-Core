@@ -16,7 +16,6 @@ import gregtech.api.GTValues.UV
 import gregtech.api.GTValues.UXV
 import gregtech.api.GTValues.VH
 import gregtech.api.GTValues.ZPM
-import gregtech.api.unification.material.MarkerMaterials.Tier
 import gregtech.api.unification.ore.OrePrefix.circuit
 import gregtechlite.gtlitecore.api.extension.EUt
 import gregtechlite.gtlitecore.api.extension.addRecipe

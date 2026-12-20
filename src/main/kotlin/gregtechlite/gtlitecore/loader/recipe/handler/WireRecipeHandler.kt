@@ -32,7 +32,6 @@ import gregtech.api.unification.ore.OrePrefix.wireGtOctal
 import gregtech.api.unification.ore.OrePrefix.wireGtQuadruple
 import gregtech.api.unification.ore.OrePrefix.wireGtSingle
 import gregtech.api.util.GTUtility
-import gregtech.loaders.recipe.handlers.WireRecipeHandler as GTWireRecipeHandler
 import gregtechlite.gtlitecore.api.extension.EUt
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.LAMINATOR_RECIPES
 import gregtechlite.gtlitecore.api.s
@@ -45,6 +44,7 @@ import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.Zylon
 import gregtechlite.gtlitecore.common.item.GTLiteMetaItems.POLYMER_INSULATOR_FOIL
 import kotlin.reflect.full.declaredFunctions
 import kotlin.reflect.jvm.isAccessible
+import gregtech.loaders.recipe.handlers.WireRecipeHandler as GTWireRecipeHandler
 
 object WireRecipeHandler
 {

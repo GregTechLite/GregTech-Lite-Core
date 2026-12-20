@@ -4,8 +4,6 @@ import gregtech.api.GTValues.LV
 import gregtech.api.GTValues.MAX
 import gregtech.api.GTValues.VH
 import gregtech.api.recipes.RecipeMaps.ASSEMBLER_RECIPES
-import gregtech.api.unification.material.MarkerMaterials.Tier
-import gregtech.api.unification.material.Materials.Steel
 import gregtech.api.unification.ore.OrePrefix.circuit
 import gregtech.api.unification.ore.OrePrefix.foil
 import gregtech.api.unification.ore.OrePrefix.frameGt
@@ -18,7 +16,6 @@ import gregtech.api.unification.ore.OrePrefix.rotor
 import gregtech.api.unification.ore.OrePrefix.round
 import gregtech.api.unification.ore.OrePrefix.spring
 import gregtech.api.unification.ore.OrePrefix.wireFine
-import gregtech.api.unification.ore.OrePrefix.wireGtSingle
 import gregtech.api.unification.stack.UnificationEntry
 import gregtech.loaders.recipe.CraftingComponent
 import gregtechlite.gtlitecore.api.extension.EUt

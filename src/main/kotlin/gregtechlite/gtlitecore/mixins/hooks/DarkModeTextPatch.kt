@@ -2,9 +2,9 @@ package gregtechlite.gtlitecore.mixins.hooks
 
 import com.morphismmc.morphismlib.client.Games
 import gregtechlite.gtlitecore.core.GTLiteConfigHolder
-import kotlin.math.abs
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
+import kotlin.math.abs
 
 @SideOnly(Side.CLIENT)
 @Hook

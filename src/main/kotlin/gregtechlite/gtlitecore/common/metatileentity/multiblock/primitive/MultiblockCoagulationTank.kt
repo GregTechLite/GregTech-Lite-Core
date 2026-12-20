@@ -37,7 +37,6 @@ import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.COAGULATION_RECIPES
 import gregtechlite.gtlitecore.api.t
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteOverlays
 import gregtechlite.gtlitecore.common.block.variant.PrimitiveCasing
-import kotlin.math.min
 import net.minecraft.client.resources.I18n
 import net.minecraft.item.ItemStack
 import net.minecraft.nbt.NBTTagCompound
@@ -50,6 +49,7 @@ import net.minecraftforge.fml.relauncher.SideOnly
 import net.minecraftforge.items.IItemHandlerModifiable
 import net.minecraftforge.items.ItemHandlerHelper.insertItem
 import net.minecraftforge.items.ItemStackHandler
+import kotlin.math.min
 
 class MultiblockCoagulationTank(id: ResourceLocation)
     : RecipeMapPrimitiveMultiblockController(id, COAGULATION_RECIPES), IGhostSlotConfigurable

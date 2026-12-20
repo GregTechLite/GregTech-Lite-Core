@@ -1,6 +1,7 @@
 package gregtechlite.gtlitecore.common.block
 
 import gregtechlite.gtlitecore.api.extension.copy
+import gregtechlite.gtlitecore.common.item.behavior.BottlecrateBehavior
 import gregtechlite.gtlitecore.common.tileentity.TileEntityBlockcrate
 import net.minecraft.block.BlockHorizontal
 import net.minecraft.block.material.Material
@@ -21,7 +22,6 @@ import net.minecraft.util.math.RayTraceResult
 import net.minecraft.util.math.Vec3d
 import net.minecraft.world.IBlockAccess
 import net.minecraft.world.World
-import gregtechlite.gtlitecore.common.item.behavior.BottlecrateBehavior
 import net.minecraftforge.fluids.FluidUtil
 
 class BlockBottlecrate : BlockHorizontal(Material.WOOD)

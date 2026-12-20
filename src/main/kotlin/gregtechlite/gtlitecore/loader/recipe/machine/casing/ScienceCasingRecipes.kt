@@ -61,7 +61,6 @@ import gregtech.common.items.MetaItems.FIELD_GENERATOR_UHV
 import gregtech.common.items.MetaItems.GRAVITATION_ENGINE
 import gregtech.common.metatileentities.MetaTileEntities.ACTIVE_TRANSFORMER
 import gregtech.common.metatileentities.MetaTileEntities.CHARGER
-import gregtech.common.metatileentities.MetaTileEntities.ENERGY_INPUT_HATCH
 import gregtech.common.metatileentities.MetaTileEntities.HPCA_ACTIVE_COOLER_COMPONENT
 import gregtech.common.metatileentities.MetaTileEntities.HPCA_ADVANCED_COMPUTATION_COMPONENT
 import gregtech.common.metatileentities.MetaTileEntities.HPCA_BRIDGE_COMPONENT

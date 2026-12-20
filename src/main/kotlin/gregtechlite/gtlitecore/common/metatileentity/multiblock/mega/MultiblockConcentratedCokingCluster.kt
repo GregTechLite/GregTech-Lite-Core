@@ -1,7 +1,7 @@
 package gregtechlite.gtlitecore.common.metatileentity.multiblock.mega
 
-import gregtech.api.GTValues.ULV
 import gregtech.api.GTValues
+import gregtech.api.GTValues.ULV
 import gregtech.api.capability.IHeatingCoil
 import gregtech.api.capability.impl.EnergyContainerList
 import gregtech.api.metatileentity.MetaTileEntity

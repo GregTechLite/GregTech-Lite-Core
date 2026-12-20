@@ -4,6 +4,7 @@ package gregtechlite.gtlitecore.client.renderer.handler.tesr
 
 import gregtechlite.gtlitecore.client.renderer.texture.GTLiteTextures
 import gregtechlite.gtlitecore.common.block.BottlecrateUtils
+import gregtechlite.gtlitecore.common.item.behavior.BottlecrateBehavior
 import gregtechlite.gtlitecore.common.tileentity.TileEntityBlockcrate
 import net.minecraft.block.BlockHorizontal
 import net.minecraft.client.renderer.BufferBuilder
@@ -13,7 +14,6 @@ import net.minecraft.client.renderer.Tessellator
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats
 import net.minecraft.item.ItemStack
-import gregtechlite.gtlitecore.common.item.behavior.BottlecrateBehavior
 import net.minecraftforge.fluids.FluidUtil
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly

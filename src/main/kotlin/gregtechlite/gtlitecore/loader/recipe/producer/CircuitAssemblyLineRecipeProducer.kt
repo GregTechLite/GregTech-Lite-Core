@@ -44,8 +44,8 @@ import gregtech.common.items.MetaItems.EPOXY_BOARD
 import gregtech.common.items.MetaItems.EXTREME_CIRCUIT_BOARD
 import gregtech.common.items.MetaItems.FIBER_BOARD
 import gregtech.common.items.MetaItems.GOOD_CIRCUIT_BOARD
-import gregtech.common.items.MetaItems.HIGH_POWER_INTEGRATED_CIRCUIT
 import gregtech.common.items.MetaItems.HIGHLY_ADVANCED_SOC
+import gregtech.common.items.MetaItems.HIGH_POWER_INTEGRATED_CIRCUIT
 import gregtech.common.items.MetaItems.INTEGRATED_CIRCUIT_HV
 import gregtech.common.items.MetaItems.INTEGRATED_CIRCUIT_LV
 import gregtech.common.items.MetaItems.INTEGRATED_CIRCUIT_MV

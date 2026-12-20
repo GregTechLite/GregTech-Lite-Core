@@ -17,8 +17,6 @@ import gregtech.client.renderer.ICubeRenderer
 import gregtechlite.gtlitecore.api.capability.ModuleProvider
 import gregtechlite.gtlitecore.api.capability.ModuleReceiver
 import gregtechlite.gtlitecore.api.s
-import kotlin.math.min
-import kotlin.math.pow
 import net.minecraft.nbt.NBTTagCompound
 import net.minecraft.network.PacketBuffer
 import net.minecraft.util.EnumFacing
@@ -26,6 +24,8 @@ import net.minecraft.util.ResourceLocation
 import net.minecraftforge.common.capabilities.Capability
 import net.minecraftforge.fml.relauncher.Side
 import net.minecraftforge.fml.relauncher.SideOnly
+import kotlin.math.min
+import kotlin.math.pow
 
 abstract class ModuleMultiblockBase(metaTileEntityId: ResourceLocation,
                                     protected val tier: Int,
