@@ -30,92 +30,22 @@ This mod is wrote by *Kotlin language*, so it is hard dependent on **[Forgelin C
 - Template Block Tier Registries as a base system to build blocks with tiered stats.
 - A Renderer/Shader system for GregTech Meta Contents, referenced with [Avaritia][Avaritia], [Botania][Botania] and [Monomorphism Lib][MonomorphismLib].
 - Recipe Builders and Recipe Properties extensions for GregTech Recipe system.
+- Network / Data Synchronization API for MTEs.
+
+## :wrench: Build & Contribution
+
+Please reference our [Code of Conduct](https://github.com/GregTechLite/.github/blob/main/CODE_OF_CONDUCT.md)
+and [Contributing Guide](https://github.com/GregTechLite/.github/blob/main/CONTRIBUTING.md).
+
+For this repository, we use **Kotlin 2.1.0** and **Java 21** as default, but bytecode level is still **Java 8**.
+We include a custom [ktlint](https://github.com/ktlint/ktlint) ruleset for automatic formatting,
+and [Dokka](https://github.com/Kotlin/dokka) for document generation.
 
 ## :coffee: License
 
 Strictly speaking, the code we write and create is licensed under the **[Apache 2.0 License][GTLiteCoreLicense]**.
-Regarding the attribution of textures and code, please refer to the **credit contents** below.
-
-### Credits
-
-Thanks for all the credit authors, it's your hard work that has brought about these wonderful contents:
-
-- [**GT5u**][GT5u] is one of the referenced bases of the mod, this mod is on [GNU LGPL-3.0 License][GT5uLicense].
-  All references of the mod consists of the following contents:
-  - Some material iconSet textures:
-    - Direct use or minor modification: Bedrockium, Cosmic Neutronium, Infinity, Spacetime, Halkonite Steel, Magmatter, Eternity.
-    - Use some texture as render base: Omnium, Glitch, White Dwarf, Universium.
-    - Referenced with some idea: Chromatic, Enriched.
-  - Some item textures:
-    - Direct use or minor modification: Optical Memory Chip, LV-MAX tier Mining Drones, Dynamic Circuit textures.
-    - Use some texture as render base: QFT Catalysts, Wormhole Generators (referenced with DTPF Alignment Matrix).
-  - Some multiblock machines and its textures:
-    - Direct use or minor modification: Space Elevator and its modules, CoAL, Energy Infuser, Nano Forge, PCB Factory,
-      QFT, Antimatter Forge and Generator, EOH.
-    - Referenced with some idea: Fusion Reactor MK4 and MK5, Large Steam Compressor, Large Steam Alloy Smelter.
-  - Some machine overlay textures.
-  - Some renderer code for iconSet and shaderProgram or other OpenGL contents.
-- [**Gregicality Legacy**][GCYL], the predecessor and the goal-level source of the mod, this mod is on [GNU GPL-3.0 License][GCYLLicense],
-  All references of the mod consists of the following contents:
-  - Some textures and models: 
-    - Direct use or minor modification: Component Casings model base and Metal Casing texture base.
-  - Some multiblock machines and its textures:
-    - Direct use or minor modification: Large Processing Machines, Stellar Forge, Cosmic Ray Detector, Naquadah Reactor and Advanced Fusion
-      Reactor.
-  - Some chemistry processings:
-    - Carbon Nanotube (CNT) and its variant, Fullerene and Fullerene Polymer Matrix (FPM) Chain.
-    - Battery Chain and Algae Chain, Ascorbic Acid Chain, Citric Acid Chain.
-    - Growth Medium Chain, Heavy Conductive Mixture Chain, HMX and HNIW Chain.
-    - Mica Insulator Chain and Polymer Insulator Chain.
-    - PEEK Chain, Nd:YAG, Pr/Ho:YLF, Zylon and RHTIH Chain.
-- [**Gregicality Science**][GCYS], another predecessor of the mod, the develop base in some legacy version of the mod, this mod is on [MIT License][GCYSLicense],
-  All references of the mod consists of the following contents:
-  - Some item and block textures:
-    - High-Tier Circuit textures and Suprachronal Circuit textures.
-    - High-Tier Board, Circuit Board and SMD textures and the Processing Unit textures of Gooware, Optical and Spintronic Circuits.
-    - Substrate Casings and Drill Head textures.
-    - Crucible block model (textures is referenced with [GT6][GT6]).
-  - Some multiblock machines:
-    - Direct use or minor modification: CVD Unit, PECVD, Hydraulic Fracker, Nanoscale Fabricator, Bedrock Drilling Rid, Crystallization Crucible.
-    - Referenced with some idea: LICVD, Large Burner Reactor and Large Cryogenic Reactor structure.
-  - Some chemistry processings:
-    - PEDOT, PMMA and Kevlar Chain, a part of Kevlar and Fullerene Chain, Carbon Nanotube (CNT) Recycling Chain.
-    - Bedrockium, Adamantium and Vibranium Processing, Thallium, Germanium, Rubidium Processing.
-    - Platinum Group, Rare Earth Elements Processing, Selenium, Tungsten and Tellurium Processing.
-- [**GregTech 6**][GT6], referenced textures only, this mod is on [GNU GPL-3.0 License][GT6License],
-  All references of the mod consists of the following contents:
-  - Some item, block and tool textures:
-    - Direct use or minor modification: Laser Emitter, Rolling Pin, Club, Universal Spade and Combination Wrench textures,
-      some food textures.
-    - Referenced with some idea: Crucible block textures.
-  - Some machine overlay textures:
-    - Direct use or minor modification: Nanoscale Fabricator, Large Burner Reactor, Large Cryogenic Reactor textures, 
-      a part of Laminator, Loom, Acid Generator, Food Processor textures.
-    - Referenced with some idea: Some cover textures such as Air Vent and Drain.
-- [**GregTechFoodOption**][GTFO], referenced textures and some world generator codes, this mod is on [GNU LGPL-3.0 License][GTFOLicense],
-  All references of the mod consists of the following contents:
-  - Some item and block textures:
-    - Direct use or minor modification: Saplings, Leaves, Logs, Planks and some tree related texture bases, some food textures.
-  - Some code references:
-    - A part of machine recipe logic such as Mob Extractor.
-    - A part of World Generator related code.
-- [**NewHorizonsCoreMod**][NHCore], referenced some code, this mod is on [GNU LGPL-3.0 License][NHCoreLicense],
-  All references of the mod consists of the following contents:
-    - The `IconLoader` class, confirm exit messages configurations.
-    - Player login events codes.
-- [**Supersymmetry Core**][SusyCore], referenced some textures and code, this mod is on [GNU GPL-3.0 License][SusyCoreLicense].
-  All references of the mod consists of the following contents:
-  - Some iconSet textures or item textures;
-    - Direct use or minor modification: Some iconSet textures. 
-    - Referenced with some idea: Stone and its variant textures.
-  - Some machine textures:
-    - Direct use or minor modification: CVD Unit overlay textures, a part of Laminator and Loom overlay textures.
-    - Referenced with some idea: Coagulation Tank and Sap Collector.
-    - Some code references:
-      - Delegator metaTileEntity base and its TOP integration.
-      - Sap Collector processing logic and Coagulation Tank recipe templates.
-
-Salute and thank all credit authors :)
+Regarding the attribution of textures and code, please refer to the [**Credit Contents**](/CREDITS.md). Salute and thank
+all credit authors :)
 
 [Avaritia]: https://github.com/Morpheus1101/Avaritia
 [Botania]: https://github.com/VazkiiMods/Botania
