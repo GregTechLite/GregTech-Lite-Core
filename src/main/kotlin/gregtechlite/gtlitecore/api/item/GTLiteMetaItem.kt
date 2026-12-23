@@ -30,4 +30,13 @@ class GTLiteMetaItem() : StandardMetaItem(0)
         return if (valueItem?.unlocalizedName == GTLiteMetaItems.LASER_DESTROYER.unlocalizedName) 0f
                else super.getDestroySpeed(stack, state)
     }
+
+    // Charging changes the NBT of the Laser Destroyer, this should not restart the mining progress.
+    override fun shouldCauseBlockBreakReset(oldStack: ItemStack, newStack: ItemStack): Boolean
+    {
+        val valueItem = (oldStack.item as MetaItem<*>).getItem(oldStack)
+        return if (valueItem?.unlocalizedName == GTLiteMetaItems.LASER_DESTROYER.unlocalizedName)
+            !oldStack.isItemEqual(newStack)
+        else super.shouldCauseBlockBreakReset(oldStack, newStack)
+    }
 }
