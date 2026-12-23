@@ -29,7 +29,8 @@ object ToolEventHandlers
     {
         val player = event.entityPlayer
         val world = event.world
-        if (world.isRemote) return
+        // Creative mode always destroys blocks instantly, leave it to vanilla.
+        if (world.isRemote || player.isCreative) return
 
         val item = player.heldItemMainhand
         if (!item.translationKey.contains(LASER_ITEM_KEY)) return
