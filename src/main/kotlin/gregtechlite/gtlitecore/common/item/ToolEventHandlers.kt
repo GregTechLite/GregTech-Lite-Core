@@ -29,7 +29,8 @@ object ToolEventHandlers
     {
         val player = event.entityPlayer
         val world = event.world
-        if (world.isRemote) return
+        // Creative mode always destroys blocks instantly, leave it to vanilla.
+        if (world.isRemote || player.isCreative) return
 
         val item = player.heldItemMainhand
         if (!item.translationKey.contains(LASER_ITEM_KEY)) return
@@ -78,8 +79,7 @@ object ToolEventHandlers
             || world.getBlockState(session.pos).block === Blocks.AIR
             || !item.translationKey.contains(LASER_ITEM_KEY))
         {
-            miningSessions.remove(player.uniqueID)
-            world.sendBlockBreakProgress(player.entityId, session.pos, -1)
+            cancelLaserMining(player)
             return
         }
 
@@ -101,6 +101,15 @@ object ToolEventHandlers
                 session.lastStage = stage
             }
         }
+    }
+
+    /**
+     * Drops the mining progress of [player], the target block will not be destroyed.
+     */
+    fun cancelLaserMining(player: EntityPlayerMP)
+    {
+        val session = miningSessions.remove(player.uniqueID) ?: return
+        player.world.sendBlockBreakProgress(player.entityId, session.pos, -1)
     }
 
     private fun energyCost(isSilk: Boolean): Long = if (isSilk) 8L else 4L
