@@ -56,7 +56,7 @@ abstract class LargeMachineMultiblockController(
         get() = max(0, tier - starterTier)
 
     val voltageTier: Int
-        get() = getTierByVoltage(energyContainer.inputVoltage).toInt()
+        get() = getTierByVoltage(recipeMapWorkable.maxVoltage).toInt()
 
     val voltageTierLevel: Int
         get() = max(0, voltageTier - starterTier)
