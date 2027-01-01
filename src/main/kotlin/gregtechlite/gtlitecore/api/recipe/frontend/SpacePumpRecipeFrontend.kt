@@ -82,11 +82,6 @@ import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.Resorcinol
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.SeaWater
 import net.minecraftforge.fluids.FluidStack
 
-/**
- * Used to cache all recipes of Space Pump Modules, the left part `(Integer, Integer)` stored
- * the planet id and fluid id which will be set in configuration ui in the machine; the right part
- * stored the fluid stack which the recipe will output.
- */
 private val innerRecipes = openHashMapOf<Pair<Int, Int>, FluidStack>()
 
 object SpacePumpRecipeFrontend : Map<Pair<Int, Int>, FluidStack> by innerRecipes

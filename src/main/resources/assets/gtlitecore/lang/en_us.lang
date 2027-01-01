@@ -1928,7 +1928,6 @@ recipemap.concentrated_coking_cluster.name=Thermochemical Composite Pyrolysis
 
 recipemap.hot_coolant_turbine.name=Hot Coolant Turbine
 recipemap.supercritical_fluid_turbine.name=Supercritical Fluid Turbine
-recipemap.nuclear_reactor.name=Nuclear Reactor
 recipemap.rocket_engine.name=Rocket Engine
 recipemap.naquadah_reactor.name=Naquadah Reactor
 recipemap.antimatter_generator.name=Antimatter Annihilation
@@ -2563,13 +2562,38 @@ gtlitecore.machine.mining_drone_airport.tooltip.3=Increasing number or tier of M
 gtlitecore.machine.mining_drone_airport.tooltip.4=Each work requires fuel §consumption§7, but drills and sticks §fdoes not§7consume.
 
 gtlitecore.machine.nuclear_reactor.name=Nuclear Reactor
-gtlitecore.machine.nuclear_reactor.tooltip.1=Nuclear Fission produces massive energy and nuclides are inserted into the reactor by fuel rods.
-gtlitecore.machine.nuclear_reactor.tooltip.2=Need to input §dReactor Moderator§7 to control the reaction to be stable, and its superheated/supercritical fluid will output after the reaction.
-gtlitecore.machine.nuclear_reactor.tooltip.3=The state of hot coolant depends on the weight of fission nuclide, and it will only output supercritical fluid when it is in the middle and end part of the fission chain.
-gtlitecore.machine.nuclear_reactor.tooltip.4=Nuclear Reactor will attempt to fission all fuel rods in parallel, while requiring more coolant input to stabilize the reaction.
-gtlitecore.machine.nuclear_reactor.tooltip.5=Switch to a higher §cReactor Core§7 to achieve higher energy output.
-gtlitecore.machine.nuclear_reactor.tooltip.6=Factor: §fThorium (1.05), Protactinium (1.1), Uranium (1.3), Neptunium (1.4), Plutonium (1.5), Americium (1.8),§7
-gtlitecore.machine.nuclear_reactor.tooltip.7=§fCurium (1.85), Berkelium (1.9), Californium (2.0), Einsteinium (2.5), Fermium (3), Mendelevium (3.2).
+gtlitecore.machine.nuclear_reactor.tooltip.1=The nuclear reactor converts fuel rods into core heat and regulates its release toward a target temperature.
+gtlitecore.machine.nuclear_reactor.tooltip.2=Set the target temperature and parallel limit in the reactor UI; the core starts with parallel 1 and overheat mode.
+gtlitecore.machine.nuclear_reactor.tooltip.3=Only fuel rods of the same type can share a batch. Depleted rods are output when a batch finishes.
+gtlitecore.machine.nuclear_reactor.tooltip.4=Heat is removed by passive cooling and by heating coolant into the mode's hot coolant, which feeds the hot coolant turbines.
+gtlitecore.machine.nuclear_reactor.tooltip.5=Redstone control or a soft mallet pause only blocks new fuel loading. At meltdown the core is destroyed.
+
+gtlitecore.machine.nuclear_reactor.temperature=Core Temperature: %s / Target Temperature: %s
+gtlitecore.machine.nuclear_reactor.heat=Core Heat: %s
+gtlitecore.machine.nuclear_reactor.batch=Fuel Batch: %s rods, %s
+gtlitecore.machine.nuclear_reactor.remaining=Batch Energy: %s / %s
+gtlitecore.machine.nuclear_reactor.overheat=Overheat Mode | Parallel Limit: %s
+gtlitecore.machine.nuclear_reactor.supercritical=Supercritical Mode | Parallel Limit: %s
+gtlitecore.machine.nuclear_reactor.release=Last Cycle: release %s, exchange %s, fuel burned %s
+gtlitecore.machine.nuclear_reactor.output=Total Hot Coolant: overheat %s mB, supercritical %s mB
+gtlitecore.machine.nuclear_reactor.warning.meltdown=The reactor core has melted down.
+gtlitecore.machine.nuclear_reactor.warning.safety=Core temperature is at or above the safety temperature, only inherent release remains.
+
+gtlitecore.machine.nuclear_reactor.settings.title=Reactor Settings
+gtlitecore.machine.nuclear_reactor.settings.target=Target
+gtlitecore.machine.nuclear_reactor.settings.target.tooltip=Integer (from %s K to %s K)
+gtlitecore.machine.nuclear_reactor.settings.parallel=Parallel
+gtlitecore.machine.nuclear_reactor.settings.parallel.tooltip=Integer (from %s to %s rods)
+gtlitecore.machine.nuclear_reactor.settings.mode=Mode
+gtlitecore.top.nuclear_reactor.temperature=Core Temperature: %s K / Target Temperature: %s K
+gtlitecore.top.nuclear_reactor.heat=Core Heat: %s EU
+gtlitecore.top.nuclear_reactor.batch=Fuel Batch: %s rods, %s%%
+gtlitecore.top.nuclear_reactor.mode.overheat=Mode: Overheat | Parallel limit: %s
+gtlitecore.top.nuclear_reactor.mode.supercritical=Mode: Supercritical | Parallel limit: %s
+gtlitecore.tooltip.nuclear_fuel.energy=Total energy: %s EU
+gtlitecore.tooltip.nuclear_fuel.innate=Innate release: %s EU/s
+gtlitecore.tooltip.nuclear_fuel.exchange=Exchange capacity: %s mB/s
+gtlitecore.tooltip.nuclear_fuel.loss=Heat loss coefficient: %s
 
 gtlitecore.machine.large_turbine.hot_coolant.name=Large Hot Coolant Turbine
 
@@ -4768,6 +4792,10 @@ gtlitecore.tooltip.machine.large_machine_config.subtick_oc=Sub-tick Overclocking
 gtlitecore.tooltip.machine.large_machine_config.subtick_oc.enabled=Sub-tick Overclocking: §aEnabled§7\nOverclocks that would take the duration below §f1t§7 are converted into parallel processing.
 gtlitecore.tooltip.machine.large_machine_config.subtick_oc.disabled=Sub-tick Overclocking: §cDisabled§7\nOverclocking stops once the duration reaches §f1t§7, the remaining voltage tiers are wasted.
 gtlitecore.tooltip.machine.large_machine_config.max_parallel=Maximum Parallel
+
+gtlitecore.tooltip.gui.nuclear_reactor.overheat_mode=Release mode: §6Overheat§7\nCoolant output is overheated coolant.
+gtlitecore.tooltip.gui.nuclear_reactor.supercritical_mode=Release mode: §bSupercritical§7\nCoolant output is supercritical coolant.
+gtlitecore.tooltip.gui.nuclear_reactor.settings=Open reactor settings.
 
 gtlitecore.tooltip.contributor_item=§a§lContributor Item
 gtlitecore.tooltip.contributor_item.owner=This item is exclusively owned by §lContributor§r§6%s§7, thank your contribution for modpack!

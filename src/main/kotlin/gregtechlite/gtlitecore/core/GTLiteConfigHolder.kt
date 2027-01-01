@@ -184,6 +184,13 @@ object GTLiteConfigHolder
         @JvmField
         val largeFisher = LargeFisherOptions()
 
+        @Comment("Modifiable settings for Nuclear Reactor, consists of:",
+                 "- Meltdown behavior,",
+                 "- Meltdown explosion power.")
+        @Name("Nuclear Reactor Options")
+        @JvmField
+        val nuclearReactor = NuclearReactorOptions()
+
         class EnergyInfuserOptions
         {
             @Comment("Maximum repaired durability of Energy Infuser per work.",
@@ -223,6 +230,27 @@ object GTLiteConfigHolder
             @RangeInt(min = 1, max = 98)
             @JvmField
             var waterFillCount = 60
+        }
+
+        class NuclearReactorOptions
+        {
+            @Comment("Behavior when the reactor core melts down:",
+                     "0 - No world effect; the reactor simply stops.",
+                     "1 - Replace the reactor core blocks with air.",
+                     "2 - Explode at the reactor core.",
+                     "Default: 1")
+            @Name("Meltdown Behavior")
+            @RangeInt(min = 0, max = 2)
+            @SlidingOption
+            @JvmField
+            var meltdownBehavior = 1
+
+            @Comment("Explosion power used when meltdown behavior is 2.",
+                     "Default: 6.0")
+            @Name("Meltdown Explosion Power")
+            @RangeDouble(min = 1.0, max = 32.0)
+            @JvmField
+            var meltdownExplosionPower = 6.0
         }
     }
 

@@ -1,13 +1,7 @@
 package gregtechlite.gtlitecore.loader.recipe.producer
 
-import gregtech.api.GTValues.EV
-import gregtech.api.GTValues.HV
-import gregtech.api.GTValues.IV
 import gregtech.api.GTValues.LV
-import gregtech.api.GTValues.LuV
-import gregtech.api.GTValues.MV
 import gregtech.api.GTValues.VA
-import gregtech.api.GTValues.ZPM
 import gregtech.api.recipes.RecipeMaps.THERMAL_CENTRIFUGE_RECIPES
 import gregtech.api.unification.material.Material
 import gregtech.api.unification.material.Materials.Actinium
@@ -35,7 +29,6 @@ import gregtech.api.unification.material.Materials.Protactinium
 import gregtech.api.unification.material.Materials.Radium
 import gregtech.api.unification.material.Materials.Rhenium
 import gregtech.api.unification.material.Materials.Scandium
-import gregtech.api.unification.material.Materials.Steam
 import gregtech.api.unification.material.Materials.Steel
 import gregtech.api.unification.material.Materials.Thorium
 import gregtech.api.unification.material.Materials.Trinium
@@ -47,31 +40,11 @@ import gregtechlite.gtlitecore.api.extension.EUt
 import gregtechlite.gtlitecore.api.extension.addRecipe
 import gregtechlite.gtlitecore.api.extension.duration
 import gregtechlite.gtlitecore.api.min
-import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.NUCLEAR_FUELS
-import gregtechlite.gtlitecore.api.s
-import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.LeadBismuthEutatic
-import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.LithiumBerylliumFluorides
-import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.LithiumSodiumPotassiumFluorides
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.MOX
 import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.Plutonium244
-import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.SodiumPotassiumEutatic
-import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.SupercriticalLeadBismuthEutatic
-import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.SupercriticalLithiumBerylliumFluorides
-import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.SupercriticalLithiumSodiumPotassiumFluorides
-import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.SupercriticalSodiumPotassiumEutatic
-import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.SupercriticalSteam
-import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.SuperheatedLeadBismuthEutatic
-import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.SuperheatedLithiumBerylliumFluorides
-import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.SuperheatedLithiumSodiumPotassiumFluorides
-import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.SuperheatedSodiumPotassiumEutatic
-import gregtechlite.gtlitecore.api.unification.GTLiteMaterials.SuperheatedSteam
-import gregtechlite.gtlitecore.api.unification.ore.GTLiteOrePrefix.fuelRod
 import gregtechlite.gtlitecore.api.unification.ore.GTLiteOrePrefix.fuelRodDepleted
-import gregtechlite.gtlitecore.api.unification.ore.GTLiteOrePrefix.fuelRodEnriched
 import gregtechlite.gtlitecore.api.unification.ore.GTLiteOrePrefix.fuelRodEnrichedDepleted
-import gregtechlite.gtlitecore.api.unification.ore.GTLiteOrePrefix.fuelRodHighDensity
 import gregtechlite.gtlitecore.api.unification.ore.GTLiteOrePrefix.fuelRodHighDensityDepleted
-import net.minecraftforge.fluids.FluidStack
 
 internal object NuclearFissionRecipeProducer
 {
@@ -82,191 +55,82 @@ internal object NuclearFissionRecipeProducer
         //    Th
         //   /  \
         // U238  Pa
-        createFission(Thorium, MV, 20.s, 570)
         depletedRodRecycling(Thorium, Protactinium, Uranium238)
 
         //    Pa
         //   /  \
         // U235  U
-        createFission(Protactinium, MV, 30.s, 690)
         depletedRodRecycling(Protactinium, Uranium, Uranium235)
 
         //    U
         //   / \
         // Ac   Np
-        createFission(Uranium, HV, 40.s, 870)
         depletedRodRecycling(Uranium, Neptunium, Actinium)
 
         //     Np
         //    /  \
         // Pu241 Pu239
-        createFission(Neptunium, EV, 15.s, 1090)
         depletedRodRecycling(Neptunium, Plutonium239, Plutonium241)
 
         //   Pu239
         //   /   \
         // Pu244  Am
-        createFission(Plutonium239, EV, 35.s, 1370)
         depletedRodRecycling(Plutonium239, Americium, Plutonium244)
 
         //   Am
         //  /  \
         // Lu  Cm
-        createFission(Americium, IV, 48.s, 1770, true)
         depletedRodRecycling(Americium, Curium, Lutetium)
 
         //   Cm
         //  /  \
         // Hf   Bk
-        createFission(Curium, IV, 55.s, 2250, true)
         depletedRodRecycling(Curium, Berkelium, Hafnium)
 
         //   Bk
         //  /  \
         // Re   Cf
-        createFission(Berkelium, LuV, 1.min + 12.s, 3000, true)
         depletedRodRecycling(Berkelium, Californium, Rhenium)
 
         //   Cf
         //  /  \
         // Es  Sc
-        createFission(Californium, LuV, 1.min + 28.s, 3880, true)
         depletedRodRecycling(Californium, Einsteinium, Scandium)
 
         //   Es
         //  /  \
         // Po  Fm
-        createFission(Einsteinium, LuV, 2.min, 4840, true)
         depletedRodRecycling(Einsteinium, Fermium, Polonium)
 
         //   Fm
         //  /  \
         // At  Md
-        createFission(Fermium, ZPM, 1.min + 56.s, 5660, true)
         depletedRodRecycling(Fermium, Mendelevium, Astatine)
 
         //   Md
         //  /  \
         // Lr  No
-        createFission(Mendelevium, ZPM, 2.min + 25.s, 6450, true)
         depletedRodRecycling(Mendelevium, Nobelium, Lawrencium)
 
         //    Nq
         //   /  \
         // U235 Nq+
-        createFission(Naquadah, EV, 1.min + 30.s, 980)
         depletedRodRecycling(Naquadah, NaquadahEnriched, Uranium235)
 
         //  Nq+
         //  /  \
         // Cs  *Nq*
-        createFission(NaquadahEnriched, IV, 2.min, 1660)
         depletedRodRecycling(NaquadahEnriched, Naquadria, Caesium)
 
         //  *Nq*
         //  /  \
         // Ke   Ra
-        createFission(Naquadria, LuV, 2.min + 30.s, 2450)
         depletedRodRecycling(Naquadria, Trinium, Radium)
 
         //    MOX
         //   /   \
         // Pu239 U235
-        createFission(MOX, IV, 45.s, 1050)
         depletedRodRecycling(MOX, Uranium235, Plutonium239)
-    }
-
-    /**
-     * @param fissionElement  The fission fuel rod material.
-     * @param baseVoltageTier The base energy outputs tier of all fissioning (for common fuel rod).
-     * @param baseDuration    The base duration of all fissioning (for common fuel rod).
-     * @param coolantAmount   The base coolant amount of all fissioning (for common fuel rod).
-     * @param isHeavyElement  If the [fissionElement] is heavy element, then the hot coolant will be supercritical liquid.
-     */
-    @Suppress("LocalVariableName")
-    private fun createFission(fissionElement: Material,
-                              baseVoltageTier: Int,
-                              baseDuration: Int,
-                              coolantAmount: Int,
-                              isHeavyElement: Boolean = false)
-    {
-
-        /**
-         * @param amount The coolant amount which is mutable.
-         */
-        fun generateCoolants(amount: Int) : Map<FluidStack, FluidStack>
-        {
-            val divisor = mapOf(1 to 4.75, 2 to 9.5, 3 to 10.5, 4 to 11.5)
-            return buildMap {
-                val hotCoolant = if (isHeavyElement) ::SupercriticalSteam else ::SuperheatedSteam
-                put(Steam.getFluid(amount), hotCoolant.get().getFluid(amount))
-
-                listOf(::SodiumPotassiumEutatic, ::LeadBismuthEutatic, ::LithiumBerylliumFluorides, ::LithiumSodiumPotassiumFluorides)
-                    .forEachIndexed { index, fluid ->
-                        val _divisor = divisor[index + 1]!!
-                        val _amount = (amount / _divisor).coerceAtLeast(1.0)
-                        val _hotCoolant = if (isHeavyElement)
-                        {
-                            when (fluid)
-                            {
-                                ::SodiumPotassiumEutatic -> :: SupercriticalSodiumPotassiumEutatic
-                                ::LeadBismuthEutatic -> ::SupercriticalLeadBismuthEutatic
-                                ::LithiumBerylliumFluorides -> ::SupercriticalLithiumBerylliumFluorides
-                                else -> ::SupercriticalLithiumSodiumPotassiumFluorides
-                            }
-                        }
-                        else
-                        {
-                            when (fluid)
-                            {
-                                ::SodiumPotassiumEutatic -> ::SuperheatedSodiumPotassiumEutatic
-                                ::LeadBismuthEutatic -> ::SuperheatedLeadBismuthEutatic
-                                ::LithiumBerylliumFluorides -> ::SuperheatedLithiumBerylliumFluorides
-                                else -> ::SuperheatedLithiumSodiumPotassiumFluorides
-                            }
-                        }
-
-                        put(fluid.get().getFluid(_amount.toInt()), _hotCoolant.get().getFluid(_amount.toInt()))
-                    }
-            }
-        }
-
-        // Common Fuel Rod
-        generateCoolants(coolantAmount).forEach { (coolant, hotCoolant) ->
-            NUCLEAR_FUELS.addRecipe {
-                input(fuelRod, fissionElement)
-                fluidInputs(coolant)
-                output(fuelRodDepleted, fissionElement)
-                fluidOutputs(hotCoolant)
-                EUt(VA[baseVoltageTier])
-                duration(baseDuration)
-            }
-        }
-
-        // Enriched Fuel Rod
-        generateCoolants(coolantAmount * 2).forEach { (coolant, hotCoolant) ->
-            NUCLEAR_FUELS.addRecipe {
-                input(fuelRodEnriched, fissionElement)
-                fluidInputs(coolant)
-                output(fuelRodEnrichedDepleted, fissionElement)
-                fluidOutputs(hotCoolant)
-                EUt(VA[baseVoltageTier] * 5)
-                duration(baseDuration)
-            }
-        }
-
-        // High Density Fuel Rod
-        generateCoolants(coolantAmount * 4).forEach { (coolant, hotCoolant) ->
-            NUCLEAR_FUELS.addRecipe {
-                input(fuelRodHighDensity, fissionElement)
-                fluidInputs(coolant)
-                output(fuelRodHighDensityDepleted, fissionElement)
-                fluidOutputs(hotCoolant)
-                EUt(VA[baseVoltageTier] * 8)
-                duration(baseDuration * 1.5)
-            }
-        }
-
     }
 
     private fun depletedRodRecycling(fissionElement: Material, nextFissionElement: Material, byproductElement: Material)

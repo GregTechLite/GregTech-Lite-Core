@@ -1928,7 +1928,6 @@ recipemap.concentrated_coking_cluster.name=热化学复合热解
 
 recipemap.hot_coolant_turbine.name=热冷却液涡轮
 recipemap.supercritical_fluid_turbine.name=超临界流体涡轮
-recipemap.nuclear_reactor.name=核反应堆
 recipemap.rocket_engine.name=火箭引擎
 recipemap.naquadah_reactor.name=硅岩反应堆
 recipemap.antimatter_generator.name=正反物质湮灭
@@ -2563,13 +2562,40 @@ gtlitecore.machine.mining_drone_airport.tooltip.3=提高采矿无人机的数量
 gtlitecore.machine.mining_drone_airport.tooltip.4=每次工作需要§c消耗§7燃料，但钻头与杆循环利用§f不会§7消耗。
 
 gtlitecore.machine.nuclear_reactor.name=核反应堆
-gtlitecore.machine.nuclear_reactor.tooltip.1=将核素裂变以产生巨量的电力洪流，核素以§a燃料棒§7形式插入反应堆中。
-gtlitecore.machine.nuclear_reactor.tooltip.2=需要输入§d反应堆慢化剂§7来控制反应足够稳定，反应后将会输出其的过热/超临界流体。
-gtlitecore.machine.nuclear_reactor.tooltip.3=热冷却液的状态取决于裂变核素的重量，当其处于核素裂变链中的中后部分时才会输出超临界流体。
-gtlitecore.machine.nuclear_reactor.tooltip.4=核反应堆将会尝试并行裂变所有的燃料棒，同时需要输入更多的冷却液来稳定反应。
-gtlitecore.machine.nuclear_reactor.tooltip.5=换用更高的§c反应堆堆芯§7以获取更高的能量输出。
-gtlitecore.machine.nuclear_reactor.tooltip.6=倍率：§f钍（1.05），镤（1.1），铀（1.3），镎（1.4），钚（1.5），镅（1.8），§7
-gtlitecore.machine.nuclear_reactor.tooltip.7=§f锔（1.85），锫（1.9），锎（2.0），锿（2.5），镄（3），钔（3.2）。
+gtlitecore.machine.nuclear_reactor.tooltip.1=核反应堆将燃料棒转化为堆芯热量，并把释能调控到目标温度附近。
+gtlitecore.machine.nuclear_reactor.tooltip.2=在反应堆界面中设置目标温度与并行上限；初始并行数为 1，默认使用过热模式。
+gtlitecore.machine.nuclear_reactor.tooltip.3=同一批燃料棒必须为同一类型。批次完全释放后输出乏燃料棒。
+gtlitecore.machine.nuclear_reactor.tooltip.4=堆芯热量通过被动散热与加热冷却液移出；热冷却液送入相应涡轮发电。
+gtlitecore.machine.nuclear_reactor.tooltip.5=红石控制或软槌暂停只会阻止新的燃料棒装载。发生熔毁时堆芯会被摧毁。
+
+gtlitecore.machine.nuclear_reactor.temperature=堆芯温度：%s / 目标温度：%s
+gtlitecore.machine.nuclear_reactor.heat=堆芯热量：%s
+gtlitecore.machine.nuclear_reactor.batch=燃料批次：%s 根，%s
+gtlitecore.machine.nuclear_reactor.remaining=批次能量：%s / %s
+gtlitecore.machine.nuclear_reactor.overheat=过热模式 | 并行上限：%s
+gtlitecore.machine.nuclear_reactor.supercritical=超临界模式 | 并行上限：%s
+gtlitecore.machine.nuclear_reactor.release=上一周期：释能 %s，热交换 %s，燃料消耗 %s
+gtlitecore.machine.nuclear_reactor.output=热冷却液总产出：过热 %s mB，超临界 %s mB
+gtlitecore.machine.nuclear_reactor.warning.meltdown=反应堆堆芯已熔毁。
+gtlitecore.machine.nuclear_reactor.warning.safety=堆芯温度已达到或超过安全温度，仅保留固有释能。
+
+gtlitecore.machine.nuclear_reactor.settings.title=反应堆设置
+gtlitecore.machine.nuclear_reactor.settings.target=目标
+gtlitecore.machine.nuclear_reactor.settings.target.tooltip=整数（范围：%s K 到 %s K）
+gtlitecore.machine.nuclear_reactor.settings.parallel=并行
+gtlitecore.machine.nuclear_reactor.settings.parallel.tooltip=整数（范围：%s 到 %s 根）
+gtlitecore.machine.nuclear_reactor.settings.mode=模式
+
+gtlitecore.top.nuclear_reactor.temperature=堆芯温度：%s K / 目标温度：%s K
+gtlitecore.top.nuclear_reactor.heat=堆芯热量：%s EU
+gtlitecore.top.nuclear_reactor.batch=燃料批次：%s 根，%s%%
+gtlitecore.top.nuclear_reactor.mode.overheat=模式：过热 | 并行上限：%s
+gtlitecore.top.nuclear_reactor.mode.supercritical=模式：超临界 | 并行上限：%s
+
+gtlitecore.tooltip.nuclear_fuel.energy=总能量：%s EU
+gtlitecore.tooltip.nuclear_fuel.innate=固有释能：%s EU/s
+gtlitecore.tooltip.nuclear_fuel.exchange=热交换容量：%s mB/s
+gtlitecore.tooltip.nuclear_fuel.loss=热损系数：%s
 
 gtlitecore.machine.large_turbine.hot_coolant.name=大型热冷却液涡轮
 
@@ -4768,6 +4794,10 @@ gtlitecore.tooltip.machine.large_machine_config.subtick_oc=子刻超频
 gtlitecore.tooltip.machine.large_machine_config.subtick_oc.enabled=子刻超频：§a启用§7\n超频后耗时低于§f1刻§7的部分将转化为并行处理。
 gtlitecore.tooltip.machine.large_machine_config.subtick_oc.disabled=子刻超频：§c禁用§7\n超频在耗时降至§f1刻§7后停止，多余的电压等级将被浪费。
 gtlitecore.tooltip.machine.large_machine_config.max_parallel=最大并行数
+
+gtlitecore.tooltip.gui.nuclear_reactor.overheat_mode=释能模式：§6过热§7\n输出过热冷却液。
+gtlitecore.tooltip.gui.nuclear_reactor.supercritical_mode=释能模式：§b超临界§7\n输出超临界冷却液。
+gtlitecore.tooltip.gui.nuclear_reactor.settings=打开反应堆设置。
 
 gtlitecore.tooltip.contributor_item=§a§l贡献者物品
 gtlitecore.tooltip.contributor_item.owner=该物品专属于§l贡献者§r§6%s§7，感谢你对本整合包做出的贡献
