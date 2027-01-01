@@ -1,12 +1,6 @@
 package gregtechlite.gtlitecore.loader.recipe.chain
 
-import gregtech.api.GTValues.EV
-import gregtech.api.GTValues.HV
-import gregtech.api.GTValues.IV
 import gregtech.api.GTValues.L
-import gregtech.api.GTValues.LuV
-import gregtech.api.GTValues.MV
-import gregtech.api.GTValues.V
 import gregtech.api.unification.material.Materials.DistilledWater
 import gregtechlite.gtlitecore.api.extension.addRecipe
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps.HOT_COOLANT_TURBINE_FUELS
@@ -35,88 +29,88 @@ internal object HeatExchangeChain
 
     fun init()
     {
-        // 1L   Water / Distilled Water -> 160L Steam -> 1L Distilled Water
-        // 320L SuperheatedSteam        -> 320L Steam -> 2L Distilled Water
-        // 640L SupercriticalSteam      -> 640L Steam -> 4L Distilled Water
+        // TODO: balance?
+        // Energy per mB of hot coolant follows NuclearCoolantRegistry:
+        // Steam 40/200, NaK 220/260, LBE 180/400, FLiBe 140/160, FLiNaK 170/300 (overheat/supercritical).
 
         // Superheated Steam
         HOT_COOLANT_TURBINE_FUELS.addRecipe {
             fluidInputs(SuperheatedSteam.getFluid(320))
             fluidOutputs(DistilledWater.getFluid(2))
-            EUt(V[MV])
-            duration(10.t)
+            EUt(128)
+            duration(100.t)
         }
 
         // Superheated Eutatic Sodium Potassium
         HOT_COOLANT_TURBINE_FUELS.addRecipe {
             fluidInputs(SuperheatedSodiumPotassiumEutatic.getFluid(L))
             fluidOutputs(SodiumPotassiumEutatic.getFluid(L))
-            EUt(V[HV])
-            duration(2.s + 16.t)
+            EUt(500)
+            duration(22.s)
         }
 
         // Superheated Eutatic Lead Bismuth
         HOT_COOLANT_TURBINE_FUELS.addRecipe {
             fluidInputs(SuperheatedLeadBismuthEutatic.getFluid(L))
             fluidOutputs(LeadBismuthEutatic.getFluid(L))
-            EUt(V[HV])
-            duration(2.s + 18.t)
+            EUt(450)
+            duration(20.s)
         }
 
         // Superheated Lithium Sodium Potassium Fluorides
         HOT_COOLANT_TURBINE_FUELS.addRecipe {
             fluidInputs(SuperheatedLithiumSodiumPotassiumFluorides.getFluid(L))
             fluidOutputs(LithiumSodiumPotassiumFluorides.getFluid(L))
-            EUt(V[EV])
-            duration(4.s + 12.t)
+            EUt(425)
+            duration(20.s)
         }
 
         // Superheated Lithium Beryllium Fluorides
         HOT_COOLANT_TURBINE_FUELS.addRecipe {
             fluidInputs(SuperheatedLithiumBerylliumFluorides.getFluid(L))
             fluidOutputs(LithiumBerylliumFluorides.getFluid(L))
-            EUt(V[EV])
-            duration(4.s + 8.t)
+            EUt(350)
+            duration(20.s)
         }
 
         // Supercritical Steam
         SUPERCRITICAL_FLUID_TURBINE_FUELS.addRecipe {
             fluidInputs(SupercriticalSteam.getFluid(640))
             fluidOutputs(DistilledWater.getFluid(4))
-            EUt(V[EV])
-            duration(10.t)
+            EUt(1280)
+            duration(100.t)
         }
 
         // Supercritical Eutatic Sodium Potassium
         SUPERCRITICAL_FLUID_TURBINE_FUELS.addRecipe {
             fluidInputs(SupercriticalSodiumPotassiumEutatic.getFluid(L))
             fluidOutputs(SodiumPotassiumEutatic.getFluid(L))
-            EUt(V[IV])
-            duration(2.s + 12.t)
+            EUt(650)
+            duration(20.s)
         }
 
         // Supercritical Eutatic Lead Bismuth
         SUPERCRITICAL_FLUID_TURBINE_FUELS.addRecipe {
             fluidInputs(SupercriticalLeadBismuthEutatic.getFluid(L))
             fluidOutputs(LeadBismuthEutatic.getFluid(L))
-            EUt(V[IV])
-            duration(2.s + 18.t)
+            EUt(1000)
+            duration(20.s)
         }
 
         // Supercritical Lithium Sodium Potassium Fluorides
         SUPERCRITICAL_FLUID_TURBINE_FUELS.addRecipe {
             fluidInputs(SupercriticalLithiumSodiumPotassiumFluorides.getFluid(L))
             fluidOutputs(LithiumSodiumPotassiumFluorides.getFluid(L))
-            EUt(V[LuV])
-            duration(4.s + 14.t)
+            EUt(750)
+            duration(20.s)
         }
 
         // Supercritical Lithium Beryllium Fluorides
         SUPERCRITICAL_FLUID_TURBINE_FUELS.addRecipe {
             fluidInputs(SupercriticalLithiumBerylliumFluorides.getFluid(L))
             fluidOutputs(LithiumBerylliumFluorides.getFluid(L))
-            EUt(V[LuV])
-            duration(4.s + 9.t)
+            EUt(400)
+            duration(20.s)
         }
     }
 

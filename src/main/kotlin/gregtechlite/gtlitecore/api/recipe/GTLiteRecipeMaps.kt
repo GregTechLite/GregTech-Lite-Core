@@ -1047,20 +1047,6 @@ object GTLiteRecipeMaps
         .build()
 
     /**
-     * @zenProp nuclear_reactor
-     */
-    @ZenProperty
-    @JvmField
-    val NUCLEAR_FUELS = RecipeMapBuilder("nuclear_reactor", FuelRecipeBuilder())
-        .itemInputs(1)
-        .itemOutputs(1)
-        .fluidInputs(1)
-        .fluidOutputs(1)
-        .sound(GTSoundEvents.FIRE)
-        .generator()
-        .build()
-
-    /**
      * @zenProp rocket_engine
      */
     @ZenProperty

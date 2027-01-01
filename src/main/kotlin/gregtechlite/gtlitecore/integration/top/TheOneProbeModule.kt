@@ -8,6 +8,7 @@ import gregtechlite.gtlitecore.integration.IntegrationSubModule
 import gregtechlite.gtlitecore.integration.top.provider.ColorChannelInfoProvider
 import gregtechlite.gtlitecore.integration.top.provider.DelegatorInfoProvider
 import gregtechlite.gtlitecore.integration.top.provider.EnergyDistributorInfoProvider
+import gregtechlite.gtlitecore.integration.top.provider.NuclearReactorInfoProvider
 import gregtechlite.gtlitecore.integration.top.provider.WirelessHatchInfoProvider
 import mcjty.theoneprobe.TheOneProbe
 import mcjty.theoneprobe.api.ITheOneProbe
@@ -36,6 +37,7 @@ class TheOneProbeModule : IntegrationSubModule()
         top.registerProvider(WirelessHatchInfoProvider())
         top.registerProvider(EnergyDistributorInfoProvider())
         top.registerProvider(ColorChannelInfoProvider())
+        top.registerProvider(NuclearReactorInfoProvider())
     }
 
     override val logger: Logger = Companion.logger

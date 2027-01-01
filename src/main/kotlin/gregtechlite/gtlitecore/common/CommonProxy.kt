@@ -7,6 +7,7 @@ import gregtechlite.gtlitecore.api.MOD_ID
 import gregtechlite.gtlitecore.api.block.TranslatableVariantItemBlock
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeBackends
 import gregtechlite.gtlitecore.api.recipe.GTLiteRecipeMaps
+import gregtechlite.gtlitecore.api.recipe.frontend.NuclearReactorDataRecipeFrontend
 import gregtechlite.gtlitecore.api.unification.ore.GTLiteOrePrefix
 import gregtechlite.gtlitecore.common.block.GTLiteBlocks
 import gregtechlite.gtlitecore.common.item.DimensionDisplayItemBlock
@@ -39,6 +40,7 @@ open class CommonProxy
     open fun onPostInit()
     {
         GTLiteRecipeBackends.postInit()
+        NuclearReactorDataRecipeFrontend.init()
     }
 
     companion object
